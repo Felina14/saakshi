@@ -37,8 +37,8 @@
   --btn:#E7ECF3; --btn-ink:#0A0F1A; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:15px;-webkit-font-smoothing:antialiased}
-@media (min-width:1700px){html{font-size:16px}}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+@media (min-width:1700px){html{font-size:17px}}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--font);font-feature-settings:"cv11","ss01"}
 :lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(hi),:lang(mr){line-height:1.75}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -72,12 +72,12 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:#24324A;color:#fff;flex:none}
 .who small{display:block;color:var(--side-muted);font-size:.75rem}
 .app{margin-left:248px;min-height:100vh;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:16px;padding:22px 32px 6px}
+.top{display:flex;align-items:center;gap:16px;padding:28px 40px 4px}
 .top h1{margin:0;font-size:1.55rem;letter-spacing:-.02em;font-weight:700}
 .top p{margin:2px 0 0;color:var(--muted)}
 .top .right{margin-left:auto;display:flex;gap:10px;align-items:center}
-main{padding:18px 32px 40px;flex:1}
-.devbanner{margin:12px 32px 0;padding:10px 14px;border-radius:10px;border:1px dashed var(--unclear);background:var(--unclear-bg);color:var(--ink);font-weight:600;font-size:.9rem;display:flex;gap:10px;align-items:center}
+main{padding:22px 40px 48px;flex:1;max-width:1640px;width:100%}
+.devbanner{margin:14px 40px 0;max-width:1560px;padding:10px 14px;border-radius:10px;border:1px dashed var(--unclear);background:var(--unclear-bg);color:var(--ink);font-weight:600;font-size:.9rem;display:flex;gap:10px;align-items:center}
 .devbanner svg{color:var(--unclear)}
 
 /* ---------- primitives */
@@ -126,16 +126,16 @@ select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid v
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--btn);color:var(--btn-ink);padding:12px 18px;border-radius:12px;max-width:min(640px,calc(100% - 32px));z-index:50;box-shadow:0 10px 30px rgba(15,23,42,.25);font-weight:500}
 
 /* ---------- dashboard */
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.kpi{padding:16px 18px;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.kpi{padding:24px 26px;cursor:default}
 .kpi[data-go]{cursor:pointer}
 .kpi[data-go]:hover{border-color:var(--faint)}
-.kpi .l{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82rem;font-weight:500}
+.kpi .l{display:block;color:var(--muted);font-size:.92rem;font-weight:500}
 .kpi .l svg{width:16px;height:16px}
-.kpi .n{display:block;font-size:2rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:8px}
+.kpi .n{display:block;font-size:2.8rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:8px}
 .kpi .n small{font-size:.95rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:2px}
-.kpi .n.none{font-size:1.05rem;color:var(--faint);font-weight:600;padding:10px 0 6px;letter-spacing:0}
-.kpi .s{display:block;color:var(--muted);font-size:.78rem;margin-top:4px}
+.kpi .n.none{font-size:1.25rem;color:var(--faint);font-weight:600;padding:10px 0 6px;letter-spacing:0}
+.kpi .s{display:block;color:var(--muted);font-size:.86rem;margin-top:6px}
 .kpi.good .n{color:var(--confirmed)}
 .kpi.bad .n{color:var(--disputed)}
 .tag-server{display:inline-block;margin-top:8px;font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--brand-ink);background:var(--brand-soft);padding:1px 7px;border-radius:6px}
@@ -182,14 +182,14 @@ select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid v
 .foot{color:var(--muted);font-size:.82rem;margin-top:18px}
 
 /* ---------- split views */
-.split{display:grid;grid-template-columns:minmax(320px,380px) 1fr;gap:16px;align-items:start}
+.split{display:grid;grid-template-columns:minmax(300px,340px) 1fr;gap:24px;align-items:start}
 .pane-list{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 140px)}
 .pane-list .tools{padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line-2)}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
 .filters button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 11px;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 .items{overflow:auto;padding:8px}
-.qi{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:12px;cursor:pointer;margin-bottom:2px}
+.qi{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:14px;cursor:pointer;margin-bottom:2px}
 .qi:hover{background:var(--panel-2)}
 .qi[aria-current=true]{background:var(--brand-soft);border-color:color-mix(in srgb,var(--brand) 35%,transparent)}
 .qi .r1{display:flex;align-items:center;gap:8px}
@@ -197,24 +197,34 @@ select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid v
 .qi time{margin-left:auto;color:var(--faint);font-size:.8rem}
 .qi .nm{margin:2px 0 6px;color:var(--ink-2);font-size:.92rem}
 .qi .r3{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
-.detail{display:flex;flex-direction:column;gap:14px;min-width:0}
+.detail{display:flex;flex-direction:column;gap:18px;min-width:0;max-width:1100px}
 .back{display:none}
 
 /* ---------- review detail */
-.dhead{padding:20px 22px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.dhead h2{margin:0;font-size:1.35rem;letter-spacing:-.01em}
+.dhead{padding:4px 2px 0;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.card>.dhead{padding:22px 24px 8px}
+.officer{margin:6px 0 0;color:var(--muted)}
+.officer b{color:var(--ink-2);font-weight:600}
+.more{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.more details{width:100%}
+.more summary{padding:16px 20px;cursor:pointer;font-weight:600}
+.setup{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--side-muted);padding:0 10px}
+.setup:empty{display:none}
+.ci q.said{display:block;margin-top:10px;font-size:1.05rem;quotes:"\201C" "\201D"}
+.ci .en{display:block;color:var(--muted);font-size:.92rem;margin-top:4px}
+.dhead h2{margin:0;font-size:1.6rem;letter-spacing:-.02em}
 .dhead h2 span{color:var(--muted);font-weight:500}
 .facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:8px;font-size:.88rem}
 .facts span{color:var(--muted)}
 .facts b{font-weight:600;color:var(--ink-2)}
 .dhead .right{margin-left:auto;display:flex;gap:8px;align-items:center}
-.decide{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:18px 22px;border-left:4px solid var(--line)}
+.decide{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:22px 26px;border-left:4px solid var(--line)}
 .decide[data-tone=confirmed]{border-left-color:var(--confirmed)}
 .decide[data-tone=disputed]{border-left-color:var(--disputed)}
 .decide[data-tone=unclear]{border-left-color:var(--unclear)}
 .decide[data-tone=urgent]{border-left-color:var(--urgent)}
 .decide .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
-.decide .what{font-size:1.2rem;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.decide .what{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;margin-top:2px}
 .decide .why{color:var(--muted);font-size:.9rem}
 .decide .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .alert{display:flex;gap:12px;padding:14px 18px;border-radius:12px;background:var(--disputed-bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--disputed) 30%,transparent)}
@@ -245,8 +255,8 @@ select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid v
 
 /* checklist and transcript */
 .two{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}
-.cl{display:flex;flex-direction:column;gap:10px}
-.ci{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel);position:relative;overflow:hidden;transition:background .3s,border-color .3s}
+.cl{display:flex;flex-direction:column;gap:12px}
+.ci{border:1px solid var(--line);border-radius:12px;padding:16px 20px;background:var(--panel);position:relative;overflow:hidden;transition:background .3s,border-color .3s}
 .ci::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
 .ci[data-o=confirmed]::before{background:var(--confirmed)}
 .ci[data-o=disputed]::before{background:var(--disputed)}
@@ -304,7 +314,7 @@ select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid v
 .msg .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:.85rem;color:var(--muted)}
 
 /* live call */
-.livebar{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:18px;align-items:center;padding:14px 20px}
+.livebar{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr)) auto;gap:18px;align-items:center;padding:14px 20px}
 .livebar .k{display:block;color:var(--muted);font-size:.75rem;font-weight:500}
 .livebar .v{font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
 .state{display:flex;align-items:center;gap:10px;font-weight:700}
@@ -341,7 +351,7 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600;font-size:.88rem}
 dialog .acts{display:flex;gap:8px;margin-top:20px}
 
 .tabbar{display:none}
-@media (max-width:1400px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1300px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1250px){.two{grid-template-columns:1fr}.msg .bd{grid-template-columns:1fr}.livebar{grid-template-columns:1fr 1fr}.livebar .flag{grid-column:1/-1;justify-self:start}}
 @media (max-width:1100px){.grid2,.grid2b{grid-template-columns:1fr}}
 @media (max-width:900px){
@@ -349,14 +359,14 @@ dialog .acts{display:flex;gap:8px;margin-top:20px}
   .side{display:none}
   .app{margin-left:0;padding-bottom:72px}
   .top{padding:16px 16px 0}
+  .kpi .n{font-size:2rem}
   .top h1{font-size:1.3rem}
   .top p{font-size:.88rem}
   .top .mob{display:flex}
   main{padding:14px 16px 24px}
   .devbanner{margin:10px 16px 0}
   .kpis{grid-template-columns:1fr 1fr;gap:10px}
-  .kpi{padding:14px}
-  .kpi .n{font-size:1.6rem}
+  .kpi{padding:16px}
   .split{grid-template-columns:1fr}
   .pane-list{position:static;max-height:none}
   .split.open .pane-list{display:none}
@@ -375,6 +385,7 @@ dialog .acts{display:flex;gap:8px;margin-top:20px}
   .atable td.d{grid-column:1/-1}
   .atable td.a{grid-column:1/-1}
   .calls .sc{min-width:0;max-width:none;width:100%}
+  .msg .phone{display:none}
   .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:20;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;font-weight:600;color:var(--muted);padding:6px 0;cursor:pointer;position:relative}
   .tabbar button[aria-current=page]{color:var(--brand-ink)}
@@ -424,7 +435,7 @@ dialog .acts{display:flex;gap:8px;margin-top:20px}
     <button data-view="audit"><script>document.write(I("shield"))</script>Audit trail</button>
   </nav>
   <div class="side-foot">
-    <div class="sys" id="sys"><h4>System</h4></div>
+    <div class="setup" id="sys"></div>
     <button class="who" id="whoBtn"><span class="avatar" id="whoAv"><script>document.write(I("user"))</script></span><span><span id="whoName">Not signed in</span><small id="whoSub">Sign in to decide reviews</small></span></button>
   </div>
 </aside>
@@ -432,7 +443,7 @@ dialog .acts{display:flex;gap:8px;margin-top:20px}
 <div class="app">
   <header class="top">
     <div class="mob"><div class="mark"><svg viewBox="0 0 24 24"><path d="M4 12h2l2-5 3 10 3-8 2 3h4"/></svg></div></div>
-    <div><h1 id="title">Dashboard</h1><p id="subtitle"></p></div>
+    <div><h1 id="title">Dashboard</h1></div>
     <div class="right"><span id="liveNow"></span><button class="btn iconbtn" id="refresh" title="Refresh" aria-label="Refresh"><script>document.write(I("refresh"))</script></button></div>
   </header>
   <div class="devbanner" id="devbanner" hidden></div>
@@ -564,8 +575,10 @@ function paintWho(){
 $("#whoBtn").onclick = () => { if (SUP) { SUP = null; paintWho(); toast("Signed out."); } else signIn(); };
 
 function paintSys(){
+  const missing = [!HEALTH.exotel && "phone calls", !HEALTH.sms && "SMS"].filter(Boolean);
+  $("#sys").innerHTML = missing.length ? `<span class="led warn"></span>Not set up: ${missing.join(", ")}` : "";
   const row = (on, label, val, warn) => `<div><span class="led ${on ? "on" : warn ? "warn" : ""}"></span>${label}<em>${esc(val)}</em></div>`;
-  $("#sys").innerHTML = `<h4>System</h4>
+  if (false) $("#sys").innerHTML = `<h4>System</h4>
     ${row(HEALTH.live === "gemini", "Voice agent", HEALTH.live === "scripted" ? "Scripted (dev)" : "Gemini Live", HEALTH.live === "scripted")}
     ${row(HEALTH.exotel, "Phone calls", HEALTH.exotel ? "Exotel" : "Not set up")}
     ${row(HEALTH.sms, "SMS", HEALTH.sms ? "Exotel" : "Not set up")}
@@ -573,7 +586,7 @@ function paintSys(){
     ${row(HEALTH.store === "firestore", "Storage", HEALTH.store === "firestore" ? "Firestore" : "Local")}`;
   const b = $("#devbanner");
   b.hidden = HEALTH.live !== "scripted";
-  b.innerHTML = `${I("alert")}Scripted test mode: the agent is a script, not Gemini, and its timings are made up. Do not record the demo in this mode.`;
+  b.innerHTML = `${I("alert")}Scripted test mode (dev): not Gemini, timings are made up. Don't record the demo in this mode.`;
 }
 
 /* ---------- navigation */
@@ -588,7 +601,7 @@ function go(name, push = true){
   VIEW = name;
   $$("[data-view]").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
   $$("main>section").forEach(s => s.hidden = s.id !== `v-${name}`);
-  $("#title").textContent = VIEWS[name].title; $("#subtitle").textContent = VIEWS[name].sub;
+  $("#title").textContent = VIEWS[name].title;
   if (push) { const u = new URL(location); u.searchParams.set("view", name); history.replaceState(null, "", u); }
   stopAudio();
   return VIEWS[name].load();
@@ -608,54 +621,32 @@ async function refreshCounts(){
 
 /* ================= dashboard ================= */
 async function loadDashboard(){
-  let m, rv, au;
-  try { [m, rv, au] = await Promise.all([api(`/api/metrics${INCL ? "?include_scripted=true" : ""}`), api("/api/reviews?status=all"), api("/api/audit")]); }
+  let m, rv;
+  try { [m, rv] = await Promise.all([api(`/api/metrics${INCL ? "?include_scripted=true" : ""}`), api("/api/reviews?status=all")]); }
   catch (e) { return toast(e.message); }
   // same calls as the measured numbers: scripted test calls only when asked for
-  const hidden = INCL ? 0 : rv.filter(r => r.call?.scripted && r.status === "PENDING").length;
-  const fake = new Set(rv.filter(r => r.call?.scripted).flatMap(r => [r.id, r.call_id]));
   rv = rv.filter(r => r.status !== "SUPERSEDED" && (INCL || !r.call?.scripted));
-  au = au.filter(e => INCL || !(fake.has(e.call_id) || fake.has(e.review_id) || e.scripted));
-  const pend = rv.filter(r => r.status === "PENDING"), dec = rv.filter(r => ["APPROVED","REJECTED"].includes(r.status));
-  const L = m.labelled;
-  const kpi = (icon, label, n, sub, opts = {}) => `<div class="card kpi ${opts.cls||""}" ${opts.go ? `data-go="${opts.go}" tabindex="0" role="button"` : ""}>
-      <span class="l">${I(icon)}${label}</span>
+  const pend = rv.filter(r => r.status === "PENDING"), L = m.labelled, nl = Object.keys(m.languages).length;
+  const kpi = (label, n, sub, opts = {}) => `<div class="card kpi ${opts.cls||""}" ${opts.go ? `data-go="${opts.go}" tabindex="0" role="button"` : ""}>
+      <span class="l">${label}</span>
       ${n == null ? '<span class="n none">Not measured yet</span>' : `<span class="n num">${n}${opts.unit ? `<small>${opts.unit}</small>` : ""}</span>`}
-      <span class="s">${sub}</span>${opts.server ? '<span class="tag-server">Measured at server</span>' : ""}</div>`;
-  const urgent = pend.filter(r => r.proposal.action === "URGENT_HUMAN").length;
+      <span class="s">${sub}</span></div>`;
   const sev = r => r.proposal.action === "URGENT_HUMAN" ? 0 : r.proposal.call_error ? 1 : ({CALLBACK_REQUESTED:2, REOPEN_ITEMS:3, MARK_UNVERIFIED:4, CLOSE:5}[r.proposal.action]);
   const attn = [...pend].sort((a, b) => sev(a) - sev(b)).slice(0, 6);
-  const outs = Object.entries(m.outcomes), tot = outs.reduce((s, [, v]) => s + v, 0);
-  const langs = Object.entries(m.languages).sort((a, b) => b[1] - a[1]), lmax = Math.max(1, ...langs.map(x => x[1]));
-  const feed = [...au].reverse().slice(0, 8);
   $("#v-dashboard").innerHTML = `
-    ${HEALTH.live === "scripted" ? `<div style="display:flex;justify-content:flex-end;margin:-6px 0 12px"><div class="seg" id="inclSeg"><button aria-pressed="${!INCL}" data-i="0">Real calls only</button><button aria-pressed="${INCL}" data-i="1">Include scripted (dev)</button></div></div>` : ""}
+    ${HEALTH.live === "scripted" ? `<div style="display:flex;justify-content:flex-end;margin:0 0 14px"><div class="seg" id="inclSeg"><button aria-pressed="${!INCL}" data-i="0">Real calls only</button><button aria-pressed="${INCL}" data-i="1">Include scripted (dev)</button></div></div>` : ""}
     <div class="kpis">
-      ${kpi("inbox", "Waiting for review", pend.length, urgent ? `<b style="color:var(--urgent)">${urgent} urgent</b>, ${plural(pend.length - urgent, "other", "others")}` : hidden ? `${plural(hidden, "scripted test call", "scripted test calls")} left out` : "Open the queue to decide", {go:"queue"})}
-      ${kpi("phone", "Verification calls", m.calls, m.failed_calls ? `${m.failed_calls} failed` : INCL ? "Includes scripted test calls" : "Real calls only", {go:"tickets"})}
-      ${kpi("shield", "False confirmations, held-out", L.holdout_calls ? L.holdout_false_confirmations : null, L.holdout_calls ? `in ${plural(L.holdout_calls, "held-out call", "held-out calls")}, never used for tuning` : "Run the held-out scenarios to fill this in", {cls: L.holdout_calls ? (L.holdout_false_confirmations ? "bad" : "good") : ""})}
-      ${kpi("zap", "Barge-in stop, p95", m.bargein_p95_ms, m.bargein_samples ? `median ${m.bargein_p50_ms} ms, ${plural(m.bargein_samples, "interruption", "interruptions")}` : "Talk over the agent on a call", {unit:"ms", server:true})}
-      ${kpi("clock", "Reply time, p95", m.latency_p95_ms, m.latency_samples ? `median ${m.latency_p50_ms} ms, ${plural(m.latency_samples, "reply", "replies")}` : "End of speech to the agent's first audio", {unit:"ms", server:true})}
-      ${kpi("wave", "False cut-offs", m.calls ? m.false_cutoffs : null, "Agent stopped for noise, not speech", {cls: m.calls ? (m.false_cutoffs ? "bad" : "good") : "", server:true})}
+      ${kpi("Waiting for review", pend.length, pend.length ? "Open the queue to decide" : "Nothing to decide", {go:"queue"})}
+      ${kpi("Barge-in stop, p95", m.bargein_p95_ms, m.bargein_samples ? `across ${plural(m.bargein_samples, "interruption", "interruptions")}` : "Talk over the agent on a call", {unit:"ms", cls: m.bargein_p95_ms != null && m.bargein_p95_ms < 1000 ? "good" : ""})}
+      ${kpi("False confirmations, held-out", L.holdout_calls ? L.holdout_false_confirmations : null, L.holdout_calls ? `in ${plural(L.holdout_calls, "held-out call", "held-out calls")}` : "Run the held-out scenarios", {cls: L.holdout_calls ? (L.holdout_false_confirmations ? "bad" : "good") : ""})}
+      ${kpi("Verification calls", m.calls, m.calls ? `in ${plural(nl, "language", "languages")}` : "No calls yet", {go:"tickets"})}
     </div>
-    <div class="grid2">
-      <div class="card"><div class="hd"><h3>Needs attention</h3><span class="sub">${plural(pend.length, "call", "calls")} waiting</span><div class="right"><button class="btn sm ghost" data-go="queue">Open queue</button></div></div>
-        <div class="bd"><div class="attn">${attn.length ? attn.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
-          return `<button data-rid="${esc(r.id)}"><span class="ic ${f ? "disputed" : a.tone || "confirmed"}">${I(f ? "x" : a.icon)}</span>
-            <span><span class="t">${esc(r.ticket_id)}: ${esc(f ? "Call failed" : a.say(r.proposal))}</span><br><span class="d">${esc(r.ticket.consumer_name)}, ${esc(TYPE[r.ticket.type]||r.ticket.type)}, ${esc(r.call?.language_detected || lang(r.ticket.language))}</span></span>
-            <time class="muted small">${esc(ago(r.created_at))}</time></button>`; }).join("") : '<div class="empty"><b>All caught up</b>No calls are waiting for a supervisor.</div>'}</div></div></div>
-      <div class="card"><div class="hd"><h3>What SAAKSHI proposed</h3><span class="sub">${plural(tot, "call", "calls")}</span></div>
-        <div class="bd">${tot ? `<div class="stack">${outs.map(([k, v]) => `<span style="width:${v / tot * 100}%;background:${COLOR[k]}" title="${esc(ACTION[k]?.short)}: ${v}"></span>`).join("")}</div>
-          <div class="legend">${Object.keys(ACTION).map(k => `<div><i style="background:${COLOR[k]}"></i>${esc(ACTION[k].say({open_items:[1,1]}).replace(/ 2 items/, ""))}<b>${m.outcomes[k] || 0}</b></div>`).join("")}</div>` : '<div class="empty"><b>No calls yet</b>Proposals appear after the first call.</div>'}
-          <div class="decisions"><div><b class="num">${pend.length}</b><span>Waiting</span></div><div><b class="num">${rv.filter(r => r.status === "APPROVED").length}</b><span>Approved</span></div><div><b class="num">${rv.filter(r => r.status === "REJECTED").length}</b><span>Rejected</span></div></div></div></div>
-    </div>
-    <div class="grid2b">
-      <div class="card"><div class="hd"><h3>Calls by language</h3><span class="sub">13 Indian languages and English supported</span></div>
-        <div class="bd"><div class="hbars">${langs.length ? langs.map(([k, v]) => `<div class="hbar"><span>${esc(lang(k))}</span><span class="trk"><span class="fl" style="display:block;width:${v / lmax * 100}%"></span></span><b>${v}</b></div>`).join("") : '<div class="empty"><b>No calls yet</b>Languages appear here as calls come in.</div>'}</div></div></div>
-      <div class="card"><div class="hd"><h3>Recent activity</h3><div class="right"><button class="btn sm ghost" data-go="audit">Full audit trail</button></div></div>
-        <div class="bd"><div class="feed">${feed.length ? feed.map(e => `<div class="ev">${actorAv(e.actor)}<div><p><b>${esc(e.ticket_id)}</b> ${esc(e.text)}</p><small>${esc(e.actor)}</small></div><time>${esc(ago(e.at))}</time></div>`).join("") : '<div class="empty"><b>Nothing yet</b>Every step of every call is logged here.</div>'}</div></div></div>
-    </div>
-    <p class="foot">Timings are measured at the server, so the phone network adds a little on top. ${INCL ? "Scripted test calls are included: these are not real measurements." : "Scripted test calls are left out."} Every outcome is a proposal until a supervisor approves or rejects it; SAAKSHI has no way to close or reopen a ticket itself.</p>`;
+    <div class="card" style="margin-top:20px"><div class="hd"><h3>Needs attention</h3><div class="right"><button class="btn sm ghost" data-go="queue">Open queue</button></div></div>
+      <div class="bd"><div class="attn">${attn.length ? attn.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
+        return `<button data-rid="${esc(r.id)}"><span class="ic ${f ? "disputed" : a.tone || "confirmed"}">${I(f ? "x" : a.icon)}</span>
+          <span><span class="t">${esc(r.ticket_id)}: ${esc(f ? "Call failed" : a.say(r.proposal))}</span><br><span class="d">${esc(r.ticket.consumer_name)}, ${esc(r.call?.language_detected || lang(r.ticket.language))}</span></span>
+          <time class="muted small">${esc(ago(r.created_at))}</time></button>`; }).join("") : '<div class="empty"><b>All caught up</b>No calls are waiting for a supervisor.</div>'}</div></div></div>
+    <p class="foot">Timings are measured at the server, from the end of speech or the start of an interruption; the phone network adds a little on top. ${INCL ? "Scripted test calls are included: these are not real measurements." : ""}</p>`;
   $$("#v-dashboard [data-go]").forEach(b => { b.onclick = () => go(b.dataset.go); b.onkeydown = e => { if (e.key === "Enter") go(b.dataset.go); }; });
   $$("#v-dashboard [data-rid]").forEach(b => b.onclick = () => openReview(b.dataset.rid));
   $$("#inclSeg button").forEach(b => b.onclick = () => { INCL = b.dataset.i === "1"; loadDashboard(); });
@@ -674,18 +665,18 @@ async function loadQueue(selectId){
     b.onclick = () => { Q.seg = b.dataset.s; Q.sel = null; loadQueue(); }; });
   const inSeg = REVIEWS.filter(r => Q.seg === "PENDING" ? r.status === "PENDING" : r.status !== "PENDING");
   const match = r => Q.filter === "all" || (Q.filter === "failed" ? !!r.proposal.call_error : r.proposal.action === Q.filter);
-  $("#qFilters").innerHTML = QF.map(([k, l]) => { const n = inSeg.filter(r => k === "all" || (k === "failed" ? r.proposal.call_error : r.proposal.action === k)).length;
+  $("#qFilters").hidden = true; if (false) $("#qFilters").innerHTML = QF.map(([k, l]) => { const n = inSeg.filter(r => k === "all" || (k === "failed" ? r.proposal.call_error : r.proposal.action === k)).length;
     return (k === "all" || n) ? `<button data-f="${k}" aria-pressed="${Q.filter === k}">${l} ${n}</button>` : ""; }).join("");
   $$("#qFilters button").forEach(b => b.onclick = () => { Q.filter = b.dataset.f; loadQueue(); });
   const clean = pend.filter(r => r.proposal.clean).length;
-  $("#bulk").hidden = Q.seg !== "PENDING"; $("#bulk span").textContent = `Close all fully confirmed (${clean})`; $("#bulk").disabled = !clean;
+  $("#bulk").hidden = Q.seg !== "PENDING" || !clean; $("#bulk span").textContent = `Close all fully confirmed (${clean})`; $("#bulk").disabled = !clean;
   const list = inSeg.filter(match);
   $("#qList").innerHTML = list.length ? list.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
     const st = r.status === "APPROVED" ? `<span class="chip confirmed">Approved</span>` : r.status === "REJECTED" ? `<span class="chip disputed">Rejected</span>` : "";
     return `<button class="qi" data-rid="${esc(r.id)}" ${Q.sel === r.id ? 'aria-current="true"' : ""}>
-      <span class="r1"><span class="id">${esc(r.ticket_id)}</span>${r.call?.scripted ? '<span class="chip plain">Scripted</span>' : ""}<time>${esc(when(r.created_at))}</time></span>
+      <span class="r1"><span class="id">${esc(r.ticket_id)}</span><time>${esc(ago(r.created_at))}</time></span>
       <div class="nm">${esc(r.ticket.consumer_name)}</div>
-      <span class="r3"><span class="chip ${f ? "disputed" : a.tone}">${esc(f ? "Call failed" : a.say(r.proposal))}</span>${st}<span>${esc(TYPE[r.ticket.type]||r.ticket.type)}</span><span>${esc(r.call?.language_detected || lang(r.ticket.language))}</span></span></button>`; }).join("")
+      <span class="r3"><span class="chip ${f ? "disputed" : a.tone}">${esc(f ? "Call failed" : a.say(r.proposal))}</span>${st}</span></button>`; }).join("")
     : `<div class="empty"><b>${Q.seg === "PENDING" ? "Nothing waiting" : "No decisions yet"}</b>${Q.seg === "PENDING" ? "New calls appear here when they end." : "Approved and rejected calls appear here."}</div>`;
   $$("#qList .qi").forEach(b => b.onclick = () => { Q.sel = b.dataset.rid; $$("#qList .qi").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current","true"); showReview(REVIEWS.find(r => r.id === b.dataset.rid)); });
   const pick = REVIEWS.find(r => r.id === (selectId || Q.sel)) || (!narrow() && list[0]);
@@ -698,56 +689,48 @@ function showReview(r){
   stopAudio();
   const c = r.call || {}, ev = c.evidence || {}, p = r.proposal, a = ACTION[p.action], t = r.ticket, code = c.language_used || t.language;
   const items = c.checklist?.items || Object.keys(p.items || ev).map(k => ({key:k, label:k}));
-  const decided = r.status !== "PENDING";
-  const st = STATUS[t.status] || [t.status, ""];
+  const decided = r.status !== "PENDING", st = STATUS[t.status] || [t.status, ""];
   const cl = items.map(it => { const e = ev[it.key] || {}, o = e.outcome || "not asked";
     return `<div class="ci" data-o="${esc(o)}"><div class="r1"><b>${esc(it.label)}</b><span class="chip ${tone(o)}">${esc(OUTCOME[o] || o)}</span></div>
-      <div class="vs"><div><div class="k">Officer's claim</div><span>Marked done: "${esc(t.officer_note)}"</span></div>
-      <div><div class="k">Consumer's answer</div>${e.consumer_said ? `<q lang="${esc(code)}">${esc(e.consumer_said)}</q>` : ""}<span class="en">${esc(e.summary_en || "Not asked on this call")}</span>
-      ${e.s != null && c.recording ? `<button class="jump" data-s="${e.s}">${I("play")}Hear it at ${mmss(e.s)}</button>` : ""}</div></div></div>`; }).join("");
+      ${e.consumer_said ? `<q class="said" lang="${esc(code)}">${esc(e.consumer_said)}</q>` : ""}<span class="en">${esc(e.summary_en || "Not asked on this call")}</span></div>`; }).join("");
   const notes = [
-    ...(p.callback ? [`<div class="nt unclear">${I("phone")}<div><b>Asked for a person.</b> ${esc(p.callback.reason)}${p.callback.language ? `, in ${esc(lang(p.callback.language))}` : ""}.</div></div>`] : []),
-    ...(c.corrections || []).map(x => `<div class="nt unclear">${I("edit")}<div><b>Consumer corrected ${esc(x.field)}:</b> ${x.old ? `${esc(x.old)} to ` : ""}<b>${esc(x.new)}</b></div></div>`),
-    ...(p.followups || []).map(f => `<div class="nt">${I("check")}<div><b>Follow-up drafted for the crew:</b> ${esc(f.description)}${f.location_hint ? `, at ${esc(f.location_hint)}` : ""}</div></div>`),
+    ...(p.callback ? [`<div class="nt unclear">${I("phone")}<div><b>Asked for a person:</b> ${esc(p.callback.reason)}</div></div>`] : []),
+    ...(c.corrections || []).map(x => `<div class="nt unclear">${I("edit")}<div><b>Consumer corrected ${esc(x.field)}:</b> ${esc(x.new)}</div></div>`),
+    ...(p.followups || []).map(f => `<div class="nt">${I("check")}<div><b>Follow-up for the crew:</b> ${esc(f.description)}${f.location_hint ? `, at ${esc(f.location_hint)}` : ""}</div></div>`),
   ].join("");
   const tr = (c.transcript || []).map(x => `<div class="ln ${x.role}" ${x.s != null && c.recording ? `data-s="${x.s}"` : ""}><div class="w">${x.role === "agent" ? "SAAKSHI" : "Consumer"}${x.s != null ? `<time>${mmss(x.s)}</time>` : ""}</div><div class="b" lang="${esc(code)}">${esc(x.text)}</div></div>`).join("");
-  const decidedBar = decided ? `<div class="card decide" data-tone="${r.status === "APPROVED" ? a.tone : "disputed"}">
-      <div><div class="k">${r.status === "APPROVED" ? "Approved" : "Rejected"} by ${esc(r.decided_by)} at ${esc(when(r.decided_at))}</div>
-      <div class="what">${r.status === "APPROVED" ? esc(a.say(p)) : "Proposal rejected, ticket kept open"}</div>
-      <div class="why">Ticket is now ${esc(st[0].toLowerCase())}.${r.note ? ` Note: ${esc(r.note)}` : ""}</div></div></div>`
+  const bar = decided ? `<div class="card decide" data-tone="${r.status === "APPROVED" ? a.tone : "disputed"}">
+      <div><div class="k">${r.status === "APPROVED" ? "Approved" : "Rejected"} by ${esc(r.decided_by)}, ${esc(when(r.decided_at))}</div>
+      <div class="what">${r.status === "APPROVED" ? esc(a.say(p)) : "Kept open"}</div></div></div>`
     : `<div class="card decide" data-tone="${p.call_error ? "disputed" : a.tone}">
-      <div><div class="k">SAAKSHI proposes</div><div class="what">${esc(a.say(p))}</div><div class="why">${esc(a.why(p))} Nothing changes until you decide.</div></div>
-      <div class="acts"><button class="btn lg ${a.tone === "urgent" ? "disputed" : a.tone || "primary"}" id="approve">${I(a.icon)}${esc(a.btn)}</button><button class="btn lg" id="reject">${I("x")}Reject, keep open</button></div></div>`;
+      <div><div class="k">SAAKSHI proposes</div><div class="what">${esc(a.say(p))}</div><div class="why">${esc(a.why(p))}</div></div>
+      <div class="acts"><button class="btn lg ${a.tone === "urgent" ? "disputed" : a.tone || "primary"}" id="approve">${esc(a.btn)}</button><button class="btn lg" id="reject">Reject</button></div></div>`;
   $("#qDetail").innerHTML = `
-    <div class="card dhead">
+    <div class="dhead">
       <button class="btn sm back" id="qBack">${I("back")}Queue</button>
       <div style="flex:1;min-width:240px"><h2>${esc(r.ticket_id)} <span>${esc(t.consumer_name)}</span></h2>
-        <div class="facts"><span>Complaint <b>${esc(TYPE[t.type]||t.type)}</b></span><span>Section <b>${esc(t.section)}</b></span><span>Spoke <b>${esc(c.language_detected || lang(code))}</b></span><span>Called <b>${esc(when(c.started_at))}</b></span><span>By <b>${c.channel === "phone" ? "Phone" : "Browser test"}</b></span></div></div>
-      <div class="right">${c.scripted ? '<span class="chip unclear">Scripted test call</span>' : ""}<span class="chip ${st[1]}">${esc(st[0])}</span></div>
+        <p class="officer">Officer reported: <b>"${esc(t.officer_note)}"</b></p></div>
+      <div class="right">${c.scripted ? '<span class="chip unclear">Scripted</span>' : ""}<span class="chip plain">${esc(c.language_detected || lang(code))}</span><span class="chip ${st[1]}">${esc(st[0])}</span></div>
     </div>
-    ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}<details><summary>Technical detail</summary>${esc(p.call_error.slice(0, 240))}${p.call_error.length > 240 ? "…" : ""}</details></div></div>` : ""}
-    ${decidedBar}
+    ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}</div></div>` : ""}
+    ${bar}
     ${decided && r.message ? messageCard(r) : ""}
-    <div class="card rec"><div class="hd"><h3>Call recording</h3><span class="sub">${c.recording ? "Click the waveform, a marker or a line to jump there" : ""}</span></div>
-      <div class="bd">${c.recording ? `<div class="wave" id="wave"><span class="lab" style="top:8px">Consumer</span><span class="lab" style="bottom:8px">SAAKSHI</span><canvas id="wcv"></canvas><div class="ph" id="ph"></div><div class="loading" id="wload">Loading the recording</div></div>
+    ${c.recording ? `<div class="card rec"><div class="bd" style="padding-top:18px">
+        <div class="pctl" style="margin:0 0 12px"><button class="play" id="pp" aria-label="Play">${I("play","")}</button><span class="ptime"><span id="pcur">0:00</span> <span>/ <span id="pdur">0:00</span></span></span></div>
+        <div class="wave" id="wave"><span class="lab" style="top:8px">Consumer</span><span class="lab" style="bottom:8px">SAAKSHI</span><canvas id="wcv"></canvas><div class="ph" id="ph"></div><div class="loading" id="wload">Loading the recording</div></div>
         <div class="marks" id="marks"></div>
-        <div class="pctl"><button class="play" id="pp" aria-label="Play">${I("play","")}</button><span class="ptime"><span id="pcur">0:00</span> <span>/ <span id="pdur">0:00</span></span></span>
-          <div class="seg" id="rate"><button data-r="1" aria-pressed="true">1×</button><button data-r="1.5" aria-pressed="false">1.5×</button><button data-r="2" aria-pressed="false">2×</button></div>
-          <div class="leg"><span><i style="background:var(--ink-2)"></i>Consumer</span><span><i style="background:var(--brand)"></i>SAAKSHI</span><span><i style="background:linear-gradient(90deg,var(--confirmed) 33%,var(--disputed) 33% 66%,var(--unclear) 66%);border-radius:50%"></i>Answer, coloured by outcome</span><span><i style="background:var(--ink)"></i>Interrupted</span></div></div>
-        <audio id="player" preload="auto" src="/api/calls/${esc(c.id)}/audio"></audio>` : '<div class="empty">No recording for this call.</div>'}</div></div>
-    <div class="two">
-      <div class="card"><div class="hd"><h3>Officer's claim vs consumer's answer</h3><span class="sub">${plural(items.length, "item", "items")}</span></div><div class="bd"><div class="cl">${cl}</div>${notes ? `<div class="notes">${notes}</div>` : ""}
-        ${c.summary_en ? `<p class="muted small" style="margin:14px 0 0">Agent's summary: ${esc(c.summary_en)}</p>` : ""}<p class="muted small" style="margin:6px 0 0">Checklist source: ${esc((p.sources||[]).map(s => `${s.doc_id} ${s.version}`).join(", "))}</p></div></div>
-      <div class="card"><div class="hd"><h3>Transcript</h3><span class="sub">${esc(c.language_detected || lang(code))}</span></div><div class="bd"><div class="tr" id="rtr">${tr || '<div class="empty">No transcript.</div>'}</div></div></div>
-    </div>
-    <div class="card"><div class="hd"><h3>Audit trail</h3><span class="sub">${esc(r.ticket_id)}</span><div class="right"><button class="btn sm ghost" id="fullAudit">Open in audit trail</button></div></div><div class="bd"><div class="tl" id="rtl"><div class="empty">Loading</div></div></div></div>`;
+        <audio id="player" preload="auto" src="/api/calls/${esc(c.id)}/audio"></audio></div></div>` : ""}
+    <div class="card"><div class="hd"><h3>What the consumer said</h3></div><div class="bd"><div class="cl">${cl}</div>${notes ? `<div class="notes">${notes}</div>` : ""}</div></div>
+    <div class="more">
+      ${tr ? `<details class="card" id="trBox"><summary>Transcript</summary><div class="bd"><div class="tr" id="rtr">${tr}</div></div></details>` : ""}
+      <button class="btn ghost" id="fullAudit">${I("shield")}History</button>
+    </div>`;
   $("#qSplit").classList.add("open");
   $("#qBack").onclick = () => { $("#qSplit").classList.remove("open"); stopAudio(); };
   $("#fullAudit").onclick = () => { AUD.ticket = r.ticket_id; go("audit"); };
   if (!decided) { $("#approve").onclick = () => decide(r, "approve"); $("#reject").onclick = () => decide(r, "reject"); }
   if (decided && r.message) wireMessage(r);
   if (c.recording) mountPlayer(c);
-  api(`/api/audit?ticket_id=${encodeURIComponent(r.ticket_id)}`).then(log => { const el = $("#rtl"); if (el) el.innerHTML = timeline(log); }).catch(() => {});
   if (narrow()) scrollTo({top:0});
 }
 function timeline(log){
@@ -776,11 +759,11 @@ function messageCard(r){
   const stChip = sent ? `<span class="chip confirmed">Sent ${esc(when(m.sent_at))}</span>` : m.status === "FAILED" ? '<span class="chip disputed">Failed, not sent</span>' : '<span class="chip unclear">Drafted, not sent</span>';
   return `<div class="card msg"><div class="hd">${I("msg")}<h3>Message to the consumer</h3><span class="chip plain">${esc(lang(m.language))}</span>${stChip}</div>
     <div class="bd"><div>
-      ${sent ? `<p style="margin:0 0 6px" class="muted small">Sent by ${esc(m.sent_by)} to ${esc(m.to)}.</p>` : `<label class="muted small" for="msgText" style="display:block;margin-bottom:6px">SMS text. Edit it if needed, then send. Only a supervisor can send it, and only once.</label>
+      ${sent ? `<p style="margin:0 0 6px" class="muted small">Sent by ${esc(m.sent_by)} to ${esc(m.to)}.</p>` : `
       <textarea class="inp" id="msgText" lang="${esc(m.language)}" maxlength="1000">${esc(m.text)}</textarea>
       ${m.note ? `<p class="muted small" style="margin:6px 0 0">${esc(m.note)}</p>` : ""}
       <div class="meta"><button class="btn primary" id="sendMsg" ${HEALTH.sms ? "" : "disabled"}>${I("send")}Send SMS to ${esc(m.to)}</button>
-        <span>${HEALTH.sms ? `<span id="msgLen">${m.text.length}</span> characters` : "SMS is not set up yet, so nothing can be sent. The draft is kept with this review and in the audit trail."}</span></div>`}
+        <span>${HEALTH.sms ? `<span id="msgLen">${m.text.length}</span> characters` : "SMS is not set up yet. The draft is saved."}</span></div>`}
     </div>
     <div class="phone"><div class="from">TNPDCL</div><div class="bub" id="msgPrev" lang="${esc(m.language)}">${esc(m.text)}</div></div></div></div>`;
 }
@@ -836,16 +819,15 @@ async function mountPlayer(c){
   $("#marks").innerHTML = marks.map(m => `<button class="${m.cls}" style="left:${Math.min(99, m.s / A.dur * 100)}%" data-s="${m.s}" title="${esc(m.t)} (${mmss(m.s)})" aria-label="${esc(m.t)} at ${mmss(m.s)}"></button>`).join("");
   const seek = s => { el.currentTime = Math.max(0, Math.min(A.dur, s)); el.play(); };
   wave.onclick = e => { const r = wave.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * A.dur); };
-  $$("#marks button, #qDetail .jump, #rtr .ln[data-s]").forEach(b => b.onclick = () => seek(parseFloat(b.dataset.s) - (b.classList.contains("ln") ? 0 : 1.5)));
+  $$("#marks button, #rtr .ln[data-s]").forEach(b => b.onclick = () => seek(parseFloat(b.dataset.s) - (b.classList.contains("ln") ? 0 : 1.5)));
   $("#pp").onclick = () => el.paused ? el.play() : el.pause();
-  $$("#rate button").forEach(b => b.onclick = () => { el.playbackRate = +b.dataset.r; $$("#rate button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
   const lines = $$("#rtr .ln[data-s]"), box = $("#rtr");
   let lastNow = -1;
   const tick = () => {
     draw(); $("#pcur").textContent = mmss(el.currentTime);
     let k = -1; lines.forEach((l, i) => { if (+l.dataset.s <= el.currentTime + .05) k = i; });
     if (k !== lastNow) { lines.forEach((l, i) => l.classList.toggle("now", i === k)); lastNow = k;
-      if (k >= 0) { const l = lines[k]; box.scrollTop = l.offsetTop - box.offsetTop - box.clientHeight / 3; } }
+      if (k >= 0 && box && box.offsetParent) { const l = lines[k]; box.scrollTop = l.offsetTop - box.offsetTop - box.clientHeight / 3; } }
     if (!el.paused) A.raf = requestAnimationFrame(tick);
   };
   el.onplay = () => { $("#pp").innerHTML = I("pause",""); $("#pp").setAttribute("aria-label","Pause"); cancelAnimationFrame(A.raf); A.raf = requestAnimationFrame(tick); };
@@ -860,14 +842,14 @@ async function loadTickets(selectId){
   const isLive = id => LIVE.some(l => l.ticket_id === id);
   const groups = [["all","All"],["OPEN","Open"],["AWAITING_REVIEW","In review"],["done","Decided"]];
   const inG = (t, g) => g === "all" || (g === "done" ? ["CLOSED","REOPENED","UNVERIFIED","ESCALATED"].includes(t.status) : g === "OPEN" ? ["OPEN","AWAITING_VERIFICATION"].includes(t.status) : t.status === g);
-  $("#tFilters").innerHTML = groups.map(([k, l]) => `<button data-f="${k}" aria-pressed="${TF === k}">${l} ${TICKETS.filter(t => inG(t, k)).length}</button>`).join("");
+  $("#tFilters").innerHTML = groups.map(([k, l]) => `<button data-f="${k}" aria-pressed="${TF === k}">${l}</button>`).join("");
   $$("#tFilters button").forEach(b => b.onclick = () => { TF = b.dataset.f; loadTickets(); });
   const list = TICKETS.filter(t => inG(t, TF));
   $("#tList").innerHTML = list.map(t => { const st = STATUS[t.status] || [t.status, ""];
     return `<button class="qi" data-tid="${esc(t.id)}" ${current?.id === t.id ? 'aria-current="true"' : ""}>
-      <span class="r1"><span class="id">${esc(t.id)}</span>${isLive(t.id) ? '<span class="chip live">Live</span>' : ""}<time>${esc(when(t.opened_at))}</time></span>
+      <span class="r1"><span class="id">${esc(t.id)}</span>${isLive(t.id) ? '<span class="chip live">Live</span>' : ""}<time>${esc(TYPE[t.type]||t.type)}</time></span>
       <div class="nm">${esc(t.consumer_name)}</div>
-      <span class="r3"><span class="chip ${st[1]}">${esc(st[0])}</span><span>${esc(TYPE[t.type]||t.type)}</span><span>${esc(lang(t.language))}</span><span>${esc(t.section)}</span></span></button>`; }).join("") || '<div class="empty">No tickets here.</div>';
+      <span class="r3"><span class="chip ${st[1]}">${esc(st[0])}</span><span>${esc(lang(t.language))}</span></span></button>`; }).join("") || '<div class="empty">No tickets here.</div>';
   $$("#tList .qi").forEach(b => b.onclick = () => { if (live) return toast("Finish or hang up the current call first."); showTicket(TICKETS.find(t => t.id === b.dataset.tid)); });
   const pick = TICKETS.find(t => t.id === (selectId || current?.id)) || (!narrow() && list[0]);
   if (pick && !live) showTicket(pick);
@@ -884,14 +866,13 @@ async function showTicket(t){
   const isLive = LIVE.some(l => l.ticket_id === t.id);
   $("#tDetail").innerHTML = `
     <div class="card">
-      <div class="dhead" style="padding-bottom:12px"><button class="btn sm back" id="tBack">${I("back")}Tickets</button>
+      <div class="dhead" style="padding-bottom:8px"><button class="btn sm back" id="tBack">${I("back")}Tickets</button>
         <div style="flex:1;min-width:220px"><h2>${esc(t.id)} <span>${esc(TYPE[t.type]||t.type)}</span></h2></div>
         <div class="right"><span class="chip ${st[1]}" id="tStatus">${esc(st[0])}</span></div></div>
-      <div class="info"><div><span>Consumer</span><b>${esc(t.consumer_name)}</b></div><div><span>Registered language</span><b>${esc(lang(t.language))}</b></div><div><span>Section</span><b>${esc(t.section)}</b></div>
-        <div><span>Address</span><b>${esc(t.address_hint)}</b></div><div><span>Connection</span><b>${esc((t.connection||"").replace("_", " "))}</b></div><div><span>Field officer reported</span><b>"${esc(t.officer_note)}"</b></div></div>
+      <div class="info"><div><span>Consumer</span><b>${esc(t.consumer_name)}</b></div><div><span>Language</span><b>${esc(lang(t.language))}</b></div><div><span>Officer reported</span><b>"${esc(t.officer_note)}"</b></div></div>
       ${!open && !isLive ? `<div style="padding:0 22px 16px"><div class="nt unclear">${I("alert")}<div>This ticket is ${esc(st[0].toLowerCase())}. ${HEALTH.dev_tools ? "Reset it to test it again." : "Pick an open ticket to test a call."}</div></div></div>` : ""}
       <div class="calls" id="callCtl">
-        ${scen.length ? `<div class="sc" id="scenBox"><label for="scen">Eval scenario, to count accuracy (optional)</label>
+        ${scen.length && HEALTH.dev_tools ? `<div class="sc" id="scenBox"><label for="scen">Eval scenario (dev)</label>
           <select class="inp" id="scen"><option value="">None: a free test call</option>${scen.map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
         <button class="btn primary lg" id="start" ${open ? "" : "disabled"}>${I("mic")}Call in browser</button>
         <button class="btn lg" id="phone" ${open ? "" : "disabled"} title="${HEALTH.exotel ? "" : "Exotel is not set up yet"}">${I("phone")}Phone the consumer</button>
@@ -905,13 +886,12 @@ async function showTicket(t){
       <div class="state" id="state"><span class="dot"></span><span id="stateText">Connecting</span></div>
       <div><span class="k">Call time</span><span class="v" id="clock">0:00</span></div>
       <div><span class="k">Language heard</span><span class="v" id="langHeard">Listening</span></div>
-      <div><span class="k">Last reply, measured at server</span><span class="v" id="lastReply">None yet</span></div>
       <span class="flag" id="flag" role="status"></span>
     </div>
     <div class="two">
-      <div class="card"><div class="hd"><h3>Checklist</h3><span class="sub">${esc(checklist.label || "")}</span></div><div class="bd"><div class="cl" id="check">${checklist.items.map(i => `
+      <div class="card"><div class="hd"><h3>Checklist</h3></div><div class="bd"><div class="cl" id="check">${checklist.items.map(i => `
         <div class="ci" id="ci-${esc(i.key)}" data-o=""><div class="r1"><b>${esc(i.label)}</b><span class="chip">Waiting</span></div>
-        <div class="vs" style="grid-template-columns:1fr"><div><div class="k">Agent asks</div><span class="more">${esc(i.question_hint)}</span></div></div></div>`).join("")}</div>
+        <span class="en">${esc(i.question_hint)}</span></div>`).join("")}</div>
         <div class="notes" id="liveExtras"></div></div></div>
       <div class="card"><div class="hd"><h3>Live transcript</h3></div><div class="bd"><div class="tr" id="liveTr"><div class="empty" id="trEmpty">The transcript appears here during the call.</div></div></div></div>
     </div>`;
@@ -928,7 +908,8 @@ function setItem(key, outcome, quote, summary){
   const el = document.getElementById(`ci-${key}`); if (!el) return;
   el.dataset.o = outcome;
   const chip = el.querySelector(".chip"); chip.className = `chip ${tone(outcome)}`; chip.textContent = OUTCOME[outcome] || outcome;
-  el.querySelector(".vs").innerHTML = `<div><div class="k">Consumer said</div>${quote ? `<q lang="${esc(current.language)}">${esc(quote)}</q>` : ""}<span class="en">${esc(summary || "")}</span></div>`;
+  el.querySelectorAll(".said,.en").forEach(x => x.remove());
+  el.insertAdjacentHTML("beforeend", `${quote ? `<q class="said" lang="${esc(current.language)}">${esc(quote)}</q>` : ""}<span class="en">${esc(summary || "")}</span>`);
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
 function addExtra(icon, cls, html){ const d = document.createElement("div"); d.className = `nt ${cls}`; d.innerHTML = `${I(icon)}<div>${html}</div>`; $("#liveExtras").appendChild(d); }
@@ -1010,7 +991,6 @@ function onEvent(m){
   if (m.type === "followup") addExtra("check", "", `<b>Follow-up drafted:</b> ${esc(m.description)}${m.location_hint ? `, at ${esc(m.location_hint)}` : ""}`);
   if (m.type === "handoff") addExtra(m.urgent ? "alert" : "phone", m.urgent ? "disputed" : "unclear", `<b>${m.urgent ? "Danger reported, escalating to staff" : "Consumer asked for a person"}:</b> ${esc(m.reason)}`);
   if (m.type === "language") $("#langHeard").textContent = m.label;
-  if (m.type === "reply") $("#lastReply").textContent = `${m.ms} ms`;
   if (m.type === "bargein") flag(m.ms != null ? `Interrupted: agent stopped in ${m.ms} ms` : "Interrupted: agent stopped");
   if (m.type === "submitted") setState("live", "Wrapping up");
   if (m.type === "ended") {
@@ -1056,7 +1036,7 @@ async function loadAudit(){
         <td class="d">${esc(e.text)}${e.consumer_said ? `<q>${esc(e.consumer_said)}</q>` : ""}${e.status_from ? `<small class="muted" style="display:block;margin-top:2px">Status ${esc((STATUS[e.status_from]||[e.status_from])[0])} to ${esc((STATUS[e.status_to]||[e.status_to])[0])}, ticket v${esc(e.version)}</small>` : ""}</td>
         <td class="a"><span class="act">${actorAv(e.actor)}${esc(e.actor)}</span></td></tr>`).join("")}</tbody></table>`
       : '<div class="empty" style="padding:60px 20px"><b>No entries</b>Every step of every call is logged here: the officer\'s report, each answer, the proposal, the decision and the message.</div>'}</div>
-    <p class="foot">The audit trail is append-only: the server has no way to edit or delete an entry. Decisions show the supervisor's name and the ticket version they applied to.</p>`;
+    <p class="foot">Append-only: entries are never edited or deleted.</p>`;
   $("#aT").onchange = e => { AUD.ticket = e.target.value; loadAudit(); };
   $("#aK").onchange = e => { AUD.kind = e.target.value; loadAudit(); };
   $("#aCsv").onclick = () => {
