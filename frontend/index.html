@@ -6,80 +6,71 @@
 <title>SAAKSHI Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F3F5F9; --panel:#FFFFFF; --panel-2:#F8FAFC; --ink:#0F172A; --ink-2:#334155; --muted:#64748B; --faint:#94A3B8;
-  --line:#E3E8EF; --line-2:#EEF2F6;
-  --side:#0B1220; --side-ink:#D5DCE6; --side-muted:#7C8798; --side-hover:#141D2E; --side-active:#1B2638;
-  --brand:#0F766E; --brand-2:#14B8A6; --brand-soft:#E3F4F1; --brand-ink:#0B5D57;
-  --confirmed:#2856A3; --confirmed-bg:#EAF0FA; --disputed:#C0392B; --disputed-bg:#FCEDEB;
-  --unclear:#A87508; --unclear-bg:#FBF3DF; --urgent:#7F1D1D; --none:#94A3B8; --none-bg:#F1F4F8;
-  --btn:#0F172A; --btn-ink:#FFFFFF;
-  --shadow:0 1px 2px rgba(15,23,42,.04),0 6px 24px rgba(15,23,42,.05);
-  --r:14px;
-  --font:"Inter","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#F3F4F6; --panel:#FFFFFF; --panel-2:#F7F8FA; --ink:#1B1F24; --ink-2:#343C47; --muted:#56606D; --faint:#6E7887;
+  --line:#CDD3DB; --line-2:#E4E8ED;
+  --brand:#0F3B73; --brand-2:#0F3B73; --brand-soft:#E9EFF8; --brand-ink:#0F3B73;
+  --confirmed:#2856A3; --confirmed-bg:#EAF0FA; --disputed:#B42318; --disputed-bg:#FDEDEB;
+  --unclear:#8A5A00; --unclear-bg:#FDF4DC; --urgent:#7A1010; --none:#8A94A3; --none-bg:#EEF1F4;
+  --btn:#0F3B73; --btn-ink:#FFFFFF; --focus:#F2A900;
+  --shadow:none; --r:6px;
+  --font:"Noto Sans","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Devanagari",Arial,sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0A0F1A; --panel:#111827; --panel-2:#0E1522; --ink:#E7ECF3; --ink-2:#C9D2DE; --muted:#93A0B2; --faint:#64748B;
-  --line:#1E293B; --line-2:#172131; --side:#060A12; --side-hover:#0F1726; --side-active:#152033;
-  --brand:#2DD4BF; --brand-2:#5EEAD4; --brand-soft:rgba(45,212,191,.12); --brand-ink:#5EEAD4;
-  --confirmed:#82AEF7; --confirmed-bg:rgba(130,174,247,.13); --disputed:#F3907F; --disputed-bg:rgba(243,144,127,.13);
-  --unclear:#E8BD55; --unclear-bg:rgba(232,189,85,.13); --urgent:#FCA5A5; --none:#64748B; --none-bg:#172131;
-  --btn:#E7ECF3; --btn-ink:#0A0F1A; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0A0F1A; --panel:#111827; --panel-2:#0E1522; --ink:#E7ECF3; --ink-2:#C9D2DE; --muted:#93A0B2; --faint:#64748B;
-  --line:#1E293B; --line-2:#172131; --side:#060A12; --side-hover:#0F1726; --side-active:#152033;
-  --brand:#2DD4BF; --brand-2:#5EEAD4; --brand-soft:rgba(45,212,191,.12); --brand-ink:#5EEAD4;
-  --confirmed:#82AEF7; --confirmed-bg:rgba(130,174,247,.13); --disputed:#F3907F; --disputed-bg:rgba(243,144,127,.13);
-  --unclear:#E8BD55; --unclear-bg:rgba(232,189,85,.13); --urgent:#FCA5A5; --none:#64748B; --none-bg:#172131;
-  --btn:#E7ECF3; --btn-ink:#0A0F1A; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{font-size:16px;-webkit-font-smoothing:antialiased}
-@media (min-width:1700px){html{font-size:17px}}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--font);font-feature-settings:"cv11","ss01"}
+html.z-1{font-size:14px}html.z1{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--font)}
 :lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(hi),:lang(mr){line-height:1.75}
 button,select,input,textarea{font:inherit;color:inherit}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:0;box-shadow:0 0 0 5px var(--ink)}
 svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .num{font-variant-numeric:tabular-nums}
 
-/* ---------- shell */
-.side{position:fixed;inset:0 auto 0 0;width:248px;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;padding:20px 14px;z-index:5}
-.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px}
-.mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#14B8A6,#0F766E 70%);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
-.mark svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
-.brand b{display:block;font-size:1.05rem;letter-spacing:.06em;color:#fff}
-.brand span{display:block;font-size:.78rem;color:var(--side-muted)}
-.nav{display:flex;flex-direction:column;gap:2px}
-.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:9px;background:none;color:var(--side-ink);cursor:pointer;font-weight:500;text-align:left}
-.nav button:hover{background:var(--side-hover)}
-.nav button[aria-current=page]{background:var(--side-active);color:#fff;box-shadow:inset 3px 0 0 var(--brand-2)}
-.nav button svg{opacity:.85}
-.nav .count{margin-left:auto;min-width:22px;padding:0 7px;border-radius:999px;background:var(--brand-2);color:#042F2E;font-size:.75rem;font-weight:700;text-align:center;line-height:20px}
-.nav .count:empty{display:none}
-.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
-.sys{border:1px solid #1B2536;border-radius:12px;padding:12px;font-size:.8rem}
-.sys h4{margin:0 0 8px;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--side-muted);font-weight:600}
-.sys div{display:flex;align-items:center;gap:8px;padding:3px 0;color:var(--side-ink)}
-.sys div em{margin-left:auto;font-style:normal;color:var(--side-muted)}
-.led{width:7px;height:7px;border-radius:50%;background:#475569;flex:none}
-.led.on{background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.15)}
-.led.warn{background:#FBBF24;box-shadow:0 0 0 3px rgba(251,191,36,.15)}
-.who{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--side-hover);border:0;width:100%;color:var(--side-ink);cursor:pointer;text-align:left}
-.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:#24324A;color:#fff;flex:none}
-.who small{display:block;color:var(--side-muted);font-size:.75rem}
-.app{margin-left:248px;min-height:100vh;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:16px;padding:28px 40px 4px}
-.top h1{margin:0;font-size:1.55rem;letter-spacing:-.02em;font-weight:700}
-.top p{margin:2px 0 0;color:var(--muted)}
+/* ---------- shell: government-style masthead */
+.wrap{max-width:1440px;width:100%;margin:0 auto;padding:0 32px}
+.skip{position:absolute;left:-999px;top:0;background:var(--focus);color:var(--ink);padding:10px 16px;font-weight:700;z-index:100}
+.skip:focus{left:8px;top:8px}
+.govbar{background:#1B1F24;color:#E6E9ED;font-size:.82rem}
+.govbar .wrap{display:flex;align-items:center;gap:16px;min-height:34px}
+.tsize{margin-left:auto;display:flex;gap:2px;align-items:center}
+.tsize span{margin-right:6px;color:#AEB5BF}
+.tsize button{background:none;border:1px solid transparent;color:#E6E9ED;padding:1px 7px;border-radius:3px;cursor:pointer;font-weight:600}
+.tsize button[aria-pressed=true]{border-color:#E6E9ED}
+.mast{background:var(--panel);border-bottom:1px solid var(--line)}
+.mast .wrap.top1{display:flex;align-items:center;gap:20px;min-height:72px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand .wm{font-size:1.45rem;font-weight:700;color:var(--brand);letter-spacing:.02em}
+.brand .tag{padding-left:14px;border-left:2px solid var(--line);color:var(--ink-2);font-size:.98rem;line-height:1.3}
+.brand .tag small{display:block;color:var(--muted);font-size:.8rem}
+.mast-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.setup{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.setup:empty{display:none}
+.led{width:8px;height:8px;border-radius:50%;background:#98A2B3;flex:none}
+.led.warn{background:#D99A00}
+.who{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:4px;background:var(--panel);border:1px solid var(--line);color:var(--ink);cursor:pointer;text-align:left}
+.who:hover{border-color:var(--ink-2)}
+.who small{display:block;color:var(--muted);font-size:.75rem}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:var(--brand);color:#fff;flex:none}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs button{display:flex;align-items:center;gap:8px;padding:12px 16px 11px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink-2);cursor:pointer;font-weight:600;white-space:nowrap}
+.tabs button:hover{color:var(--brand);border-bottom-color:var(--line)}
+.tabs button[aria-current=page]{color:var(--brand);border-bottom-color:var(--brand)}
+.tabs button svg{width:17px;height:17px}
+.tabs .count{min-width:22px;padding:0 7px;border-radius:11px;background:var(--disputed);color:#fff;font-size:.75rem;font-weight:700;text-align:center;line-height:20px}
+.tabs .count:empty{display:none}
+.app{min-height:calc(100vh - 160px);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:16px;padding-top:26px;padding-bottom:2px}
+.top h1{margin:0;font-size:1.7rem;font-weight:600;letter-spacing:0}
 .top .right{margin-left:auto;display:flex;gap:10px;align-items:center}
-main{padding:22px 40px 48px;flex:1;max-width:1640px;width:100%}
-.devbanner{margin:14px 40px 0;max-width:1560px;padding:10px 14px;border-radius:10px;border:1px dashed var(--unclear);background:var(--unclear-bg);color:var(--ink);font-weight:600;font-size:.9rem;display:flex;gap:10px;align-items:center}
+main{padding-top:18px;padding-bottom:48px;flex:1;width:100%}
+.devbanner{margin-top:14px;padding:10px 14px;border-radius:4px;border:1px solid #D99A00;border-left:6px solid #D99A00;background:var(--unclear-bg);color:var(--ink);font-weight:600;font-size:.9rem;display:flex;gap:10px;align-items:center}
 .devbanner svg{color:var(--unclear)}
-
+.sitefoot{border-top:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:.82rem}
+.sitefoot .wrap{display:flex;gap:20px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
 /* ---------- primitives */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .card>.hd{display:flex;align-items:center;gap:6px 10px;padding:16px 20px 0;flex-wrap:wrap}
@@ -109,8 +100,6 @@ main{padding:22px 40px 48px;flex:1;max-width:1640px;width:100%}
 .btn.confirmed{background:var(--confirmed);border-color:var(--confirmed);color:#fff}
 .btn.disputed{background:var(--disputed);border-color:var(--disputed);color:#fff}
 .btn.unclear{background:var(--unclear);border-color:var(--unclear);color:#fff}
-:root[data-theme="dark"] .btn.confirmed,:root[data-theme="dark"] .btn.disputed,:root[data-theme="dark"] .btn.unclear{color:#0A0F1A}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.confirmed,:root:not([data-theme="light"]) .btn.disputed,:root:not([data-theme="light"]) .btn.unclear{color:#0A0F1A}}
 .btn.ghost{background:transparent;border-color:transparent}
 .btn.ghost:hover{background:var(--line-2)}
 .btn.lg{padding:12px 20px;font-size:1rem;border-radius:12px}
@@ -356,15 +345,9 @@ dialog .acts{display:flex;gap:8px;margin-top:20px}
 @media (max-width:1100px){.grid2,.grid2b{grid-template-columns:1fr}}
 @media (max-width:900px){
   html{font-size:15px}
-  .side{display:none}
-  .app{margin-left:0;padding-bottom:72px}
-  .top{padding:16px 16px 0}
   .kpi .n{font-size:2rem}
   .top h1{font-size:1.3rem}
   .top p{font-size:.88rem}
-  .top .mob{display:flex}
-  main{padding:14px 16px 24px}
-  .devbanner{margin:10px 16px 0}
   .kpis{grid-template-columns:1fr 1fr;gap:10px}
   .kpi{padding:16px}
   .split{grid-template-columns:1fr}
@@ -386,14 +369,68 @@ dialog .acts{display:flex;gap:8px;margin-top:20px}
   .atable td.a{grid-column:1/-1}
   .calls .sc{min-width:0;max-width:none;width:100%}
   .msg .phone{display:none}
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:20;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-  .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;font-weight:600;color:var(--muted);padding:6px 0;cursor:pointer;position:relative}
-  .tabbar button[aria-current=page]{color:var(--brand-ink)}
-  .tabbar .count{position:absolute;top:0;left:calc(50% + 6px);background:var(--disputed);color:#fff;border-radius:999px;font-size:.65rem;padding:0 5px;line-height:16px}
-  .tabbar .count:empty{display:none}
-  .toast{bottom:84px}
 }
-.top .mob{display:none;align-items:center;gap:10px}
+
+/* ---------- government style: flat, bordered, sentence case */
+.card{border-radius:6px;border:1px solid var(--line);box-shadow:none}
+.btn{border-radius:4px;border:1px solid var(--line);font-weight:600}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--btn);border-color:var(--btn)}
+.btn.primary:hover{background:#0A2C58;opacity:1}
+.btn.lg{border-radius:4px}
+.btn.sm{border-radius:4px}
+.btn.ghost{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.btn.ghost:hover{background:none;text-decoration-thickness:2px}
+.chip{border-radius:4px;padding:1px 8px;border:1px solid transparent}
+.chip::before{display:none}
+.chip.confirmed{border-color:#BCCBE6}.chip.disputed{border-color:#F2C2BC}.chip.unclear{border-color:#EED7A1}.chip.brand{border-color:#C6D4EA}
+.chip.live::before{display:inline-block}
+.seg{border-radius:4px;border:1px solid var(--line);background:var(--panel-2)}
+.seg button{border-radius:3px}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff;box-shadow:none}
+.filters button{border-radius:4px}
+.filters button[aria-pressed=true]{background:var(--brand);border-color:var(--brand)}
+.qi{border-radius:4px;border-left:4px solid transparent}
+.qi[aria-current=true]{background:var(--brand-soft);border-color:transparent;border-left-color:var(--brand)}
+.kpi .n{font-weight:600;letter-spacing:-.01em}
+.kpi.good .n{color:var(--confirmed)}
+.decide{border-radius:6px;border-left-width:6px}
+.decide .k,.vs .k,.atable th,.wave .lab{text-transform:none;letter-spacing:0;font-size:.85rem}
+.decide .what{font-weight:600}
+.dhead h2{font-weight:600}
+.ci{border-radius:4px}
+.ci::before{width:5px}
+.ci[data-o=confirmed],.ci[data-o=disputed],.ci[data-o=unclear]{background:var(--panel)}
+.nt{border-radius:4px}
+.ln .b{border-radius:6px}
+.ln.agent .b{background:var(--brand-soft);border-top-left-radius:6px}
+.ln.consumer .b{border-top-right-radius:6px}
+.wave{border-radius:4px}
+.play{background:var(--brand)}
+.alert{border-radius:4px;border-left:6px solid var(--disputed)}
+.phone{border-radius:6px}
+.phone .bub{border-radius:6px}
+.attn .ic{border-radius:4px}
+.atable th{background:var(--panel-2)}
+.toast{border-radius:4px;background:#1B1F24;color:#fff}
+dialog{border-radius:6px}
+dialog::backdrop{background:rgba(27,31,36,.55);backdrop-filter:none}
+.avatar.agent{background:var(--brand)}
+.avatar.officer{background:#56606D}.avatar.system{background:#8A94A3}.avatar.sup{background:#2856A3}.avatar.dev{background:#8A5A00}
+.empty b{font-weight:600}
+@media (max-width:900px){
+  .wrap{padding:0 16px}
+  .govbar .wrap>span:first-child{font-size:.75rem}
+  .tsize span{display:none}
+  .brand .tag small,.setup{display:none}
+  .brand .tag{font-size:.85rem}
+  .mast .wrap.top1{min-height:60px;gap:10px}
+  .who>span:last-child{display:none}
+  .who{padding:4px}
+  .top h1{font-size:1.35rem}
+  .top{padding-top:18px}
+  .toast{bottom:20px}
+}
 </style>
 </head>
 <body>
@@ -425,29 +462,30 @@ dialog .acts{display:flex;gap:8px;margin-top:20px}
 </svg>
 <script>const I = (n, cls = "i") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;</script>
 
-<aside class="side">
-  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M4 12h2l2-5 3 10 3-8 2 3h4"/></svg></div>
-    <div><b>SAAKSHI</b><span>Closure verification</span></div></div>
-  <nav class="nav" id="nav" aria-label="Console">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="govbar"><div class="wrap"><span>Prototype for Tamil Nadu Power Distribution Corporation (TNPDCL). Not an official government service.</span>
+  <div class="tsize" role="group" aria-label="Text size"><span>Text size</span><button data-z="-1" aria-label="Smaller text">A-</button><button data-z="0" aria-label="Normal text">A</button><button data-z="1" aria-label="Larger text">A+</button></div></div></div>
+<header class="mast">
+  <div class="wrap top1">
+    <div class="brand"><span class="wm">SAAKSHI</span><span class="tag">Complaint closure verification<small>Velachery, Adyar and Tambaram sections</small></span></div>
+    <div class="mast-right"><span id="liveNow"></span><div class="setup" id="sys"></div>
+      <button class="who" id="whoBtn"><span class="avatar" id="whoAv"><script>document.write(I("user"))</script></span><span><span id="whoName">Not signed in</span><small id="whoSub">Sign in to decide reviews</small></span></button></div>
+  </div>
+  <nav class="tabs" id="nav" aria-label="Console"><div class="wrap">
     <button data-view="dashboard"><script>document.write(I("dash"))</script>Dashboard</button>
     <button data-view="queue"><script>document.write(I("inbox"))</script>Review queue<span class="count" id="navCount"></span></button>
     <button data-view="tickets"><script>document.write(I("phone"))</script>Tickets and calls</button>
     <button data-view="audit"><script>document.write(I("shield"))</script>Audit trail</button>
-  </nav>
-  <div class="side-foot">
-    <div class="setup" id="sys"></div>
-    <button class="who" id="whoBtn"><span class="avatar" id="whoAv"><script>document.write(I("user"))</script></span><span><span id="whoName">Not signed in</span><small id="whoSub">Sign in to decide reviews</small></span></button>
-  </div>
-</aside>
+  </div></nav>
+</header>
 
 <div class="app">
-  <header class="top">
-    <div class="mob"><div class="mark"><svg viewBox="0 0 24 24"><path d="M4 12h2l2-5 3 10 3-8 2 3h4"/></svg></div></div>
-    <div><h1 id="title">Dashboard</h1></div>
-    <div class="right"><span id="liveNow"></span><button class="btn iconbtn" id="refresh" title="Refresh" aria-label="Refresh"><script>document.write(I("refresh"))</script></button></div>
-  </header>
+  <div class="wrap">
+  <div class="top"><h1 id="title">Dashboard</h1>
+    <div class="right"><button class="btn sm" id="refresh"><script>document.write(I("refresh"))</script>Refresh</button></div></div>
   <div class="devbanner" id="devbanner" hidden></div>
-  <main>
+  </div>
+  <main id="main" class="wrap" tabindex="-1">
     <section id="v-dashboard"></section>
     <section id="v-queue" hidden>
       <div class="split" id="qSplit">
@@ -474,12 +512,7 @@ dialog .acts{display:flex;gap:8px;margin-top:20px}
     <section id="v-audit" hidden></section>
   </main>
 </div>
-<nav class="tabbar" id="tabbar" aria-label="Console">
-  <button data-view="dashboard"><script>document.write(I("dash"))</script>Dashboard</button>
-  <button data-view="queue"><script>document.write(I("inbox"))</script>Review<span class="count" id="tabCount"></span></button>
-  <button data-view="tickets"><script>document.write(I("phone"))</script>Calls</button>
-  <button data-view="audit"><script>document.write(I("shield"))</script>Audit</button>
-</nav>
+<footer class="sitefoot"><div class="wrap"><span>SAAKSHI prototype. Every close or reopen is approved by a supervisor.</span><span>Calls are recorded, and the consumer is told at the start of each call.</span><span id="tabCount" hidden></span></div></footer>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <dialog id="auth">
   <form method="dialog" id="authForm">
@@ -950,6 +983,7 @@ async function startCall(t){
   ws.onclose = () => { if (!ended) { endCall(); toast("Lost the connection to the server during the call. Check the server is running, then reset the ticket and call again.", 8000); } };
   inCallUi(false);
   const st = $("#tStatus"); if (st) { st.textContent = STATUS.AWAITING_VERIFICATION[0]; st.className = "chip brand"; }
+  loadTickets();
   $("#hang").onclick = () => { if (ws.readyState === 1) ws.send(JSON.stringify({type:"hangup"})); };
   refreshCounts();
 }
@@ -1056,6 +1090,10 @@ Promise.all([api("/api/health").then(h => HEALTH = h).catch(() => {}), api("/api
   go(VIEWS[v] ? v : "dashboard", false);
 });
 setInterval(refreshCounts, 15000);
+function setZoom(z){ document.documentElement.classList.remove("z-1","z1"); if (z) document.documentElement.classList.add(`z${z}`);
+  $$(".tsize button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.z === z)); try { localStorage.setItem("saakshi-z", z); } catch {} }
+$$(".tsize button").forEach(b => b.onclick = () => setZoom(+b.dataset.z));
+try { setZoom(+(localStorage.getItem("saakshi-z") || 0)); } catch { setZoom(0); }
 </script>
 </body>
 </html>
