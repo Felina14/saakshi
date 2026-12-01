@@ -3,197 +3,480 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAAKSHI Section Console</title>
+<title>SAAKSHI Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F6F7F4; --panel:#FFFFFF; --ink:#1C2229; --muted:#5E6670; --line:#D9DDD5; --soft:#EEF0EA;
-  --confirmed:#2856A3; --disputed:#C0392B; --unclear:#B8860B; --focus:#2856A3;
-  --confirmed-bg:#E9EFF9; --disputed-bg:#FBECEA; --unclear-bg:#FBF3E0;
-  --font:"Atkinson Hyperlegible","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Devanagari",system-ui,sans-serif;
+  --bg:#F3F5F9; --panel:#FFFFFF; --panel-2:#F8FAFC; --ink:#0F172A; --ink-2:#334155; --muted:#64748B; --faint:#94A3B8;
+  --line:#E3E8EF; --line-2:#EEF2F6;
+  --side:#0B1220; --side-ink:#D5DCE6; --side-muted:#7C8798; --side-hover:#141D2E; --side-active:#1B2638;
+  --brand:#0F766E; --brand-2:#14B8A6; --brand-soft:#E3F4F1; --brand-ink:#0B5D57;
+  --confirmed:#2856A3; --confirmed-bg:#EAF0FA; --disputed:#C0392B; --disputed-bg:#FCEDEB;
+  --unclear:#A87508; --unclear-bg:#FBF3DF; --urgent:#7F1D1D; --none:#94A3B8; --none-bg:#F1F4F8;
+  --btn:#0F172A; --btn-ink:#FFFFFF;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 6px 24px rgba(15,23,42,.05);
+  --r:14px;
+  --font:"Inter","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
 }
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A0F1A; --panel:#111827; --panel-2:#0E1522; --ink:#E7ECF3; --ink-2:#C9D2DE; --muted:#93A0B2; --faint:#64748B;
+  --line:#1E293B; --line-2:#172131; --side:#060A12; --side-hover:#0F1726; --side-active:#152033;
+  --brand:#2DD4BF; --brand-2:#5EEAD4; --brand-soft:rgba(45,212,191,.12); --brand-ink:#5EEAD4;
+  --confirmed:#82AEF7; --confirmed-bg:rgba(130,174,247,.13); --disputed:#F3907F; --disputed-bg:rgba(243,144,127,.13);
+  --unclear:#E8BD55; --unclear-bg:rgba(232,189,85,.13); --urgent:#FCA5A5; --none:#64748B; --none-bg:#172131;
+  --btn:#E7ECF3; --btn-ink:#0A0F1A; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0F1A; --panel:#111827; --panel-2:#0E1522; --ink:#E7ECF3; --ink-2:#C9D2DE; --muted:#93A0B2; --faint:#64748B;
+  --line:#1E293B; --line-2:#172131; --side:#060A12; --side-hover:#0F1726; --side-active:#152033;
+  --brand:#2DD4BF; --brand-2:#5EEAD4; --brand-soft:rgba(45,212,191,.12); --brand-ink:#5EEAD4;
+  --confirmed:#82AEF7; --confirmed-bg:rgba(130,174,247,.13); --disputed:#F3907F; --disputed-bg:rgba(243,144,127,.13);
+  --unclear:#E8BD55; --unclear-bg:rgba(232,189,85,.13); --urgent:#FCA5A5; --none:#64748B; --none-bg:#172131;
+  --btn:#E7ECF3; --btn-ink:#0A0F1A; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:17px}
-@media (min-width:1600px){html{font-size:19px}}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 var(--font)}
-:lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(hi),:lang(mr){line-height:1.7}
-header{display:flex;align-items:center;gap:24px;padding:16px 32px;border-bottom:1px solid var(--line);background:var(--panel)}
-header h1{font-size:1.4rem;margin:0;letter-spacing:.02em}
-header p{margin:0;color:var(--muted)}
-nav{margin-left:auto;display:flex;gap:6px}
-nav button{font:inherit;border:1px solid var(--line);background:var(--panel);padding:8px 16px;border-radius:6px;cursor:pointer}
-nav button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-main{padding:24px 32px;max-width:1720px;margin:0 auto}
-section[hidden]{display:none}
-.grid{display:grid;grid-template-columns:minmax(300px,360px) 1fr;gap:24px;align-items:start}
-.list{display:flex;flex-direction:column;gap:8px}
-.list h2{margin:0 0 4px}
-.row{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:2px}
-.row[aria-current=true]{border-color:var(--ink);box-shadow:inset 5px 0 0 var(--ink)}
-.row .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.row strong{font-size:1.05rem}
-.row .sub{color:var(--muted);font-size:.92rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px 28px}
-h2{font-size:1.3rem;margin:0 0 6px}
-h3{font-size:1.02rem;margin:22px 0 8px}
-.meta{color:var(--muted);margin:0}
-.facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin:6px 0 0;padding:0}
-.facts div{display:flex;gap:6px}
-.facts dt{color:var(--muted)}
-.facts dd{margin:0;font-weight:700}
-.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.85rem;font-weight:700;border:1px solid currentColor;white-space:nowrap}
-.pill.confirmed{color:var(--confirmed);background:var(--confirmed-bg)}
-.pill.disputed{color:var(--disputed);background:var(--disputed-bg)}
-.pill.unclear{color:var(--unclear);background:var(--unclear-bg)}
-.pill.neutral{color:var(--muted);background:var(--soft);border-color:var(--line)}
-.pill.ink{color:#fff;background:var(--ink);border-color:var(--ink)}
-.btn{font:inherit;font-weight:700;padding:11px 18px;border-radius:7px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
-.btn.primary{background:var(--ink);color:#fff}
-.btn.big{font-size:1.1rem;padding:14px 24px}
+html{font-size:15px;-webkit-font-smoothing:antialiased}
+@media (min-width:1700px){html{font-size:16px}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--font);font-feature-settings:"cv11","ss01"}
+:lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(hi),:lang(mr){line-height:1.75}
+button,select,input,textarea{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- shell */
+.side{position:fixed;inset:0 auto 0 0;width:248px;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;padding:20px 14px;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px}
+.mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#14B8A6,#0F766E 70%);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.mark svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+.brand b{display:block;font-size:1.05rem;letter-spacing:.06em;color:#fff}
+.brand span{display:block;font-size:.78rem;color:var(--side-muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:9px;background:none;color:var(--side-ink);cursor:pointer;font-weight:500;text-align:left}
+.nav button:hover{background:var(--side-hover)}
+.nav button[aria-current=page]{background:var(--side-active);color:#fff;box-shadow:inset 3px 0 0 var(--brand-2)}
+.nav button svg{opacity:.85}
+.nav .count{margin-left:auto;min-width:22px;padding:0 7px;border-radius:999px;background:var(--brand-2);color:#042F2E;font-size:.75rem;font-weight:700;text-align:center;line-height:20px}
+.nav .count:empty{display:none}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.sys{border:1px solid #1B2536;border-radius:12px;padding:12px;font-size:.8rem}
+.sys h4{margin:0 0 8px;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--side-muted);font-weight:600}
+.sys div{display:flex;align-items:center;gap:8px;padding:3px 0;color:var(--side-ink)}
+.sys div em{margin-left:auto;font-style:normal;color:var(--side-muted)}
+.led{width:7px;height:7px;border-radius:50%;background:#475569;flex:none}
+.led.on{background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+.led.warn{background:#FBBF24;box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+.who{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--side-hover);border:0;width:100%;color:var(--side-ink);cursor:pointer;text-align:left}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:#24324A;color:#fff;flex:none}
+.who small{display:block;color:var(--side-muted);font-size:.75rem}
+.app{margin-left:248px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:16px;padding:22px 32px 6px}
+.top h1{margin:0;font-size:1.55rem;letter-spacing:-.02em;font-weight:700}
+.top p{margin:2px 0 0;color:var(--muted)}
+.top .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+main{padding:18px 32px 40px;flex:1}
+.devbanner{margin:12px 32px 0;padding:10px 14px;border-radius:10px;border:1px dashed var(--unclear);background:var(--unclear-bg);color:var(--ink);font-weight:600;font-size:.9rem;display:flex;gap:10px;align-items:center}
+.devbanner svg{color:var(--unclear)}
+
+/* ---------- primitives */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card>.hd{display:flex;align-items:center;gap:6px 10px;padding:16px 20px 0;flex-wrap:wrap}
+.card>.hd h3{margin:0;font-size:.95rem;font-weight:600}
+.card>.hd .sub{color:var(--muted);font-size:.82rem}
+.card>.hd .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.card>.bd{padding:14px 20px 18px}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap;background:var(--none-bg);color:var(--ink-2);line-height:20px}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+.chip.plain::before{display:none}
+.chip.confirmed{background:var(--confirmed-bg);color:var(--confirmed)}
+.chip.disputed{background:var(--disputed-bg);color:var(--disputed)}
+.chip.unclear{background:var(--unclear-bg);color:var(--unclear)}
+.chip.urgent{background:var(--disputed-bg);color:var(--urgent)}
+.chip.brand{background:var(--brand-soft);color:var(--brand-ink)}
+.chip.live{background:var(--disputed-bg);color:var(--disputed)}
+.chip.live::before{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{border-color:var(--faint)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.btn.primary:hover{opacity:.92}
+.btn.confirmed{background:var(--confirmed);border-color:var(--confirmed);color:#fff}
+.btn.disputed{background:var(--disputed);border-color:var(--disputed);color:#fff}
+.btn.unclear{background:var(--unclear);border-color:var(--unclear);color:#fff}
+:root[data-theme="dark"] .btn.confirmed,:root[data-theme="dark"] .btn.disputed,:root[data-theme="dark"] .btn.unclear{color:#0A0F1A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.confirmed,:root:not([data-theme="light"]) .btn.disputed,:root:not([data-theme="light"]) .btn.unclear{color:#0A0F1A}}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--line-2)}
+.btn.lg{padding:12px 20px;font-size:1rem;border-radius:12px}
+.btn.sm{padding:6px 11px;font-size:.85rem;border-radius:8px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.empty{color:var(--muted);padding:12px 0}
-.alert{border:1px solid var(--disputed);border-left:6px solid var(--disputed);border-radius:8px;padding:12px 16px;margin:16px 0;background:var(--disputed-bg)}
-.alert strong{color:var(--disputed);display:block}
-.note{border:1px solid var(--unclear);border-left:6px solid var(--unclear);border-radius:8px;padding:10px 16px;margin:0 0 16px;background:var(--unclear-bg)}
-.toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:8px;max-width:520px;z-index:10}
-/* decision bar */
-.decision{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin:18px 0 6px;padding:16px 18px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
-.decision .what{font-size:1.15rem;font-weight:700}
-.decision .why{color:var(--muted);font-size:.92rem}
-/* officer vs consumer */
-.compare{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
-.compare .head,.compare .item{display:grid;grid-template-columns:8px minmax(180px,1fr) minmax(260px,1.6fr) 120px;gap:16px;align-items:start;padding:12px 16px 12px 0}
-.compare .head{background:var(--soft);color:var(--muted);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-.compare .item{border-top:1px solid var(--line)}
-.bar{align-self:stretch;background:var(--line)}
-.item[data-o=confirmed] .bar{background:var(--confirmed)}
-.item[data-o=disputed] .bar{background:var(--disputed)}
-.item[data-o=unclear] .bar{background:var(--unclear)}
-.claim small,.said small{display:none;color:var(--muted);font-size:.85rem}
-.said q{display:block;font-size:1.05rem;quotes:"\201C" "\201D"}
-.said .en{color:var(--muted)}
-.extras{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-.extras ul{margin:4px 0 0;padding-left:20px}
-.player{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
-.player audio{width:min(520px,100%)}
-.transcript{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
-.transcript p{margin:0 0 10px;display:grid;grid-template-columns:96px 1fr;gap:10px}
-.transcript b{color:var(--muted);font-size:.9rem;padding-top:2px}
-.transcript p.empty{display:block;padding:0}
-.transcript p.consumer b{color:var(--ink)}
-details summary{cursor:pointer;font-weight:700;margin-top:20px}
+.iconbtn{width:36px;height:36px;padding:0;border-radius:10px}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--line-2);gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.empty{color:var(--muted);text-align:center;padding:28px 12px;font-size:.92rem}
+.empty b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--btn);color:var(--btn-ink);padding:12px 18px;border-radius:12px;max-width:min(640px,calc(100% - 32px));z-index:50;box-shadow:0 10px 30px rgba(15,23,42,.25);font-weight:500}
+
+/* ---------- dashboard */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.kpi{padding:16px 18px;cursor:default}
+.kpi[data-go]{cursor:pointer}
+.kpi[data-go]:hover{border-color:var(--faint)}
+.kpi .l{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82rem;font-weight:500}
+.kpi .l svg{width:16px;height:16px}
+.kpi .n{display:block;font-size:2rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:8px}
+.kpi .n small{font-size:.95rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:2px}
+.kpi .n.none{font-size:1.05rem;color:var(--faint);font-weight:600;padding:10px 0 6px;letter-spacing:0}
+.kpi .s{display:block;color:var(--muted);font-size:.78rem;margin-top:4px}
+.kpi.good .n{color:var(--confirmed)}
+.kpi.bad .n{color:var(--disputed)}
+.tag-server{display:inline-block;margin-top:8px;font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--brand-ink);background:var(--brand-soft);padding:1px 7px;border-radius:6px}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.grid2b{display:grid;grid-template-columns:1fr 1.35fr;gap:14px;margin-top:14px;align-items:start}
+.attn{display:flex;flex-direction:column}
+.attn button{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border:0;border-top:1px solid var(--line-2);background:none;text-align:left;cursor:pointer}
+.attn button:first-child{border-top:0}
+.attn button:hover .t{color:var(--brand-ink)}
+.attn .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.attn .ic.disputed{background:var(--disputed-bg);color:var(--disputed)}
+.attn .ic.unclear{background:var(--unclear-bg);color:var(--unclear)}
+.attn .ic.confirmed{background:var(--confirmed-bg);color:var(--confirmed)}
+.attn .ic.urgent{background:var(--disputed-bg);color:var(--urgent)}
+.attn .t{font-weight:600}
+.attn .d{color:var(--muted);font-size:.85rem}
+.stack{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line-2);gap:2px}
+.stack span{display:block;height:100%}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:16px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+.decisions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.decisions div{background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px}
+.decisions b{display:block;font-size:1.3rem}
+.decisions span{color:var(--muted);font-size:.8rem}
+.hbars{display:flex;flex-direction:column;gap:12px}
+.hbar{display:grid;grid-template-columns:120px 1fr 36px;gap:12px;align-items:center;font-size:.9rem}
+.hbar .trk{height:10px;border-radius:999px;background:var(--line-2);overflow:hidden}
+.hbar .fl{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+.hbar b{text-align:right;font-variant-numeric:tabular-nums}
+.feed{display:flex;flex-direction:column}
+.feed .ev{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:10px 0;border-top:1px solid var(--line-2);align-items:start}
+.feed .ev:first-child{border-top:0}
+.feed .ev .avatar{width:28px;height:28px;font-size:.68rem}
+.feed .ev p{margin:0;font-size:.9rem}
+.feed .ev small{color:var(--muted);font-size:.8rem}
+.feed time{color:var(--faint);font-size:.8rem;white-space:nowrap}
+.avatar.agent{background:linear-gradient(135deg,#14B8A6,#0F766E)}
+.avatar.officer{background:#475569}
+.avatar.system{background:#94A3B8}
+.avatar.sup{background:#1E3A8A}
+.avatar.dev{background:#A16207}
+.foot{color:var(--muted);font-size:.82rem;margin-top:18px}
+
+/* ---------- split views */
+.split{display:grid;grid-template-columns:minmax(320px,380px) 1fr;gap:16px;align-items:start}
+.pane-list{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 140px)}
+.pane-list .tools{padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line-2)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 11px;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.items{overflow:auto;padding:8px}
+.qi{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:12px;cursor:pointer;margin-bottom:2px}
+.qi:hover{background:var(--panel-2)}
+.qi[aria-current=true]{background:var(--brand-soft);border-color:color-mix(in srgb,var(--brand) 35%,transparent)}
+.qi .r1{display:flex;align-items:center;gap:8px}
+.qi .id{font-weight:700;font-variant-numeric:tabular-nums}
+.qi time{margin-left:auto;color:var(--faint);font-size:.8rem}
+.qi .nm{margin:2px 0 6px;color:var(--ink-2);font-size:.92rem}
+.qi .r3{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.detail{display:flex;flex-direction:column;gap:14px;min-width:0}
+.back{display:none}
+
+/* ---------- review detail */
+.dhead{padding:20px 22px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.dhead h2{margin:0;font-size:1.35rem;letter-spacing:-.01em}
+.dhead h2 span{color:var(--muted);font-weight:500}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:8px;font-size:.88rem}
+.facts span{color:var(--muted)}
+.facts b{font-weight:600;color:var(--ink-2)}
+.dhead .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.decide{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:18px 22px;border-left:4px solid var(--line)}
+.decide[data-tone=confirmed]{border-left-color:var(--confirmed)}
+.decide[data-tone=disputed]{border-left-color:var(--disputed)}
+.decide[data-tone=unclear]{border-left-color:var(--unclear)}
+.decide[data-tone=urgent]{border-left-color:var(--urgent)}
+.decide .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.decide .what{font-size:1.2rem;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.decide .why{color:var(--muted);font-size:.9rem}
+.decide .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.alert{display:flex;gap:12px;padding:14px 18px;border-radius:12px;background:var(--disputed-bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--disputed) 30%,transparent)}
+.alert svg{color:var(--disputed);margin-top:2px}
+.alert b{display:block;color:var(--disputed)}
+.alert details{margin-top:4px;font-size:.85rem;color:var(--muted)}
+
+/* recording */
+.rec .bd{padding-top:10px}
+.wave{position:relative;height:132px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line-2);cursor:pointer;overflow:hidden}
+.wave canvas{position:absolute;inset:0;width:100%;height:100%}
+.wave .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);left:0;pointer-events:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent)}
+.wave .lab{position:absolute;left:8px;z-index:2;font-size:.66rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;pointer-events:none;background:var(--panel);padding:1px 6px;border-radius:5px;border:1px solid var(--line-2)}
+.wave .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.85rem}
+.marks{position:relative;height:26px;margin-top:6px}
+.marks button{position:absolute;top:3px;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;border:2px solid var(--panel);cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(15,23,42,.25)}
+.marks button.confirmed{background:var(--confirmed)}
+.marks button.disputed{background:var(--disputed)}
+.marks button.unclear{background:var(--unclear)}
+.marks button.cut{background:var(--ink);border-radius:5px;width:14px;height:14px;top:6px}
+.pctl{display:flex;align-items:center;gap:14px;margin-top:6px;flex-wrap:wrap}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;cursor:pointer}
+.play svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.ptime{font-variant-numeric:tabular-nums;font-weight:600}
+.ptime span{color:var(--muted);font-weight:500}
+.leg{display:flex;gap:14px;font-size:.8rem;color:var(--muted);margin-left:auto;flex-wrap:wrap}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* checklist and transcript */
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}
+.cl{display:flex;flex-direction:column;gap:10px}
+.ci{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel);position:relative;overflow:hidden;transition:background .3s,border-color .3s}
+.ci::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.ci[data-o=confirmed]::before{background:var(--confirmed)}
+.ci[data-o=disputed]::before{background:var(--disputed)}
+.ci[data-o=unclear]::before{background:var(--unclear)}
+.ci[data-o=confirmed]{background:color-mix(in srgb,var(--confirmed-bg) 55%,var(--panel))}
+.ci[data-o=disputed]{background:color-mix(in srgb,var(--disputed-bg) 55%,var(--panel))}
+.ci[data-o=unclear]{background:color-mix(in srgb,var(--unclear-bg) 55%,var(--panel))}
+.ci .r1{display:flex;gap:10px;align-items:center}
+.ci .r1 b{font-weight:600}
+.ci .r1 .chip{margin-left:auto}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.vs .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-bottom:2px}
+.vs q{display:block;font-size:1rem;quotes:"\201C" "\201D";color:var(--ink)}
+.vs .en{color:var(--muted);font-size:.88rem;display:block}
+.jump{display:inline-flex;align-items:center;gap:5px;margin-top:6px;border:0;background:none;color:var(--brand-ink);font-weight:600;font-size:.82rem;padding:0;cursor:pointer}
+.jump svg{width:12px;height:12px;fill:currentColor;stroke:none}
+.ci.flash{animation:flash 1s}
+@keyframes flash{0%{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.notes{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.nt{display:flex;gap:10px;padding:11px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line-2);font-size:.9rem}
+.nt svg{width:16px;height:16px;margin-top:3px;color:var(--muted)}
+.nt b{font-weight:600}
+.nt.unclear{background:var(--unclear-bg);border-color:transparent}
+.nt.unclear svg{color:var(--unclear)}
+.nt.disputed{background:var(--disputed-bg);border-color:transparent}
+.nt.disputed svg{color:var(--disputed)}
+.tr{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto;padding:4px 4px 4px 0;scroll-behavior:smooth}
+.ln{display:flex;flex-direction:column;max-width:88%;cursor:default}
+.ln[data-s]{cursor:pointer}
+.ln .w{font-size:.74rem;color:var(--muted);font-weight:600;margin:0 4px 3px;display:flex;gap:8px}
+.ln .w time{color:var(--faint);font-weight:500;font-variant-numeric:tabular-nums}
+.ln .b{padding:10px 14px;border-radius:14px;border:1px solid transparent;transition:background .2s,border-color .2s,box-shadow .2s}
+.ln.agent .b{background:var(--brand-soft);border-top-left-radius:4px}
+.ln.consumer{align-self:flex-end;align-items:flex-end}
+.ln.consumer .b{background:var(--panel-2);border-color:var(--line);border-top-right-radius:4px}
+.ln.now .b{box-shadow:0 0 0 2px var(--brand)}
+.ln[data-s]:hover .b{border-color:var(--faint)}
+
+/* audit timeline */
+.tl{display:flex;flex-direction:column;position:relative}
+.tl .e{display:grid;grid-template-columns:28px 1fr;gap:12px;padding-bottom:14px;position:relative}
+.tl .e::before{content:"";position:absolute;left:13.5px;top:28px;bottom:0;width:1px;background:var(--line)}
+.tl .e:last-child::before{display:none}
+.tl .e .avatar{width:28px;height:28px;font-size:.68rem}
+.tl .e p{margin:0;font-size:.9rem}
+.tl .e small{color:var(--muted);font-size:.8rem}
+.tl .e q{display:block;margin-top:2px;color:var(--ink-2);font-size:.9rem}
+
+/* message */
+.msg .bd{display:grid;grid-template-columns:1fr minmax(240px,300px);gap:20px;align-items:start}
+.phone{border-radius:22px;border:1px solid var(--line);background:var(--panel-2);padding:14px 14px 18px}
+.phone .from{font-size:.75rem;color:var(--muted);text-align:center;margin-bottom:10px;font-weight:600}
+.phone .bub{background:var(--panel);border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:4px;padding:10px 12px;font-size:.9rem;white-space:pre-wrap}
+.msg textarea{min-height:120px;resize:vertical;line-height:1.6}
+.msg .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:.85rem;color:var(--muted)}
+
 /* live call */
-.mode{border:2px dashed var(--unclear);background:var(--unclear-bg);border-radius:8px;padding:10px 16px;margin-bottom:16px;font-weight:700}
-.livebar{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:12px 16px;border-radius:10px;background:var(--soft);border:1px solid var(--line);margin:16px 0}
-.livebar .k{color:var(--muted);font-size:.85rem;display:block}
-.livebar .v{font-weight:700;font-size:1.1rem}
-.state{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
-.state.live .dot{background:var(--disputed);animation:pulse 1.2s infinite}
+.livebar{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:18px;align-items:center;padding:14px 20px}
+.livebar .k{display:block;color:var(--muted);font-size:.75rem;font-weight:500}
+.livebar .v{font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.state{display:flex;align-items:center;gap:10px;font-weight:700}
+.state .dot{width:10px;height:10px;border-radius:50%;background:var(--faint)}
+.state.live .dot{background:var(--disputed);box-shadow:0 0 0 4px var(--disputed-bg);animation:pulse 1.2s infinite}
 .state.connecting .dot{background:var(--unclear);animation:pulse .6s infinite}
-@keyframes pulse{50%{opacity:.3}}
-@media (prefers-reduced-motion:reduce){.dot{animation:none!important}}
-.flag{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;opacity:0;transition:opacity .2s}
+.flag{padding:8px 12px;border-radius:10px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:.88rem;opacity:0;transition:opacity .2s;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.flag svg{width:15px;height:15px}
 .flag.show{opacity:1}
-.callgrid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);gap:24px;align-items:start}
-.check{display:flex;flex-direction:column;gap:10px}
-.citem{border:1px solid var(--line);border-left:8px solid var(--line);border-radius:8px;padding:12px 14px;transition:background .3s,border-color .3s}
-.citem .t{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.citem[data-o=confirmed]{border-left-color:var(--confirmed);background:var(--confirmed-bg)}
-.citem[data-o=disputed]{border-left-color:var(--disputed);background:var(--disputed-bg)}
-.citem[data-o=unclear]{border-left-color:var(--unclear);background:var(--unclear-bg)}
-.citem q{display:block;margin-top:4px}
-.citem .more{color:var(--muted);font-size:.9rem;margin-top:4px}
-.citem.flash{animation:flash 1s}
-@keyframes flash{0%{box-shadow:0 0 0 4px rgba(28,34,41,.35)}100%{box-shadow:0 0 0 0 rgba(28,34,41,0)}}
-.livetr{max-height:520px;min-height:240px}
-/* results */
-.lead{font-size:1.05rem;margin:0 0 20px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
-.card .n{display:block;font-size:2.3rem;font-weight:700;line-height:1.15}
-.card .l{display:block;font-weight:700}
-.card .s{display:block;color:var(--muted);font-size:.85rem;margin-top:4px}
-.card.good .n{color:var(--confirmed)}
-.card .n.none{font-size:1.4rem;color:var(--muted);padding:10px 0 6px}
-.card.bad .n{color:var(--disputed)}
-.results h3{margin:28px 0 12px;font-size:1.1rem}
-.bars{display:flex;flex-direction:column;gap:10px}
-.barrow{display:grid;grid-template-columns:170px 1fr 48px;gap:12px;align-items:center}
-.barrow .track{height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
-.barrow .fill{height:100%;background:var(--ink)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.foot{color:var(--muted);font-size:.9rem;margin-top:24px;max-width:1000px}
-dialog{border:1px solid var(--line);border-radius:10px;padding:24px 28px;max-width:420px;width:calc(100% - 32px);color:var(--ink);background:var(--panel)}
-dialog::backdrop{background:rgba(28,34,41,.45)}
-dialog label{display:block;margin:12px 0 4px;font-weight:700}
-dialog input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
-dialog .actions{margin-top:18px}
-@media (max-width:600px){.cards{grid-template-columns:1fr!important}.card .n{font-size:2rem}}
-@media (max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.callgrid{grid-template-columns:1fr}}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;padding:4px 22px 20px;font-size:.9rem}
+.info span{display:block;color:var(--muted);font-size:.78rem;font-weight:500}
+.info b{font-weight:600}
+.calls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:0 22px 20px}
+.calls label{display:block;font-size:.78rem;color:var(--muted);font-weight:500;margin-bottom:4px}
+.calls .sc{min-width:280px;flex:1;max-width:520px}
+
+/* audit page */
+.atools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line-2)}
+.atools select{width:auto;min-width:180px}
+.atable{width:100%;border-collapse:collapse;font-size:.9rem}
+.atable th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:10px 18px;border-bottom:1px solid var(--line)}
+.atable td{padding:12px 18px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.atable tr:last-child td{border-bottom:0}
+.atable td.t{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.atable td.id{font-weight:600;white-space:nowrap}
+.atable .act{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.atable .act .avatar{width:24px;height:24px;font-size:.62rem}
+.atable q{display:block;color:var(--ink-2);margin-top:2px}
+
+dialog{border:1px solid var(--line);border-radius:18px;padding:26px 28px;max-width:420px;width:calc(100% - 32px);color:var(--ink);background:var(--panel);box-shadow:0 20px 60px rgba(15,23,42,.3)}
+dialog::backdrop{background:rgba(11,18,32,.5);backdrop-filter:blur(2px)}
+dialog h2{margin:0 0 4px;font-size:1.2rem}
+dialog label{display:block;margin:14px 0 5px;font-weight:600;font-size:.88rem}
+dialog .acts{display:flex;gap:8px;margin-top:20px}
+
+.tabbar{display:none}
+@media (max-width:1400px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1250px){.two{grid-template-columns:1fr}.msg .bd{grid-template-columns:1fr}.livebar{grid-template-columns:1fr 1fr}.livebar .flag{grid-column:1/-1;justify-self:start}}
+@media (max-width:1100px){.grid2,.grid2b{grid-template-columns:1fr}}
 @media (max-width:900px){
-  html{font-size:16px}
-  .toast{left:16px;right:16px;bottom:16px;max-width:none}
-  header{flex-wrap:wrap;padding:14px 16px;gap:8px 16px}nav{margin-left:0;width:100%}nav button{flex:1;padding:8px 6px}
-  main{padding:16px}
-  .grid{grid-template-columns:1fr}
-  .panel{padding:18px 16px}
-  .compare .head{display:none}
-  .claim small,.said small{display:block}
-  .compare .item{grid-template-columns:6px 1fr;padding-right:14px}
-  .compare .item>.said,.compare .item>.res{grid-column:2}
-  .extras,.two{grid-template-columns:1fr}
-  .barrow{grid-template-columns:110px 1fr 36px}
-  .transcript p{grid-template-columns:1fr;gap:0}
+  html{font-size:15px}
+  .side{display:none}
+  .app{margin-left:0;padding-bottom:72px}
+  .top{padding:16px 16px 0}
+  .top h1{font-size:1.3rem}
+  .top p{font-size:.88rem}
+  .top .mob{display:flex}
+  main{padding:14px 16px 24px}
+  .devbanner{margin:10px 16px 0}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:14px}
+  .kpi .n{font-size:1.6rem}
+  .split{grid-template-columns:1fr}
+  .pane-list{position:static;max-height:none}
+  .split.open .pane-list{display:none}
+  .split:not(.open) .detail{display:none}
+  .back{display:inline-flex}
+  .vs{grid-template-columns:1fr;gap:8px}
+  .info{grid-template-columns:1fr 1fr}
+  .decide .acts{margin-left:0;width:100%}
+  .decide .acts .btn{flex:1}
+  .dhead .right{margin-left:0}
+  .hbar{grid-template-columns:90px 1fr 30px}
+  .legend{grid-template-columns:1fr}
+  .atable thead{display:none}
+  .atable tr{display:grid;grid-template-columns:1fr auto;padding:10px 14px;border-bottom:1px solid var(--line-2)}
+  .atable td{border:0;padding:2px 0}
+  .atable td.d{grid-column:1/-1}
+  .atable td.a{grid-column:1/-1}
+  .calls .sc{min-width:0;max-width:none;width:100%}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:20;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;font-weight:600;color:var(--muted);padding:6px 0;cursor:pointer;position:relative}
+  .tabbar button[aria-current=page]{color:var(--brand-ink)}
+  .tabbar .count{position:absolute;top:0;left:calc(50% + 6px);background:var(--disputed);color:#fff;border-radius:999px;font-size:.65rem;padding:0 5px;line-height:16px}
+  .tabbar .count:empty{display:none}
+  .toast{bottom:84px}
 }
+.top .mob{display:none;align-items:center;gap:10px}
 </style>
 </head>
 <body>
-<header>
-  <h1>SAAKSHI</h1>
-  <p>Closure verification for Velachery, Adyar and Tambaram sections</p>
-  <nav role="tablist" aria-label="Console">
-    <button role="tab" aria-selected="true" data-tab="review">Review queue</button>
-    <button role="tab" aria-selected="false" data-tab="calls">Test a call</button>
-    <button role="tab" aria-selected="false" data-tab="metrics">Results</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="22" x2="2" y1="2" y2="22"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4"/><path d="M8 6v12"/><path d="M12 9v6"/><path d="M16 4v16"/><path d="M20 10v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<script>const I = (n, cls = "i") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;</script>
+
+<aside class="side">
+  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M4 12h2l2-5 3 10 3-8 2 3h4"/></svg></div>
+    <div><b>SAAKSHI</b><span>Closure verification</span></div></div>
+  <nav class="nav" id="nav" aria-label="Console">
+    <button data-view="dashboard"><script>document.write(I("dash"))</script>Dashboard</button>
+    <button data-view="queue"><script>document.write(I("inbox"))</script>Review queue<span class="count" id="navCount"></span></button>
+    <button data-view="tickets"><script>document.write(I("phone"))</script>Tickets and calls</button>
+    <button data-view="audit"><script>document.write(I("shield"))</script>Audit trail</button>
   </nav>
-</header>
-<main>
-  <section id="review">
-    <div class="grid">
-      <div class="list" id="reviewSide">
-        <h2 id="queueTitle">Waiting for review</h2>
-        <button class="btn" id="bulk">Close all fully confirmed</button>
-        <div class="list" id="reviewList"></div>
+  <div class="side-foot">
+    <div class="sys" id="sys"><h4>System</h4></div>
+    <button class="who" id="whoBtn"><span class="avatar" id="whoAv"><script>document.write(I("user"))</script></span><span><span id="whoName">Not signed in</span><small id="whoSub">Sign in to decide reviews</small></span></button>
+  </div>
+</aside>
+
+<div class="app">
+  <header class="top">
+    <div class="mob"><div class="mark"><svg viewBox="0 0 24 24"><path d="M4 12h2l2-5 3 10 3-8 2 3h4"/></svg></div></div>
+    <div><h1 id="title">Dashboard</h1><p id="subtitle"></p></div>
+    <div class="right"><span id="liveNow"></span><button class="btn iconbtn" id="refresh" title="Refresh" aria-label="Refresh"><script>document.write(I("refresh"))</script></button></div>
+  </header>
+  <div class="devbanner" id="devbanner" hidden></div>
+  <main>
+    <section id="v-dashboard"></section>
+    <section id="v-queue" hidden>
+      <div class="split" id="qSplit">
+        <div class="card pane-list">
+          <div class="tools">
+            <div class="seg" id="qSeg"><button data-s="PENDING" aria-pressed="true">Waiting</button><button data-s="DECIDED" aria-pressed="false">Decided</button></div>
+            <div class="filters" id="qFilters"></div>
+            <button class="btn sm" id="bulk"><script>document.write(I("check"))</script><span>Close all fully confirmed</span></button>
+          </div>
+          <div class="items" id="qList"></div>
+        </div>
+        <div class="detail" id="qDetail"></div>
       </div>
-      <div class="panel" id="reviewDetail"><p class="empty">Pick a call on the left to see what the consumer said about each item.</p></div>
-    </div>
-  </section>
-
-  <section id="calls" hidden>
-    <div class="grid">
-      <div class="list"><h2>Tickets</h2><div class="list" id="ticketList"></div></div>
-      <div class="panel" id="callPanel"><p class="empty">Pick a ticket. SAAKSHI then calls you in this browser and you answer as the consumer.</p></div>
-    </div>
-  </section>
-
-  <section id="metrics" class="results" hidden>
-    <div id="metricBody"></div>
-  </section>
-</main>
+    </section>
+    <section id="v-tickets" hidden>
+      <div class="split" id="tSplit">
+        <div class="card pane-list">
+          <div class="tools"><div class="filters" id="tFilters"></div></div>
+          <div class="items" id="tList"></div>
+        </div>
+        <div class="detail" id="tDetail"></div>
+      </div>
+    </section>
+    <section id="v-audit" hidden></section>
+  </main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Console">
+  <button data-view="dashboard"><script>document.write(I("dash"))</script>Dashboard</button>
+  <button data-view="queue"><script>document.write(I("inbox"))</script>Review<span class="count" id="tabCount"></span></button>
+  <button data-view="tickets"><script>document.write(I("phone"))</script>Calls</button>
+  <button data-view="audit"><script>document.write(I("shield"))</script>Audit</button>
+</nav>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <dialog id="auth">
   <form method="dialog" id="authForm">
     <h2>Supervisor sign-in</h2>
-    <p class="meta">Needed once per session to approve, reject or reset. Kept in this tab only.</p>
-    <label for="supName">Your name and post</label><input id="supName" required autocomplete="name" placeholder="AE Velachery">
-    <label for="supPass">Supervisor passcode</label><input id="supPass" type="password" required autocomplete="current-password">
-    <div class="actions"><button class="btn primary" value="ok">Continue</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+    <p class="muted small" style="margin:0">Needed to approve, reject, send messages or reset. Kept in this tab only, never saved.</p>
+    <label for="supName">Your name and post</label><input class="inp" id="supName" required autocomplete="name" placeholder="AE Velachery">
+    <label for="supPass">Supervisor passcode</label><input class="inp" id="supPass" type="password" required autocomplete="current-password">
+    <div class="acts"><button class="btn primary" value="ok">Sign in</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
   </form>
 </dialog>
 
@@ -203,32 +486,51 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const LANG = {ta:"Tamil", te:"Telugu", kn:"Kannada", ml:"Malayalam", hi:"Hindi", mr:"Marathi", bn:"Bengali", gu:"Gujarati",
   pa:"Punjabi", or:"Odia", ur:"Urdu", kok:"Konkani", mai:"Maithili", en:"English"};
 const TYPE = {PHASE_FAULT:"Phase fault", NO_SUPPLY:"No supply", METER_FAULT:"Meter fault", STREET_LIGHT:"Street light"};
-const STATUS = {OPEN:"Open", AWAITING_VERIFICATION:"Calling consumer", AWAITING_REVIEW:"Waiting for review", CLOSED:"Closed",
-  REOPENED:"Reopened", UNVERIFIED:"Unverified", ESCALATED:"Escalated"};
+const STATUS = {OPEN:["Open",""], AWAITING_VERIFICATION:["Calling consumer","brand"], AWAITING_REVIEW:["Waiting for review","unclear"],
+  CLOSED:["Closed","confirmed"], REOPENED:["Reopened","disputed"], UNVERIFIED:["Unverified",""], ESCALATED:["Escalated","urgent"]};
 const OUTCOME = {confirmed:"Confirmed", disputed:"Disputed", unclear:"Unclear", "not asked":"Not asked"};
 const ACTION = {
-  CLOSE:{btn:"Close ticket", tone:"confirmed", say:()=>"Close the ticket", why:()=>"The consumer confirmed every item."},
-  REOPEN_ITEMS:{btn:"Reopen for the crew", tone:"disputed", say:p=>`Reopen ${p.open_items.length} ${p.open_items.length===1?"item":"items"} for the crew`, why:()=>"The consumer disputed or could not confirm these items."},
-  MARK_UNVERIFIED:{btn:"Mark unverified", tone:"unclear", say:()=>"Mark unverified", why:p=>p.call_error?"The call did not finish.":"The consumer could not be asked about the work."},
-  URGENT_HUMAN:{btn:"Escalate now", tone:"disputed", say:()=>"Escalate to staff now", why:()=>"The consumer reported danger."},
-  CALLBACK_REQUESTED:{btn:"Approve staff callback", tone:"unclear", say:()=>"Arrange a staff callback", why:()=>"The consumer asked to speak to a person. The ticket stays open and nothing is reopened."},
+  CLOSE:{short:"Close", btn:"Approve and close", tone:"confirmed", icon:"check", say:()=>"Close the ticket", why:()=>"The consumer confirmed every item on the checklist."},
+  REOPEN_ITEMS:{short:"Reopen", btn:"Approve and reopen", tone:"disputed", icon:"alert", say:p=>`Reopen ${p.open_items.length} ${p.open_items.length===1?"item":"items"} for the crew`, why:()=>"The consumer disputed or could not confirm these items."},
+  MARK_UNVERIFIED:{short:"Unverified", btn:"Mark unverified", tone:"", icon:"x", say:()=>"Mark unverified", why:p=>p.call_error?"The call did not finish.":"The consumer could not be asked about the work."},
+  URGENT_HUMAN:{short:"Urgent", btn:"Escalate now", tone:"urgent", icon:"alert", say:()=>"Escalate to staff now", why:()=>"The consumer reported danger on the call."},
+  CALLBACK_REQUESTED:{short:"Callback", btn:"Approve staff callback", tone:"unclear", icon:"phone", say:()=>"Arrange a staff callback", why:()=>"The consumer asked to speak to a person. The ticket stays open and nothing is reopened."},
 };
+const COLOR = {CLOSE:"var(--confirmed)", REOPEN_ITEMS:"var(--disputed)", CALLBACK_REQUESTED:"var(--unclear)", URGENT_HUMAN:"var(--urgent)", MARK_UNVERIFIED:"var(--none)"};
+const KIND = {resolved:"Officer marked resolved", call_started:"Call started", answer:"Answer recorded", correction:"Correction",
+  followup:"Follow-up drafted", handoff:"Asked for a person", call_ended:"Call ended", call_failed:"Call failed", proposed:"Proposal",
+  approved:"Approved", rejected:"Rejected", message_drafted:"Message drafted", message_sent:"SMS sent", message_failed:"SMS failed", reset:"Reset (dev)"};
+const KIND_TONE = {call_failed:"disputed", rejected:"disputed", message_failed:"disputed", approved:"confirmed", message_sent:"confirmed",
+  handoff:"unclear", correction:"unclear", proposed:"brand", followup:"unclear"};
 const lang = c => LANG[c] || c || "Unknown";
-const tone = o => ({confirmed:"confirmed", disputed:"disputed", unclear:"unclear"}[o] || "neutral");
+const tone = o => ({confirmed:"confirmed", disputed:"disputed", unclear:"unclear"}[o] || "");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const when = iso => iso ? new Date(iso).toLocaleString("en-IN", {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}) : "";
+const clock = iso => iso ? new Date(iso).toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"}) : "";
+const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000; if (s < 60) return "just now"; if (s < 3600) return `${Math.floor(s/60)} min ago`; if (s < 86400) return `${Math.floor(s/3600)} h ago`; return when(iso); };
+const mmss = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const narrow = () => matchMedia("(max-width: 900px)").matches;
+const initials = n => (n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0]).join("").toUpperCase();
+function actorAv(a){
+  if (/SAAKSHI/.test(a)) return `<span class="avatar agent" title="${esc(a)}"><svg class="i" style="width:14px;height:14px;stroke:#fff"><use href="#i-wave"/></svg></span>`;
+  const cls = a === "Field officer" ? "officer" : a === "System" ? "system" : a === "Developer" ? "dev" : "sup";
+  return `<span class="avatar ${cls}" title="${esc(a)}">${esc(initials(a))}</span>`;
+}
 
 function toast(t, ms = 5000){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,ms)}
 
 /* errors in plain words: what happened, and what to do */
 function plain(status, detail){
-  if (status === 401) return "Wrong or missing supervisor passcode. Enter it again; ask the section office if you do not have it.";
+  if (status === 401) return "Wrong or missing supervisor passcode. Sign in again; ask the section office if you do not have it.";
   if (status === 503 && /PASSCODE/.test(detail||"")) return "The server has no supervisor passcode set. Add SUPERVISOR_PASSCODE to backend/.env and restart the server.";
   if (status === 409 && /changed since/.test(detail||"")) return "This ticket changed after the call, so the decision was not applied. Reload the queue and review the latest call.";
+  if (status === 409 && /already sent/.test(detail||"")) return "This message was already sent.";
   if (status === 409) return "This review was already decided. Reload the queue.";
   if (status === 404) return "That item no longer exists. Reload the page.";
+  if (status === 400 && /SMS/.test(detail||"")) return "SMS is not set up yet. Add EXOTEL_SMS_SENDER and the EXOTEL_ keys to backend/.env. The draft stays saved.";
   if (status === 400 && /Exotel/.test(detail||"")) return "Phone calls are not set up yet. Add the EXOTEL_ settings to backend/.env, or use the browser call.";
+  if (status === 502) return "The SMS provider refused the message. Check the server log, then try again.";
   return detail || `The server returned an error (${status}). Check the server log and try again.`;
 }
 async function api(path, opts = {}){
@@ -236,178 +538,408 @@ async function api(path, opts = {}){
   try { r = await fetch(path, {...opts, headers:{"Content-Type":"application/json", ...(opts.headers||{})}}); }
   catch { throw new Error("Cannot reach the SAAKSHI server. Check it is running, then reload this page."); }
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401) SUP = null;
+  if (r.status === 401) { SUP = null; paintWho(); }
   if (!r.ok) throw new Error(plain(r.status, j.detail));
   return j;
 }
 
 /* supervisor name and passcode: asked once, kept in memory for this tab only */
-let SUP = null, HEALTH = {}, SCEN = [];
+let SUP = null, HEALTH = {}, SCEN = [], INCL = false;
 function signIn(){
   if (SUP) return Promise.resolve(SUP);
   const d = $("#auth"); d.returnValue = ""; $("#supPass").value = "";
   return new Promise(res => { d.onclose = () => {
-    if (d.returnValue === "ok" && $("#supName").value.trim() && $("#supPass").value) { SUP = {name:$("#supName").value.trim(), pass:$("#supPass").value}; res(SUP); }
+    if (d.returnValue === "ok" && $("#supName").value.trim() && $("#supPass").value) { SUP = {name:$("#supName").value.trim(), pass:$("#supPass").value}; paintWho(); res(SUP); }
     else res(null); }; d.showModal(); });
 }
-async function supApi(path, body){
+async function supPost(path, body){
   const s = await signIn(); if (!s) throw new Error("Sign-in cancelled. Nothing was changed.");
-  return api(path, {method:"POST", headers:{"X-Supervisor-Passcode":s.pass}, body:JSON.stringify({decision:"approve", supervisor:s.name, ...body})});
+  return api(path, {method:"POST", headers:{"X-Supervisor-Passcode":s.pass}, body:JSON.stringify({supervisor:s.name, ...body})});
+}
+function paintWho(){
+  $("#whoName").textContent = SUP ? SUP.name : "Not signed in";
+  $("#whoSub").textContent = SUP ? "Supervisor, this tab only" : "Sign in to decide reviews";
+  $("#whoAv").innerHTML = SUP ? esc(initials(SUP.name)) : I("user");
+}
+$("#whoBtn").onclick = () => { if (SUP) { SUP = null; paintWho(); toast("Signed out."); } else signIn(); };
+
+function paintSys(){
+  const row = (on, label, val, warn) => `<div><span class="led ${on ? "on" : warn ? "warn" : ""}"></span>${label}<em>${esc(val)}</em></div>`;
+  $("#sys").innerHTML = `<h4>System</h4>
+    ${row(HEALTH.live === "gemini", "Voice agent", HEALTH.live === "scripted" ? "Scripted (dev)" : "Gemini Live", HEALTH.live === "scripted")}
+    ${row(HEALTH.exotel, "Phone calls", HEALTH.exotel ? "Exotel" : "Not set up")}
+    ${row(HEALTH.sms, "SMS", HEALTH.sms ? "Exotel" : "Not set up")}
+    ${row(HEALTH.grounding === "gemini-enterprise", "Grounding", HEALTH.grounding === "gemini-enterprise" ? "Gemini Enterprise" : "Local files")}
+    ${row(HEALTH.store === "firestore", "Storage", HEALTH.store === "firestore" ? "Firestore" : "Local")}`;
+  const b = $("#devbanner");
+  b.hidden = HEALTH.live !== "scripted";
+  b.innerHTML = `${I("alert")}Scripted test mode: the agent is a script, not Gemini, and its timings are made up. Do not record the demo in this mode.`;
 }
 
-function showTab(name){
-  $$("nav button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === name));
-  $$("main section").forEach(s => s.hidden = s.id !== name);
-  return ({review:loadReviews, calls:loadTickets, metrics:loadMetrics})[name]();
+/* ---------- navigation */
+const VIEWS = {
+  dashboard:{title:"Dashboard", sub:"Velachery, Adyar and Tambaram sections", load:()=>loadDashboard()},
+  queue:{title:"Review queue", sub:"Every close or reopen waits here for a supervisor. SAAKSHI only proposes.", load:()=>loadQueue()},
+  tickets:{title:"Tickets and calls", sub:"Start a verification call, or watch one live.", load:()=>loadTickets()},
+  audit:{title:"Audit trail", sub:"Every step, who took it and when. Entries are only ever added, never edited.", load:()=>loadAudit()},
+};
+let VIEW = "dashboard";
+function go(name, push = true){
+  VIEW = name;
+  $$("[data-view]").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+  $$("main>section").forEach(s => s.hidden = s.id !== `v-${name}`);
+  $("#title").textContent = VIEWS[name].title; $("#subtitle").textContent = VIEWS[name].sub;
+  if (push) { const u = new URL(location); u.searchParams.set("view", name); history.replaceState(null, "", u); }
+  stopAudio();
+  return VIEWS[name].load();
 }
-$$("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$$("[data-view]").forEach(b => b.onclick = () => go(b.dataset.view));
+$("#refresh").onclick = () => { refreshCounts(); VIEWS[VIEW].load(); };
+
+let REVIEWS = [];
+async function refreshCounts(){
+  try {
+    const [rv, lv] = await Promise.all([api("/api/reviews?status=PENDING"), api("/api/live")]);
+    $("#navCount").textContent = rv.length || ""; $("#tabCount").textContent = rv.length || "";
+    $("#liveNow").innerHTML = lv.length ? `<button class="btn sm" id="liveBtn"><span class="chip live plain" style="padding:0 8px">${I("phone").replace('class="i"','class="i" style="width:13px;height:13px"')}Live</span>${esc(lv[0].ticket_id)}${lv.length > 1 ? ` +${lv.length - 1}` : ""}</button>` : "";
+    if (lv.length) $("#liveBtn").onclick = () => openTicket(lv[0].ticket_id);
+  } catch {}
+}
+
+/* ================= dashboard ================= */
+async function loadDashboard(){
+  let m, rv, au;
+  try { [m, rv, au] = await Promise.all([api(`/api/metrics${INCL ? "?include_scripted=true" : ""}`), api("/api/reviews?status=all"), api("/api/audit")]); }
+  catch (e) { return toast(e.message); }
+  // same calls as the measured numbers: scripted test calls only when asked for
+  const hidden = INCL ? 0 : rv.filter(r => r.call?.scripted && r.status === "PENDING").length;
+  const fake = new Set(rv.filter(r => r.call?.scripted).flatMap(r => [r.id, r.call_id]));
+  rv = rv.filter(r => r.status !== "SUPERSEDED" && (INCL || !r.call?.scripted));
+  au = au.filter(e => INCL || !(fake.has(e.call_id) || fake.has(e.review_id) || e.scripted));
+  const pend = rv.filter(r => r.status === "PENDING"), dec = rv.filter(r => ["APPROVED","REJECTED"].includes(r.status));
+  const L = m.labelled;
+  const kpi = (icon, label, n, sub, opts = {}) => `<div class="card kpi ${opts.cls||""}" ${opts.go ? `data-go="${opts.go}" tabindex="0" role="button"` : ""}>
+      <span class="l">${I(icon)}${label}</span>
+      ${n == null ? '<span class="n none">Not measured yet</span>' : `<span class="n num">${n}${opts.unit ? `<small>${opts.unit}</small>` : ""}</span>`}
+      <span class="s">${sub}</span>${opts.server ? '<span class="tag-server">Measured at server</span>' : ""}</div>`;
+  const urgent = pend.filter(r => r.proposal.action === "URGENT_HUMAN").length;
+  const sev = r => r.proposal.action === "URGENT_HUMAN" ? 0 : r.proposal.call_error ? 1 : ({CALLBACK_REQUESTED:2, REOPEN_ITEMS:3, MARK_UNVERIFIED:4, CLOSE:5}[r.proposal.action]);
+  const attn = [...pend].sort((a, b) => sev(a) - sev(b)).slice(0, 6);
+  const outs = Object.entries(m.outcomes), tot = outs.reduce((s, [, v]) => s + v, 0);
+  const langs = Object.entries(m.languages).sort((a, b) => b[1] - a[1]), lmax = Math.max(1, ...langs.map(x => x[1]));
+  const feed = [...au].reverse().slice(0, 8);
+  $("#v-dashboard").innerHTML = `
+    ${HEALTH.live === "scripted" ? `<div style="display:flex;justify-content:flex-end;margin:-6px 0 12px"><div class="seg" id="inclSeg"><button aria-pressed="${!INCL}" data-i="0">Real calls only</button><button aria-pressed="${INCL}" data-i="1">Include scripted (dev)</button></div></div>` : ""}
+    <div class="kpis">
+      ${kpi("inbox", "Waiting for review", pend.length, urgent ? `<b style="color:var(--urgent)">${urgent} urgent</b>, ${plural(pend.length - urgent, "other", "others")}` : hidden ? `${plural(hidden, "scripted test call", "scripted test calls")} left out` : "Open the queue to decide", {go:"queue"})}
+      ${kpi("phone", "Verification calls", m.calls, m.failed_calls ? `${m.failed_calls} failed` : INCL ? "Includes scripted test calls" : "Real calls only", {go:"tickets"})}
+      ${kpi("shield", "False confirmations, held-out", L.holdout_calls ? L.holdout_false_confirmations : null, L.holdout_calls ? `in ${plural(L.holdout_calls, "held-out call", "held-out calls")}, never used for tuning` : "Run the held-out scenarios to fill this in", {cls: L.holdout_calls ? (L.holdout_false_confirmations ? "bad" : "good") : ""})}
+      ${kpi("zap", "Barge-in stop, p95", m.bargein_p95_ms, m.bargein_samples ? `median ${m.bargein_p50_ms} ms, ${plural(m.bargein_samples, "interruption", "interruptions")}` : "Talk over the agent on a call", {unit:"ms", server:true})}
+      ${kpi("clock", "Reply time, p95", m.latency_p95_ms, m.latency_samples ? `median ${m.latency_p50_ms} ms, ${plural(m.latency_samples, "reply", "replies")}` : "End of speech to the agent's first audio", {unit:"ms", server:true})}
+      ${kpi("wave", "False cut-offs", m.calls ? m.false_cutoffs : null, "Agent stopped for noise, not speech", {cls: m.calls ? (m.false_cutoffs ? "bad" : "good") : "", server:true})}
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="hd"><h3>Needs attention</h3><span class="sub">${plural(pend.length, "call", "calls")} waiting</span><div class="right"><button class="btn sm ghost" data-go="queue">Open queue</button></div></div>
+        <div class="bd"><div class="attn">${attn.length ? attn.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
+          return `<button data-rid="${esc(r.id)}"><span class="ic ${f ? "disputed" : a.tone || "confirmed"}">${I(f ? "x" : a.icon)}</span>
+            <span><span class="t">${esc(r.ticket_id)}: ${esc(f ? "Call failed" : a.say(r.proposal))}</span><br><span class="d">${esc(r.ticket.consumer_name)}, ${esc(TYPE[r.ticket.type]||r.ticket.type)}, ${esc(r.call?.language_detected || lang(r.ticket.language))}</span></span>
+            <time class="muted small">${esc(ago(r.created_at))}</time></button>`; }).join("") : '<div class="empty"><b>All caught up</b>No calls are waiting for a supervisor.</div>'}</div></div></div>
+      <div class="card"><div class="hd"><h3>What SAAKSHI proposed</h3><span class="sub">${plural(tot, "call", "calls")}</span></div>
+        <div class="bd">${tot ? `<div class="stack">${outs.map(([k, v]) => `<span style="width:${v / tot * 100}%;background:${COLOR[k]}" title="${esc(ACTION[k]?.short)}: ${v}"></span>`).join("")}</div>
+          <div class="legend">${Object.keys(ACTION).map(k => `<div><i style="background:${COLOR[k]}"></i>${esc(ACTION[k].say({open_items:[1,1]}).replace(/ 2 items/, ""))}<b>${m.outcomes[k] || 0}</b></div>`).join("")}</div>` : '<div class="empty"><b>No calls yet</b>Proposals appear after the first call.</div>'}
+          <div class="decisions"><div><b class="num">${pend.length}</b><span>Waiting</span></div><div><b class="num">${rv.filter(r => r.status === "APPROVED").length}</b><span>Approved</span></div><div><b class="num">${rv.filter(r => r.status === "REJECTED").length}</b><span>Rejected</span></div></div></div></div>
+    </div>
+    <div class="grid2b">
+      <div class="card"><div class="hd"><h3>Calls by language</h3><span class="sub">13 Indian languages and English supported</span></div>
+        <div class="bd"><div class="hbars">${langs.length ? langs.map(([k, v]) => `<div class="hbar"><span>${esc(lang(k))}</span><span class="trk"><span class="fl" style="display:block;width:${v / lmax * 100}%"></span></span><b>${v}</b></div>`).join("") : '<div class="empty"><b>No calls yet</b>Languages appear here as calls come in.</div>'}</div></div></div>
+      <div class="card"><div class="hd"><h3>Recent activity</h3><div class="right"><button class="btn sm ghost" data-go="audit">Full audit trail</button></div></div>
+        <div class="bd"><div class="feed">${feed.length ? feed.map(e => `<div class="ev">${actorAv(e.actor)}<div><p><b>${esc(e.ticket_id)}</b> ${esc(e.text)}</p><small>${esc(e.actor)}</small></div><time>${esc(ago(e.at))}</time></div>`).join("") : '<div class="empty"><b>Nothing yet</b>Every step of every call is logged here.</div>'}</div></div></div>
+    </div>
+    <p class="foot">Timings are measured at the server, so the phone network adds a little on top. ${INCL ? "Scripted test calls are included: these are not real measurements." : "Scripted test calls are left out."} Every outcome is a proposal until a supervisor approves or rejects it; SAAKSHI has no way to close or reopen a ticket itself.</p>`;
+  $$("#v-dashboard [data-go]").forEach(b => { b.onclick = () => go(b.dataset.go); b.onkeydown = e => { if (e.key === "Enter") go(b.dataset.go); }; });
+  $$("#v-dashboard [data-rid]").forEach(b => b.onclick = () => openReview(b.dataset.rid));
+  $$("#inclSeg button").forEach(b => b.onclick = () => { INCL = b.dataset.i === "1"; loadDashboard(); });
+}
 
 /* ================= review queue ================= */
-let reviews = [];
-async function loadReviews(){
-  try { reviews = await api("/api/reviews?status=PENDING"); } catch (e) { return toast(e.message); }
-  $("#queueTitle").textContent = `Waiting for review (${reviews.length})`;
-  const clean = reviews.filter(r => r.proposal.clean).length;
-  $("#bulk").textContent = `Close all fully confirmed (${clean})`; $("#bulk").disabled = !clean;
-  const list = $("#reviewList");
-  list.innerHTML = reviews.length ? "" : '<p class="empty">No calls are waiting for review.</p>';
-  reviews.forEach(r => {
-    const a = ACTION[r.proposal.action], b = document.createElement("button");
-    b.className = "row";
-    b.innerHTML = `<span class="top"><strong>${esc(r.ticket_id)}</strong><span class="pill ${r.proposal.call_error ? "disputed" : a.tone}">${r.proposal.call_error ? "Call failed" : esc(a.btn)}</span></span>
-      <span class="sub"><span>${esc(r.ticket.consumer_name)}</span><span>${esc(TYPE[r.ticket.type]||r.ticket.type)}</span><span>${esc(lang(r.call?.language_used || r.ticket.language))}</span></span>`;
-    b.onclick = () => { list.querySelectorAll(".row").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current","true"); showReview(r); };
-    list.appendChild(b);
-  });
+let Q = {seg:"PENDING", filter:"all", sel:null};
+const QF = [["all","All"],["URGENT_HUMAN","Urgent"],["REOPEN_ITEMS","Reopen"],["CALLBACK_REQUESTED","Callback"],["CLOSE","Close"],["failed","Failed"]];
+async function loadQueue(selectId){
+  try { REVIEWS = await api("/api/reviews?status=all"); } catch (e) { return toast(e.message); }
+  REVIEWS = REVIEWS.filter(r => r.status !== "SUPERSEDED");
+  const pend = REVIEWS.filter(r => r.status === "PENDING");
+  $("#navCount").textContent = pend.length || ""; $("#tabCount").textContent = pend.length || "";
+  if (selectId) { const r = REVIEWS.find(x => x.id === selectId); if (r) Q.seg = r.status === "PENDING" ? "PENDING" : "DECIDED"; }
+  $$("#qSeg button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.s === Q.seg); b.textContent = b.dataset.s === "PENDING" ? `Waiting (${pend.length})` : `Decided (${REVIEWS.length - pend.length})`;
+    b.onclick = () => { Q.seg = b.dataset.s; Q.sel = null; loadQueue(); }; });
+  const inSeg = REVIEWS.filter(r => Q.seg === "PENDING" ? r.status === "PENDING" : r.status !== "PENDING");
+  const match = r => Q.filter === "all" || (Q.filter === "failed" ? !!r.proposal.call_error : r.proposal.action === Q.filter);
+  $("#qFilters").innerHTML = QF.map(([k, l]) => { const n = inSeg.filter(r => k === "all" || (k === "failed" ? r.proposal.call_error : r.proposal.action === k)).length;
+    return (k === "all" || n) ? `<button data-f="${k}" aria-pressed="${Q.filter === k}">${l} ${n}</button>` : ""; }).join("");
+  $$("#qFilters button").forEach(b => b.onclick = () => { Q.filter = b.dataset.f; loadQueue(); });
+  const clean = pend.filter(r => r.proposal.clean).length;
+  $("#bulk").hidden = Q.seg !== "PENDING"; $("#bulk span").textContent = `Close all fully confirmed (${clean})`; $("#bulk").disabled = !clean;
+  const list = inSeg.filter(match);
+  $("#qList").innerHTML = list.length ? list.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
+    const st = r.status === "APPROVED" ? `<span class="chip confirmed">Approved</span>` : r.status === "REJECTED" ? `<span class="chip disputed">Rejected</span>` : "";
+    return `<button class="qi" data-rid="${esc(r.id)}" ${Q.sel === r.id ? 'aria-current="true"' : ""}>
+      <span class="r1"><span class="id">${esc(r.ticket_id)}</span>${r.call?.scripted ? '<span class="chip plain">Scripted</span>' : ""}<time>${esc(when(r.created_at))}</time></span>
+      <div class="nm">${esc(r.ticket.consumer_name)}</div>
+      <span class="r3"><span class="chip ${f ? "disputed" : a.tone}">${esc(f ? "Call failed" : a.say(r.proposal))}</span>${st}<span>${esc(TYPE[r.ticket.type]||r.ticket.type)}</span><span>${esc(r.call?.language_detected || lang(r.ticket.language))}</span></span></button>`; }).join("")
+    : `<div class="empty"><b>${Q.seg === "PENDING" ? "Nothing waiting" : "No decisions yet"}</b>${Q.seg === "PENDING" ? "New calls appear here when they end." : "Approved and rejected calls appear here."}</div>`;
+  $$("#qList .qi").forEach(b => b.onclick = () => { Q.sel = b.dataset.rid; $$("#qList .qi").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current","true"); showReview(REVIEWS.find(r => r.id === b.dataset.rid)); });
+  const pick = REVIEWS.find(r => r.id === (selectId || Q.sel)) || (!narrow() && list[0]);
+  if (pick) { Q.sel = pick.id; $$("#qList .qi").forEach(x => x.dataset.rid === pick.id ? x.setAttribute("aria-current","true") : x.removeAttribute("aria-current")); showReview(pick); }
+  else { $("#qSplit").classList.remove("open"); $("#qDetail").innerHTML = `<div class="card"><div class="empty" style="padding:80px 20px"><b>Pick a call</b>See what the consumer said about each item, play the call, and decide.</div></div>`; }
 }
+async function openReview(id){ Q.filter = "all"; await go("queue"); await loadQueue(id); }
 
 function showReview(r){
-  const c = r.call || {}, ev = c.evidence || {}, p = r.proposal, a = ACTION[p.action], t = r.ticket;
-  const code = c.language_used || t.language;
+  stopAudio();
+  const c = r.call || {}, ev = c.evidence || {}, p = r.proposal, a = ACTION[p.action], t = r.ticket, code = c.language_used || t.language;
   const items = c.checklist?.items || Object.keys(p.items || ev).map(k => ({key:k, label:k}));
-  const rows = items.map(it => {
-    const e = ev[it.key] || {}, o = e.outcome || "not asked";
-    return `<div class="item" data-o="${esc(o)}"><span class="bar"></span>
-      <div class="claim"><small>Officer marked done</small><strong>${esc(it.label)}</strong></div>
-      <div class="said"><small>Consumer said</small>${e.consumer_said ? `<q lang="${esc(code)}">${esc(e.consumer_said)}</q>` : ""}<span class="en">${esc(e.summary_en || "Not asked on this call")}</span></div>
-      <div class="res"><span class="pill ${tone(o)}">${esc(OUTCOME[o] || o)}</span></div></div>`;
-  }).join("");
-  const fu = (p.followups || []).map(f => `<li>${esc(f.description)}${f.location_hint ? `, at ${esc(f.location_hint)}` : ""}</li>`).join("");
-  const corr = (c.corrections || []).map(x => `<li>${esc(x.field)}: ${x.old ? `${esc(x.old)} changed to ` : ""}<strong>${esc(x.new)}</strong></li>`).join("");
-  const tr = (c.transcript || []).map(x => `<p class="${x.role}"><b>${x.role === "agent" ? "SAAKSHI" : "Consumer"}</b><span lang="${x.role === "consumer" ? esc(code) : esc(code)}">${esc(x.text)}</span></p>`).join("");
-  $("#reviewDetail").innerHTML = `
-    ${c.scripted ? '<p class="mode">Scripted test call (dev). Not a real Gemini call.</p>' : ""}
-    <h2>${esc(r.ticket_id)}: ${esc(t.consumer_name)}</h2>
-    <dl class="facts"><div><dt>Complaint</dt><dd>${esc(TYPE[t.type]||t.type)}</dd></div><div><dt>Section</dt><dd>${esc(t.section)}</dd></div>
-      <div><dt>Spoke</dt><dd>${esc(c.language_detected || lang(code))}</dd></div><div><dt>Called</dt><dd>${esc(when(c.started_at))}</dd></div></dl>
-    ${p.call_error ? `<div class="alert" role="alert"><strong>Call failed</strong>${esc(p.call_error_explained || "The call stopped because of an error.")}<details style="margin-top:6px"><summary style="margin:0;font-weight:400;font-size:.9rem">Technical detail</summary><small class="meta">${esc(p.call_error.slice(0, 240))}${p.call_error.length > 240 ? "…" : ""}</small></details></div>` : ""}
-    <div class="decision">
-      <div><div class="what">SAAKSHI proposes: ${esc(a.say(p))}</div><div class="why">${esc(a.why(p))} Nothing changes until you decide.</div></div>
-      <div class="actions"><button class="btn primary big" id="approve">${esc(a.btn)}</button><button class="btn" id="reject">Reject, keep open</button></div>
+  const decided = r.status !== "PENDING";
+  const st = STATUS[t.status] || [t.status, ""];
+  const cl = items.map(it => { const e = ev[it.key] || {}, o = e.outcome || "not asked";
+    return `<div class="ci" data-o="${esc(o)}"><div class="r1"><b>${esc(it.label)}</b><span class="chip ${tone(o)}">${esc(OUTCOME[o] || o)}</span></div>
+      <div class="vs"><div><div class="k">Officer's claim</div><span>Marked done: "${esc(t.officer_note)}"</span></div>
+      <div><div class="k">Consumer's answer</div>${e.consumer_said ? `<q lang="${esc(code)}">${esc(e.consumer_said)}</q>` : ""}<span class="en">${esc(e.summary_en || "Not asked on this call")}</span>
+      ${e.s != null && c.recording ? `<button class="jump" data-s="${e.s}">${I("play")}Hear it at ${mmss(e.s)}</button>` : ""}</div></div></div>`; }).join("");
+  const notes = [
+    ...(p.callback ? [`<div class="nt unclear">${I("phone")}<div><b>Asked for a person.</b> ${esc(p.callback.reason)}${p.callback.language ? `, in ${esc(lang(p.callback.language))}` : ""}.</div></div>`] : []),
+    ...(c.corrections || []).map(x => `<div class="nt unclear">${I("edit")}<div><b>Consumer corrected ${esc(x.field)}:</b> ${x.old ? `${esc(x.old)} to ` : ""}<b>${esc(x.new)}</b></div></div>`),
+    ...(p.followups || []).map(f => `<div class="nt">${I("check")}<div><b>Follow-up drafted for the crew:</b> ${esc(f.description)}${f.location_hint ? `, at ${esc(f.location_hint)}` : ""}</div></div>`),
+  ].join("");
+  const tr = (c.transcript || []).map(x => `<div class="ln ${x.role}" ${x.s != null && c.recording ? `data-s="${x.s}"` : ""}><div class="w">${x.role === "agent" ? "SAAKSHI" : "Consumer"}${x.s != null ? `<time>${mmss(x.s)}</time>` : ""}</div><div class="b" lang="${esc(code)}">${esc(x.text)}</div></div>`).join("");
+  const decidedBar = decided ? `<div class="card decide" data-tone="${r.status === "APPROVED" ? a.tone : "disputed"}">
+      <div><div class="k">${r.status === "APPROVED" ? "Approved" : "Rejected"} by ${esc(r.decided_by)} at ${esc(when(r.decided_at))}</div>
+      <div class="what">${r.status === "APPROVED" ? esc(a.say(p)) : "Proposal rejected, ticket kept open"}</div>
+      <div class="why">Ticket is now ${esc(st[0].toLowerCase())}.${r.note ? ` Note: ${esc(r.note)}` : ""}</div></div></div>`
+    : `<div class="card decide" data-tone="${p.call_error ? "disputed" : a.tone}">
+      <div><div class="k">SAAKSHI proposes</div><div class="what">${esc(a.say(p))}</div><div class="why">${esc(a.why(p))} Nothing changes until you decide.</div></div>
+      <div class="acts"><button class="btn lg ${a.tone === "urgent" ? "disputed" : a.tone || "primary"}" id="approve">${I(a.icon)}${esc(a.btn)}</button><button class="btn lg" id="reject">${I("x")}Reject, keep open</button></div></div>`;
+  $("#qDetail").innerHTML = `
+    <div class="card dhead">
+      <button class="btn sm back" id="qBack">${I("back")}Queue</button>
+      <div style="flex:1;min-width:240px"><h2>${esc(r.ticket_id)} <span>${esc(t.consumer_name)}</span></h2>
+        <div class="facts"><span>Complaint <b>${esc(TYPE[t.type]||t.type)}</b></span><span>Section <b>${esc(t.section)}</b></span><span>Spoke <b>${esc(c.language_detected || lang(code))}</b></span><span>Called <b>${esc(when(c.started_at))}</b></span><span>By <b>${c.channel === "phone" ? "Phone" : "Browser test"}</b></span></div></div>
+      <div class="right">${c.scripted ? '<span class="chip unclear">Scripted test call</span>' : ""}<span class="chip ${st[1]}">${esc(st[0])}</span></div>
     </div>
-    <p class="meta" style="margin-top:14px">Field officer reported: <strong>${esc(t.officer_note)}</strong></p>
-    <div class="compare"><div class="head"><span></span><span>Officer's claim</span><span>Consumer's answer</span><span>Result</span></div>${rows}</div>
-    ${(fu || corr || p.callback) ? `<div class="extras">
-      ${p.callback ? `<div><h3>Asked for a person</h3><p>${esc(p.callback.reason)}${p.callback.language ? `, in ${esc(lang(p.callback.language))}` : ""}.</p></div>` : ""}
-      ${corr ? `<div><h3>Consumer corrected</h3><ul>${corr}</ul></div>` : ""}
-      ${fu ? `<div><h3>Follow-up drafted for the crew</h3><ul>${fu}</ul></div>` : ""}</div>` : ""}
-    <div class="player">${c.recording ? `<strong>Call recording</strong><audio controls preload="none" src="/api/calls/${esc(c.id)}/audio"></audio><span class="meta">Consumer on the left channel, SAAKSHI on the right</span>` : '<span class="meta">No recording for this call.</span>'}</div>
-    <details ${narrow() ? "" : "open"}><summary>Transcript</summary><div class="transcript" style="margin-top:10px">${tr || '<p class="empty">No transcript.</p>'}</div></details>
-    <p class="meta" style="margin-top:14px">Checklist source: ${esc((p.sources||[]).map(s => `${s.doc_id} ${s.version}`).join(", "))}</p>`;
-  $("#approve").onclick = () => decide(r, "approve");
-  $("#reject").onclick = () => decide(r, "reject");
-  if (narrow()) $("#reviewDetail").scrollIntoView({behavior:"smooth"});
+    ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}<details><summary>Technical detail</summary>${esc(p.call_error.slice(0, 240))}${p.call_error.length > 240 ? "…" : ""}</details></div></div>` : ""}
+    ${decidedBar}
+    ${decided && r.message ? messageCard(r) : ""}
+    <div class="card rec"><div class="hd"><h3>Call recording</h3><span class="sub">${c.recording ? "Click the waveform, a marker or a line to jump there" : ""}</span></div>
+      <div class="bd">${c.recording ? `<div class="wave" id="wave"><span class="lab" style="top:8px">Consumer</span><span class="lab" style="bottom:8px">SAAKSHI</span><canvas id="wcv"></canvas><div class="ph" id="ph"></div><div class="loading" id="wload">Loading the recording</div></div>
+        <div class="marks" id="marks"></div>
+        <div class="pctl"><button class="play" id="pp" aria-label="Play">${I("play","")}</button><span class="ptime"><span id="pcur">0:00</span> <span>/ <span id="pdur">0:00</span></span></span>
+          <div class="seg" id="rate"><button data-r="1" aria-pressed="true">1×</button><button data-r="1.5" aria-pressed="false">1.5×</button><button data-r="2" aria-pressed="false">2×</button></div>
+          <div class="leg"><span><i style="background:var(--ink-2)"></i>Consumer</span><span><i style="background:var(--brand)"></i>SAAKSHI</span><span><i style="background:linear-gradient(90deg,var(--confirmed) 33%,var(--disputed) 33% 66%,var(--unclear) 66%);border-radius:50%"></i>Answer, coloured by outcome</span><span><i style="background:var(--ink)"></i>Interrupted</span></div></div>
+        <audio id="player" preload="auto" src="/api/calls/${esc(c.id)}/audio"></audio>` : '<div class="empty">No recording for this call.</div>'}</div></div>
+    <div class="two">
+      <div class="card"><div class="hd"><h3>Officer's claim vs consumer's answer</h3><span class="sub">${plural(items.length, "item", "items")}</span></div><div class="bd"><div class="cl">${cl}</div>${notes ? `<div class="notes">${notes}</div>` : ""}
+        ${c.summary_en ? `<p class="muted small" style="margin:14px 0 0">Agent's summary: ${esc(c.summary_en)}</p>` : ""}<p class="muted small" style="margin:6px 0 0">Checklist source: ${esc((p.sources||[]).map(s => `${s.doc_id} ${s.version}`).join(", "))}</p></div></div>
+      <div class="card"><div class="hd"><h3>Transcript</h3><span class="sub">${esc(c.language_detected || lang(code))}</span></div><div class="bd"><div class="tr" id="rtr">${tr || '<div class="empty">No transcript.</div>'}</div></div></div>
+    </div>
+    <div class="card"><div class="hd"><h3>Audit trail</h3><span class="sub">${esc(r.ticket_id)}</span><div class="right"><button class="btn sm ghost" id="fullAudit">Open in audit trail</button></div></div><div class="bd"><div class="tl" id="rtl"><div class="empty">Loading</div></div></div></div>`;
+  $("#qSplit").classList.add("open");
+  $("#qBack").onclick = () => { $("#qSplit").classList.remove("open"); stopAudio(); };
+  $("#fullAudit").onclick = () => { AUD.ticket = r.ticket_id; go("audit"); };
+  if (!decided) { $("#approve").onclick = () => decide(r, "approve"); $("#reject").onclick = () => decide(r, "reject"); }
+  if (decided && r.message) wireMessage(r);
+  if (c.recording) mountPlayer(c);
+  api(`/api/audit?ticket_id=${encodeURIComponent(r.ticket_id)}`).then(log => { const el = $("#rtl"); if (el) el.innerHTML = timeline(log); }).catch(() => {});
+  if (narrow()) scrollTo({top:0});
 }
-async function openReview(id){
-  showTab("review");
-  await loadReviews();
-  const i = reviews.findIndex(r => r.id === id);
-  if (i >= 0) $$("#reviewList .row")[i].click();
+function timeline(log){
+  return log.length ? log.map(e => `<div class="e">${actorAv(e.actor)}<div><p>${esc(e.text)}</p>${e.consumer_said ? `<q>${esc(e.consumer_said)}</q>` : ""}<small>${esc(e.actor)}, ${esc(when(e.at))}${e.version ? `, ticket v${e.version}` : ""}</small></div></div>`).join("")
+    : '<div class="empty">No entries yet.</div>';
 }
 async function decide(r, d){
   try {
-    await supApi(`/api/reviews/${r.id}/decision`, {decision:d});
-    toast(d === "approve" ? `${r.ticket_id}: ${ACTION[r.proposal.action].btn} done. Approved by ${SUP.name}.` : `${r.ticket_id}: rejected. The ticket stays open.`);
-    $("#reviewDetail").innerHTML = '<p class="empty">Pick a call on the left to see what the consumer said about each item.</p>';
-    loadReviews();
+    const out = await supPost(`/api/reviews/${r.id}/decision`, {decision:d});
+    toast(d === "approve" ? `${r.ticket_id}: ${ACTION[r.proposal.action].say(r.proposal).toLowerCase()}. Approved by ${SUP.name}. A message to the consumer is drafted below.` : `${r.ticket_id}: rejected. The ticket stays open.`, 6000);
+    Q.seg = "DECIDED"; await loadQueue(out.id); refreshCounts();
   } catch (e) { toast(e.message); }
 }
 $("#bulk").onclick = async () => {
   try {
-    const j = await supApi("/api/reviews/bulk-approve-clean", {});
+    const j = await supPost("/api/reviews/bulk-approve-clean", {decision:"approve"});
     const skip = j.skipped.map(x => `${x.ticket_id} changed after its call`).join("; ");
-    toast(`Closed ${j.approved.length} fully confirmed ${j.approved.length === 1 ? "ticket" : "tickets"}.` + (j.skipped.length ? ` Skipped ${skip}; review those one by one.` : ""));
-    loadReviews();
+    toast(`Closed ${plural(j.approved.length, "fully confirmed ticket", "fully confirmed tickets")}.` + (j.skipped.length ? ` Skipped ${skip}; review those one by one.` : ""));
+    loadQueue(); refreshCounts();
   } catch (e) { toast(e.message); }
 };
 
-/* ================= test a call ================= */
-let tickets = [], current = null, live = null;
-async function loadTickets(){
-  try { tickets = await api("/api/tickets"); } catch (e) { return toast(e.message); }
-  const list = $("#ticketList"); list.innerHTML = "";
-  tickets.forEach(t => {
-    const b = document.createElement("button"); b.className = "row";
-    if (current && current.id === t.id) b.setAttribute("aria-current", "true");
-    b.innerHTML = `<span class="top"><strong>${esc(t.id)}</strong><span class="pill ${t.status === "OPEN" ? "neutral" : "ink"}">${esc(STATUS[t.status]||t.status)}</span></span>
-      <span class="sub"><span>${esc(t.consumer_name)}</span><span>${esc(TYPE[t.type]||t.type)}</span><span>${esc(lang(t.language))}</span></span>`;
-    b.onclick = () => { if (live) return toast("Finish or hang up the current call first."); list.querySelectorAll(".row").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current","true"); showTicket(t); };
-    list.appendChild(b);
-  });
+/* message to the consumer, after a decision */
+function messageCard(r){
+  const m = r.message, sent = m.status === "SENT";
+  const stChip = sent ? `<span class="chip confirmed">Sent ${esc(when(m.sent_at))}</span>` : m.status === "FAILED" ? '<span class="chip disputed">Failed, not sent</span>' : '<span class="chip unclear">Drafted, not sent</span>';
+  return `<div class="card msg"><div class="hd">${I("msg")}<h3>Message to the consumer</h3><span class="chip plain">${esc(lang(m.language))}</span>${stChip}</div>
+    <div class="bd"><div>
+      ${sent ? `<p style="margin:0 0 6px" class="muted small">Sent by ${esc(m.sent_by)} to ${esc(m.to)}.</p>` : `<label class="muted small" for="msgText" style="display:block;margin-bottom:6px">SMS text. Edit it if needed, then send. Only a supervisor can send it, and only once.</label>
+      <textarea class="inp" id="msgText" lang="${esc(m.language)}" maxlength="1000">${esc(m.text)}</textarea>
+      ${m.note ? `<p class="muted small" style="margin:6px 0 0">${esc(m.note)}</p>` : ""}
+      <div class="meta"><button class="btn primary" id="sendMsg" ${HEALTH.sms ? "" : "disabled"}>${I("send")}Send SMS to ${esc(m.to)}</button>
+        <span>${HEALTH.sms ? `<span id="msgLen">${m.text.length}</span> characters` : "SMS is not set up yet, so nothing can be sent. The draft is kept with this review and in the audit trail."}</span></div>`}
+    </div>
+    <div class="phone"><div class="from">TNPDCL</div><div class="bub" id="msgPrev" lang="${esc(m.language)}">${esc(m.text)}</div></div></div></div>`;
 }
+function wireMessage(r){
+  const ta = $("#msgText"); if (!ta) return;
+  ta.oninput = () => { $("#msgPrev").textContent = ta.value; if ($("#msgLen")) $("#msgLen").textContent = ta.value.length; };
+  $("#sendMsg").onclick = async () => {
+    try { await supPost(`/api/reviews/${r.id}/message`, {text: ta.value}); toast(`SMS sent to the consumer for ${r.ticket_id}.`); loadQueue(r.id); }
+    catch (e) { toast(e.message, 7000); }
+  };
+}
+
+/* recording player: waveform, markers, synced transcript */
+let AUDIO = null;
+function stopAudio(){ if (AUDIO) { AUDIO.el.pause(); cancelAnimationFrame(AUDIO.raf); AUDIO = null; } }
+async function mountPlayer(c){
+  const el = $("#player"), cv = $("#wcv"), wave = $("#wave");
+  const A = AUDIO = {el, raf:0, peaks:null, dur:0};
+  let buf;
+  try {
+    const ab = await (await fetch(`/api/calls/${c.id}/audio`)).arrayBuffer();
+    buf = await new OfflineAudioContext(2, 16000, 16000).decodeAudioData(ab);
+  } catch { $("#wload").textContent = "Could not load the recording."; return; }
+  if (AUDIO !== A) return;
+  $("#wload").remove();
+  A.dur = buf.duration; $("#pdur").textContent = mmss(A.dur);
+  const N = 420, chans = [buf.getChannelData(0), buf.numberOfChannels > 1 ? buf.getChannelData(1) : buf.getChannelData(0)];
+  A.peaks = chans.map(d => { const step = Math.max(1, Math.floor(d.length / N)), out = new Float32Array(N); let mx = 0.0001;
+    for (let i = 0; i < N; i++) { let p = 0; for (let j = i * step, e = Math.min(d.length, j + step); j < e; j += 4) { const v = Math.abs(d[j]); if (v > p) p = v; } out[i] = p; if (p > mx) mx = p; }
+    return out.map(v => Math.sqrt(v / mx)); });
+  const css = getComputedStyle(document.documentElement);
+  const col = {c:css.getPropertyValue("--ink-2").trim(), a:css.getPropertyValue("--brand").trim(), line:css.getPropertyValue("--line").trim()};
+  const draw = () => {
+    const dpr = devicePixelRatio || 1, w = wave.clientWidth, h = wave.clientHeight; cv.width = w * dpr; cv.height = h * dpr;
+    const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+    const mid = h / 2, bw = w / N, prog = A.dur ? el.currentTime / A.dur : 0;
+    g.fillStyle = col.line; g.fillRect(0, mid - .5, w, 1);
+    for (let i = 0; i < N; i++) {
+      const played = i / N <= prog, x = i * bw;
+      const hc = Math.max(1, A.peaks[0][i] * (mid - 20)), ha = Math.max(1, A.peaks[1][i] * (mid - 20));
+      g.globalAlpha = played ? 1 : .38;
+      g.fillStyle = col.c; g.fillRect(x + .5, mid - 2 - hc, Math.max(1, bw - 1.2), hc);
+      g.fillStyle = col.a; g.fillRect(x + .5, mid + 2, Math.max(1, bw - 1.2), ha);
+    }
+    g.globalAlpha = 1;
+    $("#ph").style.left = `${prog * 100}%`;
+  };
+  A.draw = draw; draw();
+  new ResizeObserver(() => AUDIO === A && draw()).observe(wave);
+  // markers: answers and interruptions
+  const marks = [...Object.entries(c.evidence || {}).filter(([, e]) => e.s != null).map(([k, e]) => ({s:e.s, cls:tone(e.outcome), t:`${(c.checklist?.items || []).find(i => i.key === k)?.label || k}: ${OUTCOME[e.outcome]}`})),
+    ...(c.turns || []).filter(t => t.cut_s != null).map(t => ({s:t.cut_s, cls:"cut", t:`Consumer interrupted${t.bargein_ms != null ? `: agent stopped in ${t.bargein_ms} ms` : ""}`}))];
+  $("#marks").innerHTML = marks.map(m => `<button class="${m.cls}" style="left:${Math.min(99, m.s / A.dur * 100)}%" data-s="${m.s}" title="${esc(m.t)} (${mmss(m.s)})" aria-label="${esc(m.t)} at ${mmss(m.s)}"></button>`).join("");
+  const seek = s => { el.currentTime = Math.max(0, Math.min(A.dur, s)); el.play(); };
+  wave.onclick = e => { const r = wave.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * A.dur); };
+  $$("#marks button, #qDetail .jump, #rtr .ln[data-s]").forEach(b => b.onclick = () => seek(parseFloat(b.dataset.s) - (b.classList.contains("ln") ? 0 : 1.5)));
+  $("#pp").onclick = () => el.paused ? el.play() : el.pause();
+  $$("#rate button").forEach(b => b.onclick = () => { el.playbackRate = +b.dataset.r; $$("#rate button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  const lines = $$("#rtr .ln[data-s]"), box = $("#rtr");
+  let lastNow = -1;
+  const tick = () => {
+    draw(); $("#pcur").textContent = mmss(el.currentTime);
+    let k = -1; lines.forEach((l, i) => { if (+l.dataset.s <= el.currentTime + .05) k = i; });
+    if (k !== lastNow) { lines.forEach((l, i) => l.classList.toggle("now", i === k)); lastNow = k;
+      if (k >= 0) { const l = lines[k]; box.scrollTop = l.offsetTop - box.offsetTop - box.clientHeight / 3; } }
+    if (!el.paused) A.raf = requestAnimationFrame(tick);
+  };
+  el.onplay = () => { $("#pp").innerHTML = I("pause",""); $("#pp").setAttribute("aria-label","Pause"); cancelAnimationFrame(A.raf); A.raf = requestAnimationFrame(tick); };
+  el.onpause = el.onended = () => { $("#pp").innerHTML = I("play",""); $("#pp").setAttribute("aria-label","Play"); tick(); };
+  el.onseeked = tick;
+}
+
+/* ================= tickets and calls ================= */
+let TICKETS = [], LIVE = [], current = null, live = null, TF = "all";
+async function loadTickets(selectId){
+  try { [TICKETS, LIVE] = await Promise.all([api("/api/tickets"), api("/api/live")]); } catch (e) { return toast(e.message); }
+  const isLive = id => LIVE.some(l => l.ticket_id === id);
+  const groups = [["all","All"],["OPEN","Open"],["AWAITING_REVIEW","In review"],["done","Decided"]];
+  const inG = (t, g) => g === "all" || (g === "done" ? ["CLOSED","REOPENED","UNVERIFIED","ESCALATED"].includes(t.status) : g === "OPEN" ? ["OPEN","AWAITING_VERIFICATION"].includes(t.status) : t.status === g);
+  $("#tFilters").innerHTML = groups.map(([k, l]) => `<button data-f="${k}" aria-pressed="${TF === k}">${l} ${TICKETS.filter(t => inG(t, k)).length}</button>`).join("");
+  $$("#tFilters button").forEach(b => b.onclick = () => { TF = b.dataset.f; loadTickets(); });
+  const list = TICKETS.filter(t => inG(t, TF));
+  $("#tList").innerHTML = list.map(t => { const st = STATUS[t.status] || [t.status, ""];
+    return `<button class="qi" data-tid="${esc(t.id)}" ${current?.id === t.id ? 'aria-current="true"' : ""}>
+      <span class="r1"><span class="id">${esc(t.id)}</span>${isLive(t.id) ? '<span class="chip live">Live</span>' : ""}<time>${esc(when(t.opened_at))}</time></span>
+      <div class="nm">${esc(t.consumer_name)}</div>
+      <span class="r3"><span class="chip ${st[1]}">${esc(st[0])}</span><span>${esc(TYPE[t.type]||t.type)}</span><span>${esc(lang(t.language))}</span><span>${esc(t.section)}</span></span></button>`; }).join("") || '<div class="empty">No tickets here.</div>';
+  $$("#tList .qi").forEach(b => b.onclick = () => { if (live) return toast("Finish or hang up the current call first."); showTicket(TICKETS.find(t => t.id === b.dataset.tid)); });
+  const pick = TICKETS.find(t => t.id === (selectId || current?.id)) || (!narrow() && list[0]);
+  if (pick && !live) showTicket(pick);
+  else if (!pick) { $("#tSplit").classList.remove("open"); $("#tDetail").innerHTML = `<div class="card"><div class="empty" style="padding:80px 20px"><b>Pick a ticket</b>SAAKSHI then calls you in this browser and you answer as the consumer, or it phones the consumer.</div></div>`; }
+}
+async function openTicket(id){ await go("tickets"); await loadTickets(id); }
 
 async function showTicket(t){
   current = t;
+  $$("#tList .qi").forEach(x => x.dataset.tid === t.id ? x.setAttribute("aria-current","true") : x.removeAttribute("aria-current"));
   let checklist = {items:[]};
   try { checklist = await api(`/api/tickets/${t.id}/checklist`); } catch {}
-  const scen = SCEN.filter(s => s.ticket === t.id);
-  const open = t.status === "OPEN";
-  $("#callPanel").innerHTML = `
-    ${HEALTH.live === "scripted" ? '<p class="mode">Scripted test mode (dev): the agent is a script, not Gemini. Do not record the demo in this mode.</p>' : ""}
-    <h2>${esc(t.id)}: ${esc(TYPE[t.type]||t.type)}</h2>
-    <dl class="facts"><div><dt>Consumer</dt><dd>${esc(t.consumer_name)}</dd></div><div><dt>Speaks</dt><dd>${esc(lang(t.language))}</dd></div>
-      <div><dt>Section</dt><dd>${esc(t.section)}</dd></div><div><dt>Address</dt><dd>${esc(t.address_hint)}</dd></div><div><dt>Status</dt><dd id="tStatus">${esc(STATUS[t.status]||t.status)}</dd></div></dl>
-    <p class="meta" style="margin-top:10px">Field officer reported: <strong>${esc(t.officer_note)}</strong></p>
-    ${open ? "" : `<div class="note">This ticket is ${esc((STATUS[t.status]||t.status).toLowerCase())}. ${HEALTH.dev_tools ? "Reset it to test it again." : "Pick an open ticket to test a call."}</div>`}
-    ${scen.length ? `<div id="scenBox"><label for="scen" style="display:block;font-weight:700;margin-top:16px">Eval scenario (optional)</label>
-      <select id="scen"><option value="">None: a free test call</option>${scen.map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
-    <div class="actions" style="margin-top:16px">
-      <button class="btn primary big" id="start" ${open ? "" : "disabled"}>Start browser call</button>
-      <button class="btn" id="hang" hidden>Hang up</button>
-      <button class="btn primary big" id="toReview" hidden>Review this call</button>
-      <button class="btn" id="phone" ${open ? "" : "disabled"}>Phone the consumer</button>
-      ${HEALTH.dev_tools ? '<button class="btn" id="reset" title="Dev only: set this ticket back to Open">Reset ticket (dev)</button>' : ""}
+  const scen = SCEN.filter(s => s.ticket === t.id), open = t.status === "OPEN", st = STATUS[t.status] || [t.status, ""];
+  const isLive = LIVE.some(l => l.ticket_id === t.id);
+  $("#tDetail").innerHTML = `
+    <div class="card">
+      <div class="dhead" style="padding-bottom:12px"><button class="btn sm back" id="tBack">${I("back")}Tickets</button>
+        <div style="flex:1;min-width:220px"><h2>${esc(t.id)} <span>${esc(TYPE[t.type]||t.type)}</span></h2></div>
+        <div class="right"><span class="chip ${st[1]}" id="tStatus">${esc(st[0])}</span></div></div>
+      <div class="info"><div><span>Consumer</span><b>${esc(t.consumer_name)}</b></div><div><span>Registered language</span><b>${esc(lang(t.language))}</b></div><div><span>Section</span><b>${esc(t.section)}</b></div>
+        <div><span>Address</span><b>${esc(t.address_hint)}</b></div><div><span>Connection</span><b>${esc((t.connection||"").replace("_", " "))}</b></div><div><span>Field officer reported</span><b>"${esc(t.officer_note)}"</b></div></div>
+      ${!open && !isLive ? `<div style="padding:0 22px 16px"><div class="nt unclear">${I("alert")}<div>This ticket is ${esc(st[0].toLowerCase())}. ${HEALTH.dev_tools ? "Reset it to test it again." : "Pick an open ticket to test a call."}</div></div></div>` : ""}
+      <div class="calls" id="callCtl">
+        ${scen.length ? `<div class="sc" id="scenBox"><label for="scen">Eval scenario, to count accuracy (optional)</label>
+          <select class="inp" id="scen"><option value="">None: a free test call</option>${scen.map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
+        <button class="btn primary lg" id="start" ${open ? "" : "disabled"}>${I("mic")}Call in browser</button>
+        <button class="btn lg" id="phone" ${open ? "" : "disabled"} title="${HEALTH.exotel ? "" : "Exotel is not set up yet"}">${I("phone")}Phone the consumer</button>
+        ${isLive ? `<button class="btn lg" id="watch">${I("eye")}Watch live call</button>` : ""}
+        <button class="btn lg disputed" id="hang" hidden>${I("off")}Hang up</button>
+        <button class="btn lg primary" id="toReview" hidden>Review this call</button>
+        ${HEALTH.dev_tools ? `<button class="btn ghost" id="reset" title="Dev only: set this ticket back to Open">${I("reset")}Reset (dev)</button>` : ""}
+      </div>
     </div>
-    <div class="livebar" id="livebar" hidden>
+    <div class="card livebar" id="livebar" hidden>
       <div class="state" id="state"><span class="dot"></span><span id="stateText">Connecting</span></div>
       <div><span class="k">Call time</span><span class="v" id="clock">0:00</span></div>
       <div><span class="k">Language heard</span><span class="v" id="langHeard">Listening</span></div>
       <div><span class="k">Last reply, measured at server</span><span class="v" id="lastReply">None yet</span></div>
       <span class="flag" id="flag" role="status"></span>
     </div>
-    <div class="callgrid" style="margin-top:18px">
-      <div><h3 style="margin-top:0">Checklist</h3><div class="check" id="check">${checklist.items.map(i => `
-        <div class="citem" id="ci-${esc(i.key)}" data-o=""><div class="t"><strong>${esc(i.label)}</strong><span class="pill neutral">Waiting</span></div>
-        <div class="more">${esc(i.question_hint)}</div></div>`).join("")}</div>
-        <div id="liveExtras"></div></div>
-      <div><h3 style="margin-top:0">Live transcript</h3><div class="transcript livetr" id="liveTr"><p class="empty" id="trEmpty">The transcript appears here during the call.</p></div></div>
+    <div class="two">
+      <div class="card"><div class="hd"><h3>Checklist</h3><span class="sub">${esc(checklist.label || "")}</span></div><div class="bd"><div class="cl" id="check">${checklist.items.map(i => `
+        <div class="ci" id="ci-${esc(i.key)}" data-o=""><div class="r1"><b>${esc(i.label)}</b><span class="chip">Waiting</span></div>
+        <div class="vs" style="grid-template-columns:1fr"><div><div class="k">Agent asks</div><span class="more">${esc(i.question_hint)}</span></div></div></div>`).join("")}</div>
+        <div class="notes" id="liveExtras"></div></div></div>
+      <div class="card"><div class="hd"><h3>Live transcript</h3></div><div class="bd"><div class="tr" id="liveTr"><div class="empty" id="trEmpty">The transcript appears here during the call.</div></div></div></div>
     </div>`;
+  $("#tSplit").classList.add("open");
+  $("#tBack").onclick = () => { if (live) return toast("Finish or hang up the current call first."); $("#tSplit").classList.remove("open"); };
   $("#start").onclick = () => startCall(t);
-  $("#phone").onclick = async () => { try { await api(`/api/tickets/${t.id}/resolve`, {method:"POST", body:JSON.stringify({channel:"phone"})}); toast("Calling the consumer through Exotel."); loadTickets(); } catch (e) { toast(e.message); } };
-  if ($("#reset")) $("#reset").onclick = async () => { try { const nt = await supApi(`/api/dev/tickets/${t.id}/reset`, {}); toast(`${t.id} is open again.`); await loadTickets(); showTicket(nt); } catch (e) { toast(e.message); } };
-  if (narrow()) $("#callPanel").scrollIntoView({behavior:"smooth"});
+  $("#phone").onclick = () => phoneCall(t);
+  if ($("#watch")) $("#watch").onclick = () => watchCall(t);
+  if ($("#reset")) $("#reset").onclick = async () => { try { const nt = await supPost(`/api/dev/tickets/${t.id}/reset`, {}); toast(`${t.id} is open again.`); await loadTickets(nt.id); } catch (e) { toast(e.message); } };
+  if (narrow()) scrollTo({top:0});
 }
 
 function setItem(key, outcome, quote, summary){
   const el = document.getElementById(`ci-${key}`); if (!el) return;
   el.dataset.o = outcome;
-  el.querySelector(".pill").className = `pill ${tone(outcome)}`; el.querySelector(".pill").textContent = OUTCOME[outcome] || outcome;
-  el.querySelector(".more").innerHTML = `${quote ? `<q lang="${esc(current.language)}">${esc(quote)}</q>` : ""}${esc(summary || "")}`;
+  const chip = el.querySelector(".chip"); chip.className = `chip ${tone(outcome)}`; chip.textContent = OUTCOME[outcome] || outcome;
+  el.querySelector(".vs").innerHTML = `<div><div class="k">Consumer said</div>${quote ? `<q lang="${esc(current.language)}">${esc(quote)}</q>` : ""}<span class="en">${esc(summary || "")}</span></div>`;
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
-function addExtra(html){ const d = document.createElement("div"); d.className = "note"; d.style.marginTop = "12px"; d.innerHTML = html; $("#liveExtras").appendChild(d); }
-function flag(text){ const f = $("#flag"); f.textContent = text; f.classList.add("show"); clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove("show"), 3500); }
+function addExtra(icon, cls, html){ const d = document.createElement("div"); d.className = `nt ${cls}`; d.innerHTML = `${I(icon)}<div>${html}</div>`; $("#liveExtras").appendChild(d); }
+function flag(text){ const f = $("#flag"); f.innerHTML = `${I("zap")}${esc(text)}`; f.classList.add("show"); clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove("show"), 3500); }
 function setState(kind, text){ $("#state").className = `state ${kind}`; $("#stateText").textContent = text; }
+function inCallUi(watching){
+  $("#livebar").hidden = false; ["#scenBox", "#start", "#phone", "#reset", "#watch"].forEach(s => { if ($(s)) $(s).hidden = true; });
+  $("#hang").hidden = !!watching;
+  $("#liveTr").innerHTML = ""; setState("connecting", watching ? "Joining the call" : "Connecting");
+  const t0 = Date.now(); clearInterval(clockTimer); clockTimer = setInterval(() => { if ($("#clock")) $("#clock").textContent = mmss((Date.now() - t0) / 1000); }, 500);
+}
 
 let ws, actx, micStream, node, playHead = 0, sources = [], clockTimer, ended = false;
 const WORKLET = `class Down extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.acc=[];}
@@ -435,26 +967,48 @@ async function startCall(t){
   node.port.onmessage = e => { if (ws.readyState === 1) ws.send(e.data); };
   ws.onmessage = e => { if (typeof e.data !== "string") return play(e.data); onEvent(JSON.parse(e.data)); };
   ws.onclose = () => { if (!ended) { endCall(); toast("Lost the connection to the server during the call. Check the server is running, then reset the ticket and call again.", 8000); } };
-  $("#livebar").hidden = false; if ($("#scenBox")) $("#scenBox").hidden = true; $("#start").hidden = true; $("#phone").hidden = true; if ($("#reset")) $("#reset").hidden = true;
-  $("#hang").hidden = false; $("#hang").onclick = () => { if (ws.readyState === 1) ws.send(JSON.stringify({type:"hangup"})); };
-  $("#liveTr").innerHTML = ""; setState("connecting", "Connecting");
-  const t0 = Date.now(); clockTimer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $("#clock").textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }, 500);
+  inCallUi(false);
+  const st = $("#tStatus"); if (st) { st.textContent = STATUS.AWAITING_VERIFICATION[0]; st.className = "chip brand"; }
+  $("#hang").onclick = () => { if (ws.readyState === 1) ws.send(JSON.stringify({type:"hangup"})); };
+  refreshCounts();
+}
+async function phoneCall(t){
+  if (!HEALTH.exotel) return toast("Phone calls are not set up yet. Add the EXOTEL_ settings to backend/.env, or use the browser call.", 7000);
+  try { await api(`/api/tickets/${t.id}/resolve`, {method:"POST", body:JSON.stringify({channel:"phone"})}); }
+  catch (e) { return toast(e.message); }
+  toast(`Calling ${t.consumer_name} through Exotel. The live view starts when they pick up.`);
+  watchCall(t);
+}
+function watchCall(t){
+  live = t; ended = false;
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ws/watch?ticket=${encodeURIComponent(t.id)}`);
+  ws.onmessage = e => { const m = JSON.parse(e.data);
+    if (m.type === "snapshot") { if (m.call) { setState("live", m.call.channel === "phone" ? "On a phone call" : "On a call");
+        (m.call.transcript || []).forEach(x => onEvent({type:"transcript", role:x.role, text:x.text}));
+        Object.entries(m.call.evidence || {}).forEach(([k, e]) => setItem(k, e.outcome, e.consumer_said, e.summary_en));
+        if (m.call.language_detected) $("#langHeard").textContent = m.call.language_detected; }
+      else setState("connecting", "Ringing the consumer"); return; }
+    onEvent(m); };
+  ws.onclose = () => { if (!ended) { live = null; clearInterval(clockTimer); } };
+  inCallUi(true);
 }
 
 function onEvent(m){
-  if (m.type === "status") setState(m.state === "live" ? "live" : "connecting", m.state === "live" ? (m.scripted ? "On a scripted test call" : "On a call with SAAKSHI") : "Connecting to Gemini");
+  if (m.type === "status") setState(m.state === "live" ? "live" : "connecting", m.state === "live" ? (m.scripted ? "On a scripted test call" : m.channel === "phone" ? "On a phone call" : "On a call with SAAKSHI") : "Connecting to Gemini");
   if (m.type === "clear") stopPlayback();
   if (m.type === "transcript") {
     const tr = $("#liveTr"), last = tr.lastElementChild;
-    if (last && last.dataset.role === m.role) last.lastChild.textContent += m.text;
-    else { const p = document.createElement("p"); p.dataset.role = m.role; p.className = m.role; p.innerHTML = `<b>${m.role === "agent" ? "SAAKSHI" : "Consumer"}</b>`;
-      const sp = document.createElement("span"); sp.lang = current.language; sp.textContent = m.text; p.append(sp); tr.append(p); }
+    if (last && last.dataset.role === m.role) last.querySelector(".b").textContent += m.text;
+    else { const p = document.createElement("div"); p.dataset.role = m.role; p.className = `ln ${m.role}`;
+      p.innerHTML = `<div class="w">${m.role === "agent" ? "SAAKSHI" : "Consumer"}</div><div class="b" lang="${esc(current.language)}"></div>`;
+      p.querySelector(".b").textContent = m.text; tr.append(p); }
     tr.scrollTop = tr.scrollHeight;
   }
   if (m.type === "evidence") setItem(m.item_key, m.outcome, m.consumer_said, m.summary_en);
-  if (m.type === "correction") addExtra(`<strong>Consumer corrected ${esc(m.field)}:</strong> ${m.old ? `${esc(m.old)} changed to ` : ""}${esc(m.new)}`);
-  if (m.type === "followup") addExtra(`<strong>Follow-up drafted:</strong> ${esc(m.description)}${m.location_hint ? `, at ${esc(m.location_hint)}` : ""}`);
-  if (m.type === "handoff") addExtra(`<strong>${m.urgent ? "Danger reported: escalating to staff" : "Consumer asked for a person"}:</strong> ${esc(m.reason)}`);
+  if (m.type === "correction") addExtra("edit", "unclear", `<b>Consumer corrected ${esc(m.field)}:</b> ${m.old ? `${esc(m.old)} to ` : ""}<b>${esc(m.new)}</b>`);
+  if (m.type === "followup") addExtra("check", "", `<b>Follow-up drafted:</b> ${esc(m.description)}${m.location_hint ? `, at ${esc(m.location_hint)}` : ""}`);
+  if (m.type === "handoff") addExtra(m.urgent ? "alert" : "phone", m.urgent ? "disputed" : "unclear", `<b>${m.urgent ? "Danger reported, escalating to staff" : "Consumer asked for a person"}:</b> ${esc(m.reason)}`);
   if (m.type === "language") $("#langHeard").textContent = m.label;
   if (m.type === "reply") $("#lastReply").textContent = `${m.ms} ms`;
   if (m.type === "bargein") flag(m.ms != null ? `Interrupted: agent stopped in ${m.ms} ms` : "Interrupted: agent stopped");
@@ -462,9 +1016,9 @@ function onEvent(m){
   if (m.type === "ended") {
     ended = true; endCall();
     setState("", m.error ? "Call failed" : "Call ended");
-    if ($("#tStatus")) $("#tStatus").textContent = STATUS.AWAITING_REVIEW;
+    const st = $("#tStatus"); if (st) { st.textContent = STATUS.AWAITING_REVIEW[0]; st.className = "chip unclear"; }
     if (m.review_id && $("#toReview")) { $("#toReview").hidden = false; $("#toReview").onclick = () => openReview(m.review_id); }
-    if (m.error) addExtra(`<strong>Call failed.</strong> ${esc(m.error_explained || m.error)}`);
+    if (m.error) addExtra("alert", "disputed", `<b>Call failed.</b> ${esc(m.error_explained || m.error)}`);
     toast(m.error ? "Call failed. What to do is shown under the checklist." : "Call finished. It is now in the review queue for a supervisor.", 6000);
   }
 }
@@ -480,49 +1034,48 @@ function endCall(){
   if (ws && ws.readyState < 2) ws.close();
   clearInterval(clockTimer); live = null;
   if ($("#hang")) $("#hang").hidden = true;
-  loadTickets();
+  refreshCounts();
 }
 
-/* ================= results ================= */
-async function loadMetrics(){
-  const incl = new URLSearchParams(location.search).has("include_scripted");
-  let m; try { m = await api(`/api/metrics${incl ? "?include_scripted=true" : ""}`); } catch (e) { return toast(e.message); }
-  const ms = v => v == null ? "No data" : `${v} ms`;
-  const card = (n, l, s, cls = "") => `<div class="card ${cls}"><span class="n ${n === "No data" ? "none" : ""}">${n === "No data" ? "Not measured yet" : n}</span><span class="l">${l}</span><span class="s">${s}</span></div>`;
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const L = m.labelled;
-  const langs = Object.entries(m.languages).sort((a, b) => b[1] - a[1]);
-  const max = Math.max(1, ...langs.map(x => x[1]));
-  const outs = Object.entries(m.outcomes);
-  $("#metricBody").innerHTML = `
-    ${incl ? `<p class="mode">Includes ${plural(m.scripted_calls, "scripted test call", "scripted test calls")}. These are not real measurements. Remove ?include_scripted from the address before recording.</p>` : ""}
-    <h2>Results</h2>
-    <p class="lead">From ${plural(m.calls, "call", "calls")}${m.failed_calls ? `, ${m.failed_calls} of which failed` : ""}. Timings are measured at the server, so the phone network adds a little on top. ${incl ? "" : "Scripted test calls are left out."}</p>
-    <h3>Speed</h3>
-    <div class="cards">
-      ${card(ms(m.latency_p50_ms), "Reply time, median", `End of consumer speech to agent's first audio. Measured at server, ${plural(m.latency_samples, "reply", "replies")}.`)}
-      ${card(ms(m.latency_p95_ms), "Reply time, 95th percentile", "Measured at server.")}
-      ${card(ms(m.bargein_p50_ms), "Barge-in stop, median", `Consumer starts talking to agent audio stopped. Measured at server, ${plural(m.bargein_samples, "interruption", "interruptions")}.`)}
-      ${card(ms(m.bargein_p95_ms), "Barge-in stop, 95th percentile", "Measured at server.")}
+/* ================= audit trail ================= */
+let AUD = {ticket:"", kind:""};
+async function loadAudit(){
+  let log; try { log = await api("/api/audit"); } catch (e) { return toast(e.message); }
+  const tids = [...new Set(log.map(e => e.ticket_id))].sort();
+  const rows = log.filter(e => (!AUD.ticket || e.ticket_id === AUD.ticket) && (!AUD.kind || e.kind === AUD.kind)).reverse();
+  $("#v-audit").innerHTML = `<div class="card">
+    <div class="atools">
+      <select class="inp" id="aT"><option value="">All tickets</option>${tids.map(t => `<option ${t === AUD.ticket ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      <select class="inp" id="aK"><option value="">All events</option>${Object.entries(KIND).map(([k, l]) => `<option value="${k}" ${k === AUD.kind ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      <span class="muted small">${plural(rows.length, "entry", "entries")}</span>
+      <button class="btn sm" id="aCsv" style="margin-left:auto">${I("dl")}Export CSV</button>
     </div>
-    <h3>Accuracy</h3>
-    <div class="cards">
-      ${card(L.calls ? L.false_confirmations : "No data", "False confirmations", L.calls ? `Item marked confirmed when the labelled answer was not. ${L.items} labelled items across ${L.calls} scenario calls.` : "Tag calls with an eval scenario to count these.", L.calls ? (L.false_confirmations ? "bad" : "good") : "")}
-      ${card(L.holdout_calls ? L.holdout_false_confirmations : "No data", "False confirmations, held-out", L.holdout_calls ? `${L.holdout_calls} held-out calls, never used for tuning.` : "Run the held-out scenarios to fill this in.", L.holdout_calls ? (L.holdout_false_confirmations ? "bad" : "good") : "")}
-      ${card(m.false_cutoffs, "False cut-offs", "Agent stopped and no consumer words followed (noise). Measured at server.", m.false_cutoffs ? "bad" : "")}
-      ${card(m.failed_calls, "Failed calls", "Calls that ended on an error.", m.failed_calls ? "bad" : "")}
-    </div>
-    <div class="two">
-      <div><h3>Calls by language</h3><div class="card"><div class="bars">${langs.length ? langs.map(([k, v]) => `<div class="barrow"><span>${esc(lang(k))}</span><span class="track"><span class="fill" style="display:block;width:${v / max * 100}%"></span></span><strong>${v}</strong></div>`).join("") : '<p class="empty">No calls yet.</p>'}</div></div></div>
-      <div><h3>Proposed outcomes</h3><div class="card"><div class="bars">${outs.length ? outs.map(([k, v]) => `<div class="barrow"><span>${esc(ACTION[k]?.btn || k)}</span><span class="track"><span class="fill" style="display:block;width:${v / Math.max(1, ...outs.map(x => x[1])) * 100}%"></span></span><strong>${v}</strong></div>`).join("") : '<p class="empty">No calls yet.</p>'}</div></div></div>
-    </div>
-    <p class="foot">Every outcome above is a proposal until a section supervisor approves or rejects it. SAAKSHI has no way to close or reopen a ticket itself.</p>`;
+    ${rows.length ? `<table class="atable"><thead><tr><th>Time</th><th>Ticket</th><th>Event</th><th>Details</th><th>Who</th></tr></thead><tbody>
+      ${rows.map(e => `<tr><td class="t">${esc(when(e.at))}</td><td class="id">${esc(e.ticket_id)}</td>
+        <td><span class="chip ${e.kind === "answer" ? tone(e.outcome) : KIND_TONE[e.kind] || ""}">${esc(KIND[e.kind] || e.kind)}</span></td>
+        <td class="d">${esc(e.text)}${e.consumer_said ? `<q>${esc(e.consumer_said)}</q>` : ""}${e.status_from ? `<small class="muted" style="display:block;margin-top:2px">Status ${esc((STATUS[e.status_from]||[e.status_from])[0])} to ${esc((STATUS[e.status_to]||[e.status_to])[0])}, ticket v${esc(e.version)}</small>` : ""}</td>
+        <td class="a"><span class="act">${actorAv(e.actor)}${esc(e.actor)}</span></td></tr>`).join("")}</tbody></table>`
+      : '<div class="empty" style="padding:60px 20px"><b>No entries</b>Every step of every call is logged here: the officer\'s report, each answer, the proposal, the decision and the message.</div>'}</div>
+    <p class="foot">The audit trail is append-only: the server has no way to edit or delete an entry. Decisions show the supervisor's name and the ticket version they applied to.</p>`;
+  $("#aT").onchange = e => { AUD.ticket = e.target.value; loadAudit(); };
+  $("#aK").onchange = e => { AUD.kind = e.target.value; loadAudit(); };
+  $("#aCsv").onclick = () => {
+    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = ["time,ticket,event,actor,details,consumer_said,status_from,status_to,version", ...rows.map(e => [e.at, e.ticket_id, e.kind, e.actor, e.text, e.consumer_said, e.status_from, e.status_to, e.version].map(q).join(","))].join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], {type:"text/csv"})); a.download = `saakshi-audit${AUD.ticket ? "-" + AUD.ticket : ""}.csv`; a.click();
+  };
 }
 
+/* ---------- start */
 Promise.all([api("/api/health").then(h => HEALTH = h).catch(() => {}), api("/api/scenarios").then(s => SCEN = s).catch(() => {})]).then(() => {
-  const tab = new URLSearchParams(location.search).get("tab");
-  showTab(["review", "calls", "metrics"].includes(tab) ? tab : "review");
+  paintSys(); paintWho(); refreshCounts();
+  const p = new URLSearchParams(location.search);
+  const old = {review:"queue", calls:"tickets", metrics:"dashboard"}[p.get("tab")];
+  const v = p.get("view") || old;
+  INCL = p.has("include_scripted");
+  go(VIEWS[v] ? v : "dashboard", false);
 });
+setInterval(refreshCounts, 15000);
 </script>
 </body>
 </html>

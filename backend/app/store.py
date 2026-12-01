@@ -29,6 +29,7 @@ class MemoryStore:
         self.calls: dict[str, dict] = {}
         self.reviews: dict[str, dict] = {}
         self.crm_log: list[dict] = []
+        self.audit: list[dict] = []
         if snapshot_path and os.path.exists(snapshot_path):
             with open(snapshot_path, encoding="utf-8") as f:
                 snap = json.load(f)
@@ -36,13 +37,15 @@ class MemoryStore:
             self.calls = snap.get("calls", {})
             self.reviews = snap.get("reviews", {})
             self.crm_log = snap.get("crm_log", [])
+            self.audit = snap.get("audit", [])
 
     def persist(self):
         if not self.snapshot_path:
             return
         with self._lock:
             data = json.dumps({"saved_at": now_iso(), "tickets": self.tickets, "calls": self.calls,
-                               "reviews": self.reviews, "crm_log": self.crm_log}, ensure_ascii=False)
+                               "reviews": self.reviews, "crm_log": self.crm_log,
+                               "audit": self.audit}, ensure_ascii=False)
         os.makedirs(os.path.dirname(self.snapshot_path), exist_ok=True)
         tmp = self.snapshot_path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
@@ -100,10 +103,26 @@ class MemoryStore:
             r.update(changes)
             return copy.deepcopy(r)
 
+    def update_review(self, rid, changes):
+        """For fields added after the decision (the consumer message). Never changes the status."""
+        changes = {k: v for k, v in changes.items() if k != "status"}
+        with self._lock:
+            self.reviews[rid].update(copy.deepcopy(changes))
+            return copy.deepcopy(self.reviews[rid])
+
     # mock complaint system
     def crm_write(self, entry):
         with self._lock:
             self.crm_log.append(entry)
+
+    # audit trail: append-only, there is no method to edit or remove an entry
+    def add_audit(self, entry):
+        with self._lock:
+            self.audit.append(copy.deepcopy(entry))
+
+    def list_audit(self, ticket_id=None):
+        with self._lock:
+            return [copy.deepcopy(e) for e in self.audit if ticket_id is None or e["ticket_id"] == ticket_id]
 
 
 class FirestoreStore:
@@ -174,8 +193,23 @@ class FirestoreStore:
 
         return run(tx)
 
+    def update_review(self, rid, changes):
+        changes = {k: v for k, v in changes.items() if k != "status"}
+        ref = self.db.collection("reviews").document(rid)
+        ref.set(changes, merge=True)
+        return ref.get().to_dict()
+
     def crm_write(self, entry):
         self.db.collection("crm_log").add(entry)
+
+    def add_audit(self, entry):
+        self.db.collection("audit").add(entry)
+
+    def list_audit(self, ticket_id=None):
+        q = self.db.collection("audit")
+        if ticket_id:
+            q = q.where("ticket_id", "==", ticket_id)
+        return sorted((d.to_dict() for d in q.stream()), key=lambda e: e["at"])
 
     def seed(self):
         with open(os.path.join(config.DATA_DIR, "tickets.json"), encoding="utf-8") as f:

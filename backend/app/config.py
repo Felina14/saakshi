@@ -17,6 +17,9 @@ EXOTEL_SUBDOMAIN = os.getenv("EXOTEL_SUBDOMAIN", "api.exotel.com")
 EXOTEL_CALLER_ID = os.getenv("EXOTEL_CALLER_ID", "")
 EXOTEL_FLOW_URL = os.getenv("EXOTEL_FLOW_URL", "")
 EXOTEL_SAMPLE_RATE = int(os.getenv("EXOTEL_SAMPLE_RATE", "16000"))
+# SMS to the consumer after a supervisor decision. India needs a DLT-registered sender and templates.
+EXOTEL_SMS_SENDER = os.getenv("EXOTEL_SMS_SENDER", "")
+EXOTEL_DLT_ENTITY_ID = os.getenv("EXOTEL_DLT_ENTITY_ID", "")
 
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8080")
 
@@ -42,3 +45,7 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
 
 def exotel_configured() -> bool:
     return all([EXOTEL_SID, EXOTEL_API_KEY, EXOTEL_API_TOKEN, EXOTEL_CALLER_ID, EXOTEL_FLOW_URL])
+
+
+def sms_configured() -> bool:
+    return all([EXOTEL_SID, EXOTEL_API_KEY, EXOTEL_API_TOKEN, EXOTEL_SMS_SENDER])

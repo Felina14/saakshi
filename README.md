@@ -62,8 +62,28 @@ Trial: 7 days, about ₹500 credit, outbound only to whitelisted numbers. Start 
 3. Set `EXOTEL_*` env vars, including `EXOTEL_SAMPLE_RATE` from your AgentStream settings.
    After the goodbye plays, the server closes the stream; check that your flow hangs up when the Voicebot
    applet ends (no applet after it).
-4. In the console, click **Mark resolved and phone the consumer**.
+4. In the console, open the ticket under **Tickets and calls** and click **Phone the consumer**. The same
+   live view as a browser call (checklist, transcript, interruptions) follows the phone call via `/ws/watch`.
 Message field names and chunk sizes live in `backend/app/exotel.py`; check them against Exotel's docs first.
+
+### SMS to the consumer (optional)
+
+After a supervisor approves or rejects, the review card drafts an SMS in the consumer's language (Tamil,
+Hindi and English templates in `backend/app/messages.py`; other languages get English with a note). It is
+sent only when a supervisor clicks **Send SMS**, at most once, never by the agent. Set `EXOTEL_SMS_SENDER`
+and, for India, `EXOTEL_DLT_ENTITY_ID`; DLT also needs each template registered, so edits to the text can
+be refused by the operator. Until SMS is set up the draft is kept with the review and in the audit trail.
+
+## Console
+
+- **Dashboard**: queue size, calls, held-out false confirmations, barge-in and reply p95 (measured at
+  server), false cut-offs, what was proposed, calls by language, recent activity.
+- **Review queue**: the proposal and one decision button, the call recording as a waveform with markers for
+  each answer and interruption, the officer's claim next to the consumer's answer, a transcript that follows
+  playback (click a line to jump), the ticket's audit trail, and the SMS after a decision.
+- **Tickets and calls**: start a browser call, phone the consumer, or watch a live call.
+- **Audit trail**: every step for every ticket (officer's report, call, each answer, proposal, decision,
+  message), append-only, with CSV export.
 
 ## Measure what the judges asked for
 
@@ -75,9 +95,9 @@ Message field names and chunk sizes live in `backend/app/exotel.py`; check them 
   playback (Gemini's `interrupted`, or our own clear if Gemini had already finished the turn).
 - The server stops playback itself only after 250 ms of steady speech above the noise floor, so short
   TV or traffic bursts don't cut the agent off. False cut-offs (agent stopped, no consumer words followed)
-  are counted per call and shown on **Results**; S23 checks it with a labelled TV burst.
+  are counted per call and shown on the **Dashboard**; S23 checks it with a labelled TV burst.
 - Both are measured at the server from audio frame arrival times, so the network leg to the phone or
-  browser is not included. Both appear per turn in `call.turns`, as p50/p95 on **Results**, and in `score.py`.
+  browser is not included. Both appear per turn in `call.turns`, as p50/p95 on the **Dashboard**, and in `score.py`.
 - Confirmation accuracy: run the scenarios in `eval/scenarios.json`, log each call in
   `eval/results/runs.jsonl`, then `python eval/score.py http://localhost:8080 holdout`.
   There are 2 dev and 21 held-out scenarios; press **Reset ticket (dev)** before each call.

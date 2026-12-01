@@ -33,6 +33,20 @@ async def place_call(ticket: dict) -> dict:
     return {"call_sid": sid}
 
 
+async def send_sms(to: str, body: str) -> str:
+    """Send one SMS through Exotel. Check the field names against your account's SMS API docs:
+    Indian SMS also needs the DLT entity id and a registered template that matches the text."""
+    url = f"https://{config.EXOTEL_SUBDOMAIN}/v1/Accounts/{config.EXOTEL_SID}/Sms/send.json"
+    data = {"From": config.EXOTEL_SMS_SENDER, "To": to, "Body": body,
+            "EncodingType": "plain" if body.isascii() else "unicode"}
+    if config.EXOTEL_DLT_ENTITY_ID:
+        data["DltEntityId"] = config.EXOTEL_DLT_ENTITY_ID
+    async with httpx.AsyncClient(timeout=20) as c:
+        r = await c.post(url, data=data, auth=(config.EXOTEL_API_KEY, config.EXOTEL_API_TOKEN))
+    r.raise_for_status()
+    return r.json().get("SMSMessage", {}).get("Sid", "")
+
+
 class ExotelSink(AudioSink):
     def __init__(self, ws):
         self.ws = ws

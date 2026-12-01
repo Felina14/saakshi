@@ -6,9 +6,12 @@ changed since the call (version match) and that the review has not already been 
 """
 import uuid
 
+from . import audit, messages
 from .store import AlreadyDecided, VersionConflict, get_store, now_iso
 
 ACTIONS = ("CLOSE", "REOPEN_ITEMS", "MARK_UNVERIFIED", "URGENT_HUMAN", "CALLBACK_REQUESTED")
+SAY = {"CLOSE": "close the ticket", "REOPEN_ITEMS": "reopen items for the crew", "MARK_UNVERIFIED": "mark unverified",
+       "URGENT_HUMAN": "escalate to staff now", "CALLBACK_REQUESTED": "arrange a staff callback"}
 
 
 def build_proposal(call: dict, checklist: dict) -> dict:
@@ -62,6 +65,9 @@ def create_review(call: dict, checklist: dict) -> dict:
     # ticket version moved by one when it entered review; record the version the decision applies to
     review["ticket_version"] = ticket["version"] + 1
     store.put_review(review)
+    p = review["proposal"]
+    audit.record(ticket["id"], "proposed", f"Proposed: {SAY[p['action']]}. Waiting for a supervisor.", audit.AGENT,
+                 review_id=review["id"], call_id=call["id"], action=p["action"], open_items=p["open_items"] or None)
     return review
 
 
@@ -76,7 +82,11 @@ def decide(review_id: str, decision: str, supervisor: str, note: str = "") -> di
         decided = store.decide_review(review_id, "PENDING", {
             "status": "REJECTED", "decided_by": supervisor, "decided_at": now_iso(), "note": note})
         ticket = store.get_ticket(review["ticket_id"])
-        store.update_ticket(ticket["id"], ticket["version"], {"status": "OPEN"})
+        updated = store.update_ticket(ticket["id"], ticket["version"], {"status": "OPEN"})
+        audit.record(ticket["id"], "rejected", f"Rejected the proposal to {SAY[review['proposal']['action']]}. "
+                     "The ticket stays open." + (f" Note: {note}" if note else ""), supervisor,
+                     review_id=review_id, status_from=ticket["status"], status_to="OPEN", version=updated["version"])
+        decided = _draft_message(store, decided, updated, "reject")
         _persist(store)
         return decided
 
@@ -95,13 +105,25 @@ def decide(review_id: str, decision: str, supervisor: str, note: str = "") -> di
         changes["callback"] = {**review["proposal"]["callback"], "status": "APPROVED",
                                "approved_by": supervisor, "at": now_iso()}
     # version check first, then mark decided: a stale ticket cannot be committed
-    store.update_ticket(review["ticket_id"], review["ticket_version"], changes)
+    before = store.get_ticket(review["ticket_id"])["status"]
+    updated = store.update_ticket(review["ticket_id"], review["ticket_version"], changes)
     decided = store.decide_review(review_id, "PENDING", {
         "status": "APPROVED", "decided_by": supervisor, "decided_at": now_iso(), "note": note})
     store.crm_write({"idempotency_key": review_id, "ticket_id": review["ticket_id"], "status": status,
                      "tasks": changes.get("tasks", []), "callback": changes.get("callback"), "at": now_iso()})
+    audit.record(review["ticket_id"], "approved", f"Approved: {SAY[action]}." + (f" Note: {note}" if note else ""),
+                 supervisor, review_id=review_id, status_from=before, status_to=status, version=updated["version"],
+                 tasks=changes.get("tasks") or None)
+    decided = _draft_message(store, decided, updated, "approve")
     _persist(store)
     return decided
+
+
+def _draft_message(store, review, ticket, decision):
+    msg = messages.draft(review, ticket, decision)
+    audit.record(ticket["id"], "message_drafted", "Message to the consumer drafted. Not sent until a supervisor "
+                 "sends it.", "System", review_id=review["id"], language=msg["language"])
+    return store.update_review(review["id"], {"message": msg})
 
 
 def _persist(store):
@@ -146,5 +168,6 @@ def reset_ticket(ticket_id: str) -> dict:
             store.decide_review(r["id"], "PENDING", {"status": "SUPERSEDED", "decided_at": now_iso(),
                                                     "note": "ticket reset for testing"})
     updated = store.update_ticket(ticket_id, ticket["version"], changes)
+    audit.record(ticket_id, "reset", "Reset to Open for testing (dev tools).", "Developer", version=updated["version"])
     _persist(store)
     return updated

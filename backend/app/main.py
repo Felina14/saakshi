@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import commit, config, exotel, grounding
+from . import audit, commit, config, exotel, grounding, monitor
 from .recording import recording_path
 from .live_session import AudioSink, LiveCall
 from .store import AlreadyDecided, VersionConflict, get_store
@@ -82,7 +82,7 @@ class Decision(BaseModel):
 @app.get("/api/health")
 def health():
     return {"ok": True, "model": config.LIVE_MODEL, "store": config.STORE_BACKEND,
-            "exotel": config.exotel_configured(), "dev_tools": config.DEV_TOOLS,
+            "exotel": config.exotel_configured(), "sms": config.sms_configured(), "dev_tools": config.DEV_TOOLS,
             "live": "scripted" if (config.DEV_TOOLS and config.LIVE_SCRIPTED) else "gemini",
             "grounding": "gemini-enterprise" if config.SEARCH_SERVING_CONFIG else "local"}
 
@@ -110,6 +110,9 @@ async def resolve(tid: str, body: Resolve):
     if body.officer_note:
         changes["officer_note"] = body.officer_note
     t = store.update_ticket(tid, t["version"], changes)
+    audit.record(tid, "resolved", f"Field officer marked the complaint resolved: \"{t.get('officer_note', '')}\". "
+                 f"Verification {'phone call' if body.channel == 'phone' else 'browser test call'} requested.",
+                 "Field officer", version=t["version"])
     if body.channel == "phone":
         if not config.exotel_configured():
             raise HTTPException(400, "Exotel is not configured. Use channel=browser or set the EXOTEL_* variables.")
@@ -141,6 +144,56 @@ def decision(rid: str, body: Decision):
         raise HTTPException(404, "Review not found")
     except (VersionConflict, AlreadyDecided) as e:
         raise HTTPException(409, str(e))
+
+
+class Message(BaseModel):
+    text: str = ""
+    supervisor: str
+
+
+@app.post("/api/reviews/{rid}/message", dependencies=[Depends(require_supervisor)])
+async def send_message(rid: str, body: Message):
+    """Send the drafted SMS to the consumer. Only after a decision, only by a supervisor, at most once."""
+    store = get_store()
+    r = store.get_review(rid)
+    if not r:
+        raise HTTPException(404, "Review not found")
+    msg = r.get("message")
+    if r["status"] not in ("APPROVED", "REJECTED") or not msg:
+        raise HTTPException(409, "Decide the review before messaging the consumer")
+    if msg["status"] == "SENT":
+        raise HTTPException(409, "This message was already sent")
+    text = body.text.strip() or msg["text"]
+    if len(text) > 1000:
+        raise HTTPException(400, "Message is too long")
+    if not config.sms_configured():
+        raise HTTPException(400, "SMS is not set up: add EXOTEL_SMS_SENDER and the EXOTEL_ keys")
+    t = store.get_ticket(r["ticket_id"])
+    try:
+        sid = await exotel.send_sms(t["phone"], text)
+    except Exception as e:
+        log.exception("review %s: SMS failed", rid)
+        msg.update({"status": "FAILED", "error": f"{type(e).__name__}: {e}"[:240], "text": text})
+        store.update_review(rid, {"message": msg})
+        audit.record(t["id"], "message_failed", "SMS to the consumer failed.", body.supervisor, review_id=rid,
+                     error=msg["error"])
+        raise HTTPException(502, "The SMS provider refused the message. Check the server log.")
+    msg.update({"status": "SENT", "text": text, "sent_at": audit.now_iso(), "sent_by": body.supervisor, "sid": sid})
+    r = store.update_review(rid, {"message": msg})
+    audit.record(t["id"], "message_sent", f"SMS sent to the consumer: \"{text}\"", body.supervisor, review_id=rid,
+                 language=msg["language"])
+    commit._persist(store)
+    return r
+
+
+@app.get("/api/audit")
+def audit_log(ticket_id: str | None = None):
+    return get_store().list_audit(ticket_id or None)
+
+
+@app.get("/api/live")
+def live_calls():
+    return monitor.active()
 
 
 @app.post("/api/reviews/bulk-approve-clean", dependencies=[Depends(require_supervisor)])
@@ -208,6 +261,9 @@ def metrics(include_scripted: bool = False):
         if r["status"] != "SUPERSEDED" and r["call_id"] in ids:
             a = r["proposal"]["action"]
             by_action[a] = by_action.get(a, 0) + 1
+    by_day = {}
+    for c in calls:
+        by_day[c["started_at"][:10]] = by_day.get(c["started_at"][:10], 0) + 1
     for c in calls:
         lang = c.get("language_used") or (store.get_ticket(c["ticket_id"]) or {}).get("language", "unknown")
         by_lang[lang] = by_lang.get(lang, 0) + 1
@@ -233,7 +289,7 @@ def metrics(include_scripted: bool = False):
             "latency_mean_ms": round(statistics.mean(lat)) if lat else None,
             "bargein_samples": len(barge), "bargein_p50_ms": percentile(barge, 50),
             "bargein_p95_ms": percentile(barge, 95), "labelled": labelled,
-            "outcomes": by_action, "languages": by_lang}
+            "outcomes": by_action, "languages": by_lang, "by_day": dict(sorted(by_day.items()))}
 
 
 # ---- browser test calls: mic audio as 16 kHz PCM16 binary frames, agent audio back as 24 kHz PCM16
@@ -304,6 +360,21 @@ async def ws_exotel(ws: WebSocket):
         if live:
             await live.hangup()
             await task
+
+
+@app.websocket("/ws/watch")
+async def ws_watch(ws: WebSocket, ticket: str):
+    """Read-only live view of whatever call is running for this ticket (phone calls included)."""
+    await ws.accept()
+    q = monitor.watch(ticket)
+    try:
+        await ws.send_text(json.dumps({"type": "snapshot", "call": monitor.snapshot(ticket)}, ensure_ascii=False))
+        while True:
+            await ws.send_text(json.dumps(await q.get(), ensure_ascii=False))
+    except (WebSocketDisconnect, RuntimeError):
+        pass
+    finally:
+        monitor.unwatch(ticket, q)
 
 
 @app.get("/")

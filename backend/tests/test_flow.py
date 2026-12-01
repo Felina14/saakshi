@@ -503,10 +503,11 @@ def test_live_events_drive_the_checklist_and_flags():
     asyncio.run(asyncio.sleep(0))
     types_ = [e["type"] for e in sink.events]
     assert types_[0] == "status" and sink.events[0]["state"] == "connecting"
-    assert {"type": "status", "state": "live", "scripted": False} in sink.events
+    assert any(e["type"] == "status" and e["state"] == "live" and e["scripted"] is False for e in sink.events)
     ev = next(e for e in sink.events if e["type"] == "evidence")
     assert ev["item_key"] == "all_phases" and ev["outcome"] == "disputed"
-    assert next(e for e in sink.events if e["type"] == "bargein") == {"type": "bargein", "ms": 300, "by": "gemini"}
+    b = next(e for e in sink.events if e["type"] == "bargein")
+    assert (b["ms"], b["by"], b["s"]) == (300, "gemini", 0.9)
     assert next(e for e in sink.events if e["type"] == "reply")["ms"] == 700
     lang = next(e for e in sink.events if e["type"] == "language")
     assert lang["code"] == "ta" and lang["label"] == "Tamil + English"
@@ -571,3 +572,87 @@ def test_scripted_dev_session_runs_a_whole_call(monkeypatch):
     assert call["evidence"]["all_phases"]["outcome"] == "disputed"
     assert call["evidence"]["fault_location_fixed"]["outcome"] == "disputed"
     assert store.get_store().get_review(call["review_id"])["proposal"]["action"] == "REOPEN_ITEMS"
+
+
+def test_audit_trail_records_every_step_and_is_append_only():
+    c = TestClient(app)
+    c.post("/api/tickets/TN-4471/resolve", json={"channel": "browser"})
+    run_call(SCRIPT)
+    rid = c.get("/api/reviews").json()[0]["id"]
+    c.post(f"/api/reviews/{rid}/decision", json={"decision": "approve", "supervisor": "AE Velachery"}, headers=AUTH)
+    log = c.get("/api/audit", params={"ticket_id": "TN-4471"}).json()
+    kinds = [e["kind"] for e in log]
+    assert kinds[:2] == ["resolved", "call_started"]
+    for k in ("answer", "correction", "followup", "call_ended", "proposed", "approved", "message_drafted"):
+        assert k in kinds, k
+    assert kinds.index("proposed") < kinds.index("approved") < kinds.index("message_drafted")
+    approved = next(e for e in log if e["kind"] == "approved")
+    assert approved["actor"] == "AE Velachery" and approved["status_to"] == "REOPENED"
+    assert all(e["actor"] != "AE Velachery" for e in log if e["kind"] in ("answer", "proposed"))
+    s = store.get_store()
+    assert not any(hasattr(s, m) for m in ("update_audit", "delete_audit", "remove_audit"))
+
+
+def test_message_to_consumer_is_drafted_after_decision_and_sent_only_by_supervisor(monkeypatch):
+    from app import config, exotel
+    c = TestClient(app)
+    c.post("/api/tickets/TN-4471/resolve", json={"channel": "browser"})
+    run_call(SCRIPT)
+    rid = c.get("/api/reviews").json()[0]["id"]
+    body = {"text": "", "supervisor": "AE"}
+    # nothing to send before a decision
+    assert c.post(f"/api/reviews/{rid}/message", json=body, headers=AUTH).status_code == 409
+    r = c.post(f"/api/reviews/{rid}/decision", json={"decision": "approve", "supervisor": "AE"}, headers=AUTH).json()
+    msg = r["message"]
+    assert msg["status"] == "DRAFTED" and msg["language"] == "ta" and "TN-4471" in msg["text"]
+    assert c.post(f"/api/reviews/{rid}/message", json=body).status_code == 401  # passcode needed
+    assert c.post(f"/api/reviews/{rid}/message", json=body, headers=AUTH).status_code == 400  # SMS not set up
+    sent = []
+    async def fake_sms(to, text):
+        sent.append((to, text)); return "sms-1"
+    monkeypatch.setattr(exotel, "send_sms", fake_sms)
+    monkeypatch.setattr(config, "sms_configured", lambda: True)
+    r = c.post(f"/api/reviews/{rid}/message", json={"text": "Edited text TN-4471", "supervisor": "AE"}, headers=AUTH)
+    assert r.status_code == 200 and r.json()["message"]["status"] == "SENT"
+    assert sent == [("+91XXXXXXXXXX", "Edited text TN-4471")]
+    assert c.post(f"/api/reviews/{rid}/message", json=body, headers=AUTH).status_code == 409  # only once
+    assert "message_sent" in [e["kind"] for e in c.get("/api/audit", params={"ticket_id": "TN-4471"}).json()]
+
+
+def test_language_without_template_gets_english_draft_with_note():
+    from app import messages
+    review = {"proposal": {"action": "CLOSE", "followups": []}}
+    m = messages.draft(review, {"id": "TN-1", "language": "kn", "phone": "x"}, "approve")
+    assert m["language"] == "en" and m["wanted_language"] == "kn" and m["note"]
+    assert "still open" in messages.draft(review, {"id": "TN-1", "language": "en"}, "reject")["text"]
+
+
+def test_watchers_get_live_events_and_transcript_has_recording_offsets():
+    from app import monitor
+    clock = Clock()
+    got = []
+
+    class Watch:
+        def __init__(self): self.q = None
+    script = [[msg(audio=agent_audio(1.0), said="வணக்கம்"), msg(turn_complete=True),
+               frames(clock, QUIET, 1.1, 1.5), frames(clock, LOUD, 1.6, 2.0), at(clock, 2.2), msg(heard="ஆமா")]] + END
+
+    async def go():
+        q = monitor.watch("TN-4471")
+        sink = Sink()
+        live = live_session.LiveCall("TN-4471", "phone", sink, clock=clock)
+        async def no_sleep(s): pass
+        live.sleep = no_sleep
+        SESSION["session"] = FakeSession(script, live)
+        await live.run()
+        while not q.empty():
+            got.append(q.get_nowait())
+        monitor.unwatch("TN-4471", q)
+        return live
+    live = asyncio.run(go())
+    kinds = [e["type"] for e in got]
+    assert kinds[0] == "status" and "transcript" in kinds and kinds[-1] == "ended"
+    assert monitor.snapshot("TN-4471") is None  # call over, nothing active
+    tr = live.call["transcript"]
+    assert tr[0]["role"] == "agent" and tr[0]["s"] == 0.0
+    assert tr[1]["role"] == "consumer" and 1.5 <= tr[1]["s"] <= 1.6
