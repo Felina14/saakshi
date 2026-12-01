@@ -103,6 +103,7 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "SUPERVISOR_PASSCODE", "test-pass")
     monkeypatch.setattr(config, "RECORDINGS_DIR", str(tmp_path / "audio"))
     monkeypatch.setattr(config, "LIVE_SCRIPTED", False)
+    monkeypatch.setattr(config, "LIVE_ENGINE", "direct")  # the fake Live session below; ADK has its own tests
     store.reset_memory_store()
     SESSION.clear()
 

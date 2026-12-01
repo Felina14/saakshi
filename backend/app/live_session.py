@@ -22,7 +22,7 @@ import uuid
 from google import genai
 from google.genai import types
 
-from . import audit, commit, config, dev_live, errors, monitor, prompt
+from . import adk_live, audit, commit, config, dev_live, errors, monitor, prompt
 from .audio import SpeechDetector
 from .langdetect import LanguageTracker
 from .recording import CallRecorder
@@ -99,6 +99,7 @@ class LiveCall:
         self._lang_label = None
         self._turn_plays_at = None     # where the current agent turn starts in the recording
         self._labels = {i["key"]: i["label"] for i in self.call["checklist"]["items"]}
+        self.adk_model = None          # tests pass a fake ADK model here
 
     # ---------- caller audio in
     async def push_audio(self, pcm16k: bytes):
@@ -133,6 +134,9 @@ class LiveCall:
             if self.scripted:
                 log.warning("call %s: using the DEV scripted session, not Gemini", self.call["id"])
                 connection = dev_live.connect(self.ticket, self.ctx.checklist)
+            elif config.LIVE_ENGINE == "adk":
+                self.call["engine"] = "adk"
+                connection = adk_live.connect(self, self.adk_model)
             else:
                 cfg = _config(self.ticket, self.ctx.checklist)
                 connection = _client().aio.live.connect(model=config.LIVE_MODEL, config=cfg)
@@ -213,13 +217,17 @@ class LiveCall:
                 await self._turn_complete()
         return n
 
+    async def run_tool(self, name: str, args: dict) -> dict:
+        """Run one agent tool for this call. Used by the direct path below and by the ADK agent."""
+        result = self.ctx.run(name, args)
+        await self._event({"type": "tool", "name": name, "args": args, "result": result})
+        await self._tool_event(name, args, result)
+        return result
+
     async def _tools(self, session, tool_call):
         responses = []
         for fc in tool_call.function_calls:
-            args = dict(fc.args or {})
-            result = self.ctx.run(fc.name, args)
-            await self._event({"type": "tool", "name": fc.name, "args": args, "result": result})
-            await self._tool_event(fc.name, args, result)
+            result = await self.run_tool(fc.name, dict(fc.args or {}))
             responses.append(types.FunctionResponse(id=fc.id, name=fc.name, response={"result": result}))
         await session.send_tool_response(function_responses=responses)
 

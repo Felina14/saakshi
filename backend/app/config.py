@@ -7,6 +7,8 @@ load_dotenv()
 PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", "")
 LOCATION = os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1")
 LIVE_MODEL = os.getenv("LIVE_MODEL", "gemini-3.8-live")
+# adk: the SAAKSHI ADK agent runs the live call (app/agent.py, app/adk_live.py). direct: the plain Live API bridge.
+LIVE_ENGINE = os.getenv("LIVE_ENGINE", "adk").lower()
 STORE_BACKEND = os.getenv("STORE_BACKEND", "memory")
 SEARCH_SERVING_CONFIG = os.getenv("SEARCH_SERVING_CONFIG", "")
 
