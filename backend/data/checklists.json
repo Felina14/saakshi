@@ -1,0 +1,35 @@
+{
+  "doc_id": "tnpdcl-completion-checklists",
+  "version": "v1",
+  "types": {
+    "NO_SUPPLY": {
+      "label": "No power supply",
+      "items": [
+        {"key": "supply_restored", "question_hint": "Is power back in the house?", "label": "Supply restored to the premises"},
+        {"key": "all_phases", "question_hint": "Are heavy loads like the motor or AC running? Are all three phases coming?", "label": "All three phases restored", "applies_if": "three_phase"},
+        {"key": "voltage_ok", "question_hint": "Are lights and fans running at normal brightness and speed?", "label": "Voltage normal"}
+      ]
+    },
+    "PHASE_FAULT": {
+      "label": "Single-phase or phase missing",
+      "items": [
+        {"key": "all_phases", "question_hint": "Is the motor or AC running now? Are all three phases coming?", "label": "All three phases restored"},
+        {"key": "fault_location_fixed", "question_hint": "Was the work done at the right pole or service wire?", "label": "Fault fixed at the reported location"}
+      ]
+    },
+    "METER_FAULT": {
+      "label": "Meter not working or burnt",
+      "items": [
+        {"key": "meter_replaced", "question_hint": "Was the meter replaced or repaired?", "label": "Meter replaced or repaired"},
+        {"key": "meter_sealed", "question_hint": "Did the lineman seal the meter box?", "label": "Meter sealed"},
+        {"key": "supply_restored", "question_hint": "Is power back after the meter work?", "label": "Supply restored"}
+      ]
+    },
+    "STREET_LIGHT": {
+      "label": "Street light not working",
+      "items": [
+        {"key": "light_on", "question_hint": "Is the street light on at night now?", "label": "Street light working"}
+      ]
+    }
+  }
+}

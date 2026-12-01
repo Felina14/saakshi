@@ -1,0 +1,30 @@
+"""Settings loaded from environment (.env in local dev, Cloud Run env vars in production)."""
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", "")
+LOCATION = os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1")
+LIVE_MODEL = os.getenv("LIVE_MODEL", "gemini-3.8-live")
+STORE_BACKEND = os.getenv("STORE_BACKEND", "memory")
+SEARCH_SERVING_CONFIG = os.getenv("SEARCH_SERVING_CONFIG", "")
+
+EXOTEL_SID = os.getenv("EXOTEL_SID", "")
+EXOTEL_API_KEY = os.getenv("EXOTEL_API_KEY", "")
+EXOTEL_API_TOKEN = os.getenv("EXOTEL_API_TOKEN", "")
+EXOTEL_SUBDOMAIN = os.getenv("EXOTEL_SUBDOMAIN", "api.exotel.com")
+EXOTEL_CALLER_ID = os.getenv("EXOTEL_CALLER_ID", "")
+EXOTEL_FLOW_URL = os.getenv("EXOTEL_FLOW_URL", "")
+EXOTEL_SAMPLE_RATE = int(os.getenv("EXOTEL_SAMPLE_RATE", "16000"))
+
+PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8080")
+
+LIVE_INPUT_RATE = 16000   # Gemini Live expects 16 kHz PCM16 mono input
+LIVE_OUTPUT_RATE = 24000  # Gemini Live returns 24 kHz PCM16 mono audio
+
+DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
+
+
+def exotel_configured() -> bool:
+    return all([EXOTEL_SID, EXOTEL_API_KEY, EXOTEL_API_TOKEN, EXOTEL_CALLER_ID, EXOTEL_FLOW_URL])

@@ -1,0 +1,187 @@
+"""Persistence for tickets, calls and review proposals.
+
+Two backends with the same interface:
+- MemoryStore: seeded from data/tickets.json, for local runs and tests.
+- FirestoreStore: Cloud Firestore collections tickets / calls / reviews.
+"""
+import copy
+import json
+import os
+import threading
+from datetime import datetime, timezone
+
+from . import config
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class MemoryStore:
+    def __init__(self):
+        self._lock = threading.Lock()
+        with open(os.path.join(config.DATA_DIR, "tickets.json"), encoding="utf-8") as f:
+            self.tickets = {t["id"]: t for t in json.load(f)}
+        self.calls: dict[str, dict] = {}
+        self.reviews: dict[str, dict] = {}
+        self.crm_log: list[dict] = []
+
+    # tickets
+    def get_ticket(self, tid):
+        t = self.tickets.get(tid)
+        return copy.deepcopy(t) if t else None
+
+    def list_tickets(self):
+        return [copy.deepcopy(t) for t in self.tickets.values()]
+
+    def update_ticket(self, tid, expected_version, changes):
+        """Optimistic update: fails if someone changed the ticket since it was read."""
+        with self._lock:
+            t = self.tickets[tid]
+            if t["version"] != expected_version:
+                raise VersionConflict(tid, expected_version, t["version"])
+            t.update(changes)
+            t["version"] += 1
+            return copy.deepcopy(t)
+
+    # calls
+    def put_call(self, call):
+        with self._lock:
+            self.calls[call["id"]] = copy.deepcopy(call)
+
+    def get_call(self, cid):
+        c = self.calls.get(cid)
+        return copy.deepcopy(c) if c else None
+
+    def list_calls(self):
+        return [copy.deepcopy(c) for c in self.calls.values()]
+
+    # reviews
+    def put_review(self, review):
+        with self._lock:
+            self.reviews[review["id"]] = copy.deepcopy(review)
+
+    def get_review(self, rid):
+        r = self.reviews.get(rid)
+        return copy.deepcopy(r) if r else None
+
+    def list_reviews(self, status=None):
+        rs = [copy.deepcopy(r) for r in self.reviews.values()]
+        return [r for r in rs if status is None or r["status"] == status]
+
+    def decide_review(self, rid, expected_status, changes):
+        with self._lock:
+            r = self.reviews[rid]
+            if r["status"] != expected_status:
+                raise AlreadyDecided(rid, r["status"])
+            r.update(changes)
+            return copy.deepcopy(r)
+
+    # mock complaint system
+    def crm_write(self, entry):
+        with self._lock:
+            self.crm_log.append(entry)
+
+
+class FirestoreStore:
+    def __init__(self):
+        from google.cloud import firestore
+        self.db = firestore.Client(project=config.PROJECT or None)
+        self._fs = firestore
+
+    def get_ticket(self, tid):
+        d = self.db.collection("tickets").document(tid).get()
+        return d.to_dict() if d.exists else None
+
+    def list_tickets(self):
+        return [d.to_dict() for d in self.db.collection("tickets").stream()]
+
+    def update_ticket(self, tid, expected_version, changes):
+        ref = self.db.collection("tickets").document(tid)
+        tx = self.db.transaction()
+
+        @self._fs.transactional
+        def run(tx):
+            snap = ref.get(transaction=tx)
+            t = snap.to_dict()
+            if t["version"] != expected_version:
+                raise VersionConflict(tid, expected_version, t["version"])
+            t.update(changes)
+            t["version"] += 1
+            tx.set(ref, t)
+            return t
+
+        return run(tx)
+
+    def put_call(self, call):
+        self.db.collection("calls").document(call["id"]).set(call)
+
+    def get_call(self, cid):
+        d = self.db.collection("calls").document(cid).get()
+        return d.to_dict() if d.exists else None
+
+    def list_calls(self):
+        return [d.to_dict() for d in self.db.collection("calls").stream()]
+
+    def put_review(self, review):
+        self.db.collection("reviews").document(review["id"]).set(review)
+
+    def get_review(self, rid):
+        d = self.db.collection("reviews").document(rid).get()
+        return d.to_dict() if d.exists else None
+
+    def list_reviews(self, status=None):
+        q = self.db.collection("reviews")
+        if status:
+            q = q.where("status", "==", status)
+        return [d.to_dict() for d in q.stream()]
+
+    def decide_review(self, rid, expected_status, changes):
+        ref = self.db.collection("reviews").document(rid)
+        tx = self.db.transaction()
+
+        @self._fs.transactional
+        def run(tx):
+            r = ref.get(transaction=tx).to_dict()
+            if r["status"] != expected_status:
+                raise AlreadyDecided(rid, r["status"])
+            r.update(changes)
+            tx.set(ref, r)
+            return r
+
+        return run(tx)
+
+    def crm_write(self, entry):
+        self.db.collection("crm_log").add(entry)
+
+    def seed(self):
+        with open(os.path.join(config.DATA_DIR, "tickets.json"), encoding="utf-8") as f:
+            for t in json.load(f):
+                self.db.collection("tickets").document(t["id"]).set(t)
+
+
+class VersionConflict(Exception):
+    def __init__(self, tid, expected, actual):
+        super().__init__(f"Ticket {tid} changed since review was created (expected v{expected}, now v{actual})")
+
+
+class AlreadyDecided(Exception):
+    def __init__(self, rid, status):
+        super().__init__(f"Review {rid} is already {status}")
+
+
+_store = None
+
+
+def get_store():
+    global _store
+    if _store is None:
+        _store = FirestoreStore() if config.STORE_BACKEND == "firestore" else MemoryStore()
+    return _store
+
+
+def reset_memory_store():
+    """Tests only."""
+    global _store
+    _store = MemoryStore()
+    return _store

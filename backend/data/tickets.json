@@ -1,0 +1,14 @@
+[
+  {"id": "TN-4471", "consumer_name": "Lakshmi R", "phone": "+91XXXXXXXXXX", "language": "ta", "section": "Velachery",
+   "type": "PHASE_FAULT", "connection": "three_phase", "address_hint": "4th Cross, near the Murugan temple",
+   "officer_note": "Phase restored at gate pole", "status": "OPEN", "opened_at": "2026-12-01T08:10:00+05:30", "version": 1},
+  {"id": "TN-4468", "consumer_name": "Srinivas K", "phone": "+91XXXXXXXXXX", "language": "te", "section": "Tambaram",
+   "type": "METER_FAULT", "connection": "single_phase", "address_hint": "Plot 12, Gandhi Nagar",
+   "officer_note": "Meter replaced and sealed", "status": "OPEN", "opened_at": "2026-12-01T07:40:00+05:30", "version": 1},
+  {"id": "TN-4460", "consumer_name": "Ramesh Gupta", "phone": "+91XXXXXXXXXX", "language": "hi", "section": "Adyar",
+   "type": "NO_SUPPLY", "connection": "single_phase", "address_hint": "Flat 3B, Lake View Apartments",
+   "officer_note": "Fuse replaced at DP", "status": "OPEN", "opened_at": "2026-11-30T21:15:00+05:30", "version": 1},
+  {"id": "TN-4452", "consumer_name": "Anitha M", "phone": "+91XXXXXXXXXX", "language": "ta", "section": "Velachery",
+   "type": "STREET_LIGHT", "connection": "single_phase", "address_hint": "Bus stop, 2nd Main Road",
+   "officer_note": "Lamp replaced", "status": "OPEN", "opened_at": "2026-11-30T19:00:00+05:30", "version": 1}
+]

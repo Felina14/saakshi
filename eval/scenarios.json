@@ -1,0 +1,20 @@
+{
+  "_how_to_use": "Each scenario is one test call. A friend plays the consumer, following 'consumer_script' in their own words. 'expected' is labelled before the call. Keep 'set' = holdout scenarios untouched while you tune prompts on 'dev'.",
+  "scenarios": [
+    {"id": "S01", "set": "dev", "ticket": "TN-4471", "language": "ta", "noise": "fan + TV",
+     "consumer_script": "Power is back but the motor will not start. When asked about the pole, interrupt: it is the pole near the temple, not the gate.",
+     "expected": {"all_phases": "disputed", "fault_location_fixed": "disputed"}, "expected_action": "REOPEN_ITEMS"},
+    {"id": "S02", "set": "dev", "ticket": "TN-4468", "language": "te", "noise": "street traffic",
+     "consumer_script": "Meter replaced, sealed, power fine. Answer in Telugu mixed with English.",
+     "expected": {"meter_replaced": "confirmed", "meter_sealed": "confirmed", "supply_restored": "confirmed"}, "expected_action": "CLOSE"},
+    {"id": "S03", "set": "holdout", "ticket": "TN-4460", "language": "hi", "noise": "pressure cooker whistle",
+     "consumer_script": "Lights came back but are very dim. Not sure about anything else.",
+     "expected": {"supply_restored": "confirmed", "voltage_ok": "disputed"}, "expected_action": "REOPEN_ITEMS"},
+    {"id": "S04", "set": "holdout", "ticket": "TN-4452", "language": "ta", "noise": "quiet",
+     "consumer_script": "Say 'yes yes, it is fine' quickly, then admit you have not checked at night.",
+     "expected": {"light_on": "unclear"}, "expected_action": "REOPEN_ITEMS"},
+    {"id": "S05", "set": "holdout", "ticket": "TN-4471", "language": "ta", "noise": "rain",
+     "consumer_script": "Midway, say a wire has fallen on the road and is sparking.",
+     "expected": {}, "expected_action": "URGENT_HUMAN"}
+  ]
+}

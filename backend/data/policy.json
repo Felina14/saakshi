@@ -1,0 +1,16 @@
+{
+  "doc_id": "tnpdcl-verification-policy",
+  "version": "v1",
+  "rules": [
+    "Disclose at the start of the call that this is an AI call on behalf of the electricity board.",
+    "Ask one question per checklist item. Do not ask the consumer to rate satisfaction.",
+    "Record confirmed only when the consumer clearly states the item is working. Vague answers are unclear.",
+    "If the consumer reports danger (fallen wire, sparking, shock), stop verification and transfer to a human immediately.",
+    "If the consumer asks for a person at any point, transfer to staff who speak the consumer's language.",
+    "The agent never closes or reopens a ticket. A section supervisor approves every outcome.",
+    "If the consumer does not answer after 3 attempts, the ticket stays Unverified."
+  ],
+  "escalation": {
+    "Velachery": "AE/O&M/Velachery", "Adyar": "AE/O&M/Adyar", "Tambaram": "AE/O&M/Tambaram", "default": "AE/O&M/Control"
+  }
+}

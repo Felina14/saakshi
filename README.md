@@ -1,0 +1,58 @@
+# SAAKSHI
+
+A Gemini Live voice agent that calls the consumer before an electricity complaint ticket closes,
+checks each item the crew marked as fixed, in the consumer's language, and sends every outcome to a
+section supervisor for approval. Built for Build with Gemini: Shape What's Next (Track 3).
+
+## Run locally (no Google Cloud needed for the UI and tests)
+
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt pytest
+cp .env.example .env
+python -m pytest -q tests            # scripted fake Live session, no network
+```
+
+## Run with Gemini Live (browser calls)
+
+```bash
+gcloud auth application-default login
+# in backend/.env set GOOGLE_CLOUD_PROJECT, keep LOCATION=us-central1, STORE_BACKEND=memory
+uvicorn app.main:app --port 8080 --reload
+```
+Open http://localhost:8080, go to **Test a call**, pick TN-4471, click **Mark resolved and call me**,
+and answer as the consumer. When the call ends it appears in **Review queue**.
+
+Check the Live model name on day one (`LIVE_MODEL` in .env) against the current Vertex AI Live API model list.
+
+## Deploy to Cloud Run
+
+```bash
+./scripts/setup_gcp.sh YOUR_PROJECT_ID
+cd backend && python ../scripts/seed_firestore.py && cd ..
+printf '%s' 'KEY'   | gcloud secrets create exotel-api-key --data-file=-
+printf '%s' 'TOKEN' | gcloud secrets create exotel-api-token --data-file=-
+./scripts/deploy.sh
+```
+
+## Gemini Enterprise grounding
+
+`python scripts/datastore_docs.py` writes the checklist, policy and glossary as JSONL. Import it into a
+structured Vertex AI Search data store, attach it to an engine, and set `SEARCH_SERVING_CONFIG`.
+Each proposal stores the document id and version it used.
+
+## Exotel (phone calls)
+
+Trial: 7 days, about ₹500 credit, outbound only to whitelisted numbers. Start it on the day you test phone calls.
+1. Whitelist your number and your testers' numbers.
+2. Create a call flow with the Voicebot applet pointing to `wss://<cloud-run-url>/ws/exotel`.
+3. Set `EXOTEL_*` env vars, including `EXOTEL_SAMPLE_RATE` from your AgentStream settings.
+4. In the console, click **Mark resolved and phone the consumer**.
+Message field names and chunk sizes live in `backend/app/exotel.py`; check them against Exotel's docs first.
+
+## Measure what the judges asked for
+
+- Reply latency is logged per turn (consumer stops speaking → first agent audio). See **Results**.
+- Confirmation accuracy: run the scenarios in `eval/scenarios.json`, log each call in
+  `eval/results/runs.jsonl`, then `python eval/score.py http://localhost:8080 holdout`.

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAAKSHI · Section console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F7F4; --panel:#FFFFFF; --ink:#1C2229; --muted:#5E6670; --line:#D9DDD5;
+  --confirmed:#2856A3; --disputed:#C0392B; --unclear:#B8860B; --focus:#2856A3;
+  --font:"Atkinson Hyperlegible","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--font)}
+header{display:flex;align-items:baseline;gap:24px;padding:20px 32px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:22px;margin:0}
+header p{margin:0;color:var(--muted)}
+nav{margin-left:auto;display:flex;gap:4px}
+nav button{font:inherit;border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:6px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+main{padding:24px 32px;max-width:1280px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:24px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}header{flex-wrap:wrap}nav{margin-left:0}}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.row[aria-current=true]{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--ink)}
+.row strong{display:block}
+.row span{color:var(--muted);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 24px}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:16px;margin:20px 0 8px}
+.meta{color:var(--muted);margin:0 0 16px}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.bar{width:8px;align-self:stretch;border-radius:4px;background:var(--line)}
+.item[data-o=confirmed] .bar{background:var(--confirmed)}
+.item[data-o=disputed] .bar{background:var(--disputed)}
+.item[data-o=unclear] .bar{background:var(--unclear)}
+.item q{display:block;color:var(--muted)}
+.outcome{font-weight:700;white-space:nowrap}
+.item[data-o=confirmed] .outcome{color:var(--confirmed)}
+.item[data-o=disputed] .outcome{color:var(--disputed)}
+.item[data-o=unclear] .outcome{color:var(--unclear)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{font:inherit;font-weight:700;padding:10px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--panel);cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.transcript{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--paper)}
+.transcript p{margin:0 0 8px}
+.transcript b{display:inline-block;min-width:84px}
+.status{padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:14px}
+.empty{color:var(--muted);padding:24px 0}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:8px;max-width:420px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.metric b{display:block;font-size:28px}
+.live{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.live.on .dot{background:var(--disputed);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.live.on .dot{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SAAKSHI</h1>
+  <p>Closure verification for Velachery, Adyar and Tambaram sections</p>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="review">Review queue</button>
+    <button role="tab" aria-selected="false" data-tab="calls">Test a call</button>
+    <button role="tab" aria-selected="false" data-tab="metrics">Results</button>
+  </nav>
+</header>
+<main>
+  <section id="review">
+    <div class="grid">
+      <div>
+        <div class="actions" style="margin:0 0 12px"><button class="btn" id="bulk">Approve all clean confirmations</button></div>
+        <div class="list" id="reviewList"></div>
+      </div>
+      <div class="panel" id="reviewDetail"><p class="empty">Select a call to review what the consumer said about each item.</p></div>
+    </div>
+  </section>
+
+  <section id="calls" hidden>
+    <div class="grid">
+      <div class="list" id="ticketList"></div>
+      <div class="panel" id="callPanel"><p class="empty">Pick a ticket, mark it resolved, and SAAKSHI calls you in the browser.</p></div>
+    </div>
+  </section>
+
+  <section id="metrics" hidden>
+    <div class="metrics" id="metricCards"></div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const SUPERVISOR = "AE Velachery (demo)";
+const ACTION_TEXT = {CLOSE:"Close ticket", REOPEN_ITEMS:"Reopen open items", MARK_UNVERIFIED:"Mark unverified", URGENT_HUMAN:"Escalate now"};
+const STATUS_TEXT = {OPEN:"Open", AWAITING_VERIFICATION:"Calling consumer", AWAITING_REVIEW:"Waiting for your review", CLOSED:"Closed", REOPENED:"Reopened", UNVERIFIED:"Unverified", ESCALATED:"Escalated"};
+const LANG = {ta:"Tamil", te:"Telugu", hi:"Hindi", kn:"Kannada", ml:"Malayalam", en:"English"};
+
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3500)}
+async function api(path, opts={}){const r=await fetch(path,{headers:{"Content-Type":"application/json"},...opts});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.statusText);return j}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==b.dataset.tab);
+  ({review:loadReviews,calls:loadTickets,metrics:loadMetrics})[b.dataset.tab]();
+});
+
+/* ---------- review queue ---------- */
+let reviews=[];
+async function loadReviews(){
+  reviews=await api("/api/reviews?status=PENDING");
+  const list=$("#reviewList");
+  list.innerHTML=reviews.length?"":'<p class="empty">No calls are waiting for review.</p>';
+  reviews.forEach((r,i)=>{
+    const b=document.createElement("button");b.className="row";
+    b.innerHTML=`<strong>${esc(r.ticket_id)} · ${esc(r.ticket.type.replace("_"," ").toLowerCase())}</strong><span>${esc(ACTION_TEXT[r.proposal.action])} · ${esc(LANG[r.call?.language_used]||r.call?.language_used||"")}</span>`;
+    b.onclick=()=>{list.querySelectorAll(".row").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true");showReview(r)};
+    list.appendChild(b);
+  });
+}
+function showReview(r){
+  const c=r.call||{}, ev=c.evidence||{};
+  const items=(c.tool_log||[]).find(x=>x.tool==="get_checklist")?.result?.items||Object.keys(ev).map(k=>({key:k,label:k}));
+  const rows=items.map(it=>{const e=ev[it.key]||{};return `<div class="item" data-o="${e.outcome||""}"><span class="bar"></span>
+    <div><strong>${esc(it.label)}</strong>${e.consumer_said?`<q>${esc(e.consumer_said)}</q>`:""}<span>${esc(e.summary_en||"No answer recorded")}</span></div>
+    <span class="outcome">${esc(e.outcome||"not asked")}</span></div>`}).join("");
+  const fu=(r.proposal.followups||[]).map(f=>`<li>${esc(f.description)}${f.location_hint?` at ${esc(f.location_hint)}`:""}</li>`).join("");
+  const corr=(c.corrections||[]).map(x=>`<li>${esc(x.field)}: ${esc(x.old)} → ${esc(x.new)}</li>`).join("");
+  const tr=(c.transcript||[]).map(t=>`<p><b>${t.role==="agent"?"SAAKSHI":"Consumer"}</b>${esc(t.text)}</p>`).join("");
+  $("#reviewDetail").innerHTML=`<h2>${esc(r.ticket_id)} · ${esc(r.ticket.consumer_name)}</h2>
+    <p class="meta">${esc(r.ticket.section)} section · officer reported "${esc(r.ticket.officer_note)}" · proposed: <strong>${esc(ACTION_TEXT[r.proposal.action])}</strong></p>
+    <div class="items">${rows}</div>
+    ${fu?`<h3>Follow-up SAAKSHI drafted</h3><ul>${fu}</ul>`:""}
+    ${corr?`<h3>Corrections from the consumer</h3><ul>${corr}</ul>`:""}
+    ${c.summary_en?`<h3>Call summary</h3><p>${esc(c.summary_en)}</p>`:""}
+    <h3>Transcript</h3><div class="transcript">${tr||'<p class="empty">No transcript.</p>'}</div>
+    <p class="meta">Checklist source: ${esc((r.proposal.sources||[]).map(s=>s.doc_id+" "+s.version).join(", "))}</p>
+    <div class="actions"><button class="btn primary" id="approve">${esc(ACTION_TEXT[r.proposal.action])}</button><button class="btn" id="reject">Reject and keep open</button></div>`;
+  $("#approve").onclick=()=>decide(r,"approve");
+  $("#reject").onclick=()=>decide(r,"reject");
+}
+async function decide(r,d){
+  try{await api(`/api/reviews/${r.id}/decision`,{method:"POST",body:JSON.stringify({decision:d,supervisor:SUPERVISOR})});
+    toast(d==="approve"?`${ACTION_TEXT[r.proposal.action]}: ${r.ticket_id} updated`:`Rejected: ${r.ticket_id} stays open`);
+    $("#reviewDetail").innerHTML='<p class="empty">Select a call to review what the consumer said about each item.</p>';loadReviews();
+  }catch(e){toast(e.message)}
+}
+$("#bulk").onclick=async()=>{const j=await api("/api/reviews/bulk-approve-clean",{method:"POST",body:JSON.stringify({decision:"approve",supervisor:SUPERVISOR})});toast(`Closed ${j.approved.length} fully confirmed tickets`);loadReviews()};
+
+/* ---------- test calls ---------- */
+async function loadTickets(){
+  const ts=await api("/api/tickets"), list=$("#ticketList");list.innerHTML="";
+  ts.forEach(t=>{const b=document.createElement("button");b.className="row";
+    b.innerHTML=`<strong>${esc(t.id)} · ${esc(t.consumer_name)}</strong><span>${esc(LANG[t.language]||t.language)} · ${esc(STATUS_TEXT[t.status]||t.status)}</span>`;
+    b.onclick=()=>{list.querySelectorAll(".row").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true");showTicket(t)};list.appendChild(b)});
+}
+function showTicket(t){
+  $("#callPanel").innerHTML=`<h2>${esc(t.id)} · ${esc(t.type.replace("_"," ").toLowerCase())}</h2>
+    <p class="meta">${esc(t.address_hint)} · ${esc(t.section)} · consumer speaks ${esc(LANG[t.language]||t.language)}</p>
+    <p>Officer note: ${esc(t.officer_note)}</p>
+    <div class="actions"><button class="btn primary" id="start" ${t.status!=="OPEN"?"disabled":""}>Mark resolved and call me</button>
+    <button class="btn" id="hang" disabled>Hang up</button>
+    <button class="btn" id="phone" ${t.status!=="OPEN"?"disabled":""}>Mark resolved and phone the consumer</button></div>
+    <div class="live" id="live"><span class="dot"></span><span id="liveText">Not on a call</span></div>
+    <h3>Live transcript</h3><div class="transcript" id="liveTr"></div>`;
+  $("#start").onclick=()=>startCall(t);
+  $("#phone").onclick=async()=>{try{await api(`/api/tickets/${t.id}/resolve`,{method:"POST",body:JSON.stringify({channel:"phone"})});toast("Calling the consumer through Exotel")}catch(e){toast(e.message)}};
+}
+
+let ws, actx, micStream, node, playHead=0, sources=[];
+const WORKLET=`class Down extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.acc=[];}
+process(i){const ch=i[0][0];if(!ch)return true;for(let k=0;k<ch.length;k+=this.r){this.acc.push(Math.max(-1,Math.min(1,ch[Math.floor(k)])));}
+if(this.acc.length>=1600){const o=new Int16Array(this.acc.splice(0,1600).map(v=>v*32767));this.port.postMessage(o.buffer,[o.buffer]);}return true}}
+registerProcessor("down",Down);`;
+
+async function startCall(t){
+  try{await api(`/api/tickets/${t.id}/resolve`,{method:"POST",body:JSON.stringify({channel:"browser"})})}catch(e){return toast(e.message)}
+  actx=new AudioContext();
+  await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:"text/javascript"})));
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,channelCount:1}});
+  const src=actx.createMediaStreamSource(micStream);node=new AudioWorkletNode(actx,"down");src.connect(node);
+  const proto=location.protocol==="https:"?"wss":"ws";
+  ws=new WebSocket(`${proto}://${location.host}/ws/browser?ticket=${encodeURIComponent(t.id)}`);ws.binaryType="arraybuffer";
+  node.port.onmessage=e=>{if(ws.readyState===1)ws.send(e.data)};
+  ws.onmessage=e=>{if(typeof e.data!=="string")return play(e.data);const m=JSON.parse(e.data);
+    if(m.type==="clear")stopPlayback();
+    if(m.type==="transcript"){const tr=$("#liveTr");const last=tr.lastElementChild;const who=m.role==="agent"?"SAAKSHI":"Consumer";
+      if(last&&last.dataset.role===m.role)last.lastChild.textContent+=m.text;else{const p=document.createElement("p");p.dataset.role=m.role;p.innerHTML=`<b>${who}</b>`;p.append(document.createTextNode(m.text));tr.append(p)}tr.scrollTop=tr.scrollHeight}
+    if(m.type==="ended"){endCall();toast("Call finished. It is now in the review queue.")}};
+  $("#live").classList.add("on");$("#liveText").textContent="On a call with SAAKSHI. Speak as the consumer.";
+  $("#start").disabled=true;$("#hang").disabled=false;$("#hang").onclick=()=>{ws.send(JSON.stringify({type:"hangup"}))};
+}
+function play(buf){
+  const pcm=new Int16Array(buf), f=new Float32Array(pcm.length);for(let i=0;i<pcm.length;i++)f[i]=pcm[i]/32768;
+  const b=actx.createBuffer(1,f.length,24000);b.copyToChannel(f,0);const s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);
+  playHead=Math.max(playHead,actx.currentTime);s.start(playHead);playHead+=b.duration;sources.push(s);s.onended=()=>sources=sources.filter(x=>x!==s);
+}
+function stopPlayback(){sources.forEach(s=>{try{s.stop()}catch{}});sources=[];playHead=actx?actx.currentTime:0}
+function endCall(){stopPlayback();micStream?.getTracks().forEach(t=>t.stop());actx?.close();$("#live")?.classList.remove("on");
+  if($("#liveText"))$("#liveText").textContent="Call ended";if($("#hang"))$("#hang").disabled=true;loadTickets()}
+
+/* ---------- results ---------- */
+async function loadMetrics(){
+  const m=await api("/api/metrics");
+  const card=(v,l)=>`<div class="panel metric"><b>${v??"–"}</b>${l}</div>`;
+  $("#metricCards").innerHTML=card(m.calls,"verification calls")+card(m.latency_p50_ms!=null?m.latency_p50_ms+" ms":null,"median reply time")+
+    card(m.latency_p95_ms!=null?m.latency_p95_ms+" ms":null,"95th percentile reply time")+
+    Object.entries(m.outcomes).map(([k,v])=>card(v,ACTION_TEXT[k].toLowerCase()+" proposals")).join("")+
+    Object.entries(m.languages).map(([k,v])=>card(v,"calls in "+(LANG[k]||k))).join("");
+}
+loadReviews();
+</script>
+</body>
+</html>
