@@ -12,11 +12,14 @@ Each tool runs inside the live call it belongs to. The call registers itself in 
 and the ADK session state carries that id, so evidence, audit entries and console events behave
 exactly as on the direct Live path.
 """
+import contextlib
+
 from google.adk.agents import LlmAgent
+from google.adk.models import Gemini
 from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.tools import ToolContext
 
-from . import config, prompt
+from . import config, live_config, prompt
 
 CALLS: dict = {}  # call id -> LiveCall running it
 
@@ -107,12 +110,25 @@ def _instruction(ctx: ReadonlyContext) -> str:
     return prompt.system_instruction(ctx.state["ticket"], ctx.state["checklist"])
 
 
+class LiveGemini(Gemini):
+    """Gemini with our Live tuning. ADK does not pass a thinking setting to live sessions, so it is
+    set here on the connect config, just before the session opens."""
+
+    @contextlib.asynccontextmanager
+    async def connect(self, llm_request):
+        think = live_config.thinking()
+        if think and llm_request.live_connect_config.thinking_config is None:
+            llm_request.live_connect_config.thinking_config = think
+        async with super().connect(llm_request) as conn:
+            yield conn
+
+
 def build_agent(model=None) -> LlmAgent:
     return LlmAgent(
         name="saakshi",
         description="Phones a TNPDCL consumer before a complaint closes, checks each checklist item in their "
                     "language and records evidence for a supervisor. Cannot close or reopen tickets.",
-        model=model or config.LIVE_MODEL,
+        model=model or LiveGemini(model=config.LIVE_MODEL),
         instruction=_instruction,
         tools=TOOLS,
     )

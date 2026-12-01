@@ -81,7 +81,10 @@ be refused by the operator. Until SMS is set up the draft is kept with the revie
 - **Review queue**: the proposal and one decision button, the call recording as a waveform with markers for
   each answer and interruption, the officer's claim next to the consumer's answer, a transcript that follows
   playback (click a line to jump), the ticket's audit trail, and the SMS after a decision.
-- **Tickets and calls**: start a browser call, phone the consumer, or watch a live call.
+- **Complaints** (simulated complaint system, standing in for Minnagam): register a complaint, assign a crew
+  (section and lineman chosen from the address), the crew marks the work done, then SAAKSHI calls. Each
+  complaint shows its stages: Registered, With crew, SAAKSHI call, Supervisor, Done. A reopened complaint goes
+  back to its crew; an unverified one can be called again. None of these steps can close or reopen a ticket.
 - **Audit trail**: every step for every ticket (officer's report, call, each answer, proposal, decision,
   message), append-only, with CSV export.
 

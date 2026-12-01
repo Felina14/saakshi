@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import audit, commit, config, exotel, grounding, monitor
+from . import audit, commit, complaints, config, exotel, grounding, monitor
 from .recording import recording_path
 from .live_session import AudioSink, LiveCall
 from .store import AlreadyDecided, VersionConflict, get_store
@@ -100,24 +100,75 @@ def ticket_checklist(tid: str):
     return grounding.get_checklist(t["type"], t["connection"])
 
 
-@app.post("/api/tickets/{tid}/resolve")
-async def resolve(tid: str, body: Resolve):
-    store = get_store()
-    t = store.get_ticket(tid)
-    if not t:
+class NewComplaint(BaseModel):
+    consumer_name: str
+    phone: str = ""
+    language: str = "ta"
+    type: str
+    connection: str = "single_phase"
+    address_hint: str
+    description: str = ""
+
+
+class WorkDone(BaseModel):
+    officer_note: str = ""
+
+
+class StartCall(BaseModel):
+    channel: str = "browser"  # browser | phone
+
+
+def _lifecycle(fn, *a):
+    try:
+        return fn(*a)
+    except KeyError:
         raise HTTPException(404, "Ticket not found")
-    changes = {"status": "AWAITING_VERIFICATION"}
-    if body.officer_note:
-        changes["officer_note"] = body.officer_note
-    t = store.update_ticket(tid, t["version"], changes)
-    audit.record(tid, "resolved", f"Field officer marked the complaint resolved: \"{t.get('officer_note', '')}\". "
-                 f"Verification {'phone call' if body.channel == 'phone' else 'browser test call'} requested.",
-                 "Field officer", version=t["version"])
+    except complaints.LifecycleError as e:
+        raise HTTPException(409, str(e))
+
+
+# ---- simulated complaint system: register, assign, work done (none of these closes or reopens a ticket)
+@app.post("/api/tickets")
+def new_complaint(body: NewComplaint):
+    try:
+        return complaints.register(**body.model_dump())
+    except complaints.LifecycleError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/tickets/{tid}/assign")
+def assign(tid: str):
+    return _lifecycle(complaints.assign, tid)
+
+
+@app.post("/api/tickets/{tid}/work-done")
+def work_done(tid: str, body: WorkDone):
+    return _lifecycle(complaints.work_done, tid, body.officer_note)
+
+
+@app.post("/api/tickets/{tid}/call")
+async def start_call(tid: str, body: StartCall):
+    """SAAKSHI calls the consumer: in this browser (the tester answers), or on the phone through Exotel."""
+    if body.channel == "phone" and not config.exotel_configured():
+        raise HTTPException(400, "Exotel is not configured. Use channel=browser or set the EXOTEL_* variables.")
+    t = _lifecycle(complaints.ready_to_call, tid)
     if body.channel == "phone":
-        if not config.exotel_configured():
-            raise HTTPException(400, "Exotel is not configured. Use channel=browser or set the EXOTEL_* variables.")
         return {"ticket": t, **(await exotel.place_call(t))}
     return {"ticket": t, "ws": f"/ws/browser?ticket={tid}"}
+
+
+@app.post("/api/tickets/{tid}/resolve")
+async def resolve(tid: str, body: Resolve):
+    """Shortcut for evals: work done, then call."""
+    if body.channel == "phone" and not config.exotel_configured():
+        raise HTTPException(400, "Exotel is not configured. Use channel=browser or set the EXOTEL_* variables.")
+    _lifecycle(complaints.work_done, tid, body.officer_note)
+    return await start_call(tid, StartCall(channel=body.channel))
+
+
+@app.get("/api/crews")
+def crews():
+    return complaints._crews()
 
 
 @app.get("/api/reviews")

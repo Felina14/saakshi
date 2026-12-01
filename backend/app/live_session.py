@@ -22,7 +22,7 @@ import uuid
 from google import genai
 from google.genai import types
 
-from . import adk_live, audit, commit, config, dev_live, errors, monitor, prompt
+from . import adk_live, audit, commit, config, dev_live, errors, live_config, monitor, prompt
 from .audio import SpeechDetector
 from .langdetect import LanguageTracker
 from .recording import CallRecorder
@@ -59,6 +59,8 @@ def _config(ticket: dict, checklist: dict) -> types.LiveConnectConfig:
         tools=[types.Tool(function_declarations=[types.FunctionDeclaration(**d) for d in DECLARATIONS])],
         input_audio_transcription=types.AudioTranscriptionConfig(),
         output_audio_transcription=types.AudioTranscriptionConfig(),
+        realtime_input_config=live_config.realtime_input(),
+        thinking_config=live_config.thinking(),
     )
 
 
@@ -275,6 +277,8 @@ class LiveCall:
             self._turn = {"n": len(self.call["turns"]) + 1, "t": now_iso(), "reply_ms": None,
                           "bargein_ms": None, "interrupted": False}
             self.call["turns"].append(self._turn)
+            if self._pending_reply and self._turn["n"] == 1:
+                self._pending_reply = False  # the greeting answers our "call connected" cue, not the consumer
             if self._pending_reply:
                 ended = self.vad.last_loud if self.vad.speaking else self.vad.speech_ended_at
                 if ended is not None:

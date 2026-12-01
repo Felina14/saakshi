@@ -9,6 +9,11 @@ LOCATION = os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1")
 LIVE_MODEL = os.getenv("LIVE_MODEL", "gemini-3.8-live")
 # adk: the SAAKSHI ADK agent runs the live call (app/agent.py, app/adk_live.py). direct: the plain Live API bridge.
 LIVE_ENGINE = os.getenv("LIVE_ENGINE", "adk").lower()
+# Live tuning (app/live_config.py). Empty = Gemini's default. Tune against measured reply_ms.
+LIVE_SILENCE_MS = int(os.getenv("LIVE_SILENCE_MS", "0") or 0)          # silence before Gemini ends the user turn
+LIVE_PREFIX_MS = int(os.getenv("LIVE_PREFIX_MS", "0") or 0)
+LIVE_END_SENSITIVITY = os.getenv("LIVE_END_SENSITIVITY", "").lower()  # high | low
+LIVE_THINKING = os.getenv("LIVE_THINKING", "").lower()                # minimal | low | medium | high | off
 STORE_BACKEND = os.getenv("STORE_BACKEND", "memory")
 SEARCH_SERVING_CONFIG = os.getenv("SEARCH_SERVING_CONFIG", "")
 

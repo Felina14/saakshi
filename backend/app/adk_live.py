@@ -20,6 +20,7 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from . import agent as saakshi_agent
+from . import live_config
 
 log = logging.getLogger("saakshi.adk")
 NS = pytypes.SimpleNamespace
@@ -129,7 +130,8 @@ class _Connect:
         run_config = RunConfig(
             streaming_mode=StreamingMode.BIDI, response_modalities=["AUDIO"],
             input_audio_transcription=types.AudioTranscriptionConfig(),
-            output_audio_transcription=types.AudioTranscriptionConfig())
+            output_audio_transcription=types.AudioTranscriptionConfig(),
+            realtime_input_config=live_config.realtime_input())
         self.session = AdkSession(runner, session, run_config)
         return self.session
 

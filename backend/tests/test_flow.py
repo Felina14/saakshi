@@ -384,7 +384,7 @@ def test_reset_ticket_is_dev_only_and_supersedes_old_review(monkeypatch):
     review = commit.create_review(live_session.new_call("TN-4460", "browser"),
                                   grounding.get_checklist("NO_SUPPLY", "single_phase"))
     r = c.post("/api/dev/tickets/TN-4460/reset", headers=AUTH)
-    assert r.status_code == 200 and r.json()["status"] == "OPEN"
+    assert r.status_code == 200 and r.json()["status"] == "ASSIGNED"  # back to its seed stage, with the crew
     assert store.get_store().get_review(review["id"])["status"] == "SUPERSEDED"
     with pytest.raises(store.AlreadyDecided):
         commit.decide(review["id"], "approve", "AE")
@@ -424,7 +424,7 @@ def test_asks_for_a_person_proposes_callback_and_keeps_ticket_open():
                              json={"decision": "approve", "supervisor": "AE"}, headers=AUTH)
     assert r.status_code == 200
     t = store.get_store().get_ticket("TN-4471")
-    assert t["status"] == "OPEN" and t["callback"]["status"] == "APPROVED"
+    assert t["status"] == "ASSIGNED" and t["callback"]["status"] == "APPROVED"  # stays open with its crew
     assert not t.get("tasks")  # nothing reopened for the crew
 
 def test_clean_confirmation_still_needs_approval_then_bulk_closes():
@@ -657,3 +657,49 @@ def test_watchers_get_live_events_and_transcript_has_recording_offsets():
     tr = live.call["transcript"]
     assert tr[0]["role"] == "agent" and tr[0]["s"] == 0.0
     assert tr[1]["role"] == "consumer" and 1.5 <= tr[1]["s"] <= 1.6
+
+
+def test_complaint_lifecycle_register_assign_work_done_then_saakshi_calls():
+    c = TestClient(app)
+    r = c.post("/api/tickets", json={"consumer_name": "Meena S", "phone": "+910000000000", "language": "ta",
+                                     "type": "NO_SUPPLY", "connection": "single_phase",
+                                     "address_hint": "12, Taramani Link Road, Velachery"})
+    assert r.status_code == 200
+    t = r.json()
+    assert t["status"] == "OPEN" and t["id"].startswith("TN-")
+    tid = t["id"]
+    # the crew cannot report work done, and SAAKSHI cannot call, before the complaint is assigned
+    assert c.post(f"/api/tickets/{tid}/work-done", json={"officer_note": "x"}).status_code == 409
+    assert c.post(f"/api/tickets/{tid}/call", json={"channel": "browser"}).status_code == 409
+    a = c.post(f"/api/tickets/{tid}/assign").json()
+    assert a["status"] == "ASSIGNED" and a["section"] == "Velachery" and a["lineman"]
+    assert "TN-" in a["notice"]["text"] and a["notice"]["simulated"] and a["notice"]["language"] == "ta"
+    assert c.post(f"/api/tickets/{tid}/assign").status_code == 409            # only once
+    assert c.post(f"/api/tickets/{tid}/call", json={"channel": "browser"}).status_code == 409
+    w = c.post(f"/api/tickets/{tid}/work-done", json={"officer_note": "Service wire reconnected"}).json()
+    assert w["status"] == "AWAITING_VERIFICATION" and w["officer_note"] == "Service wire reconnected"
+    call = c.post(f"/api/tickets/{tid}/call", json={"channel": "browser"}).json()
+    assert call["ws"] == f"/ws/browser?ticket={tid}"
+    kinds = [e["kind"] for e in c.get("/api/audit", params={"ticket_id": tid}).json()]
+    assert kinds == ["registered", "assigned", "notified", "resolved"]
+    # none of these steps closed or reopened anything
+    assert store.get_store().crm_log == []
+
+
+def test_unknown_area_goes_to_control_room_and_bad_input_is_refused():
+    c = TestClient(app)
+    t = c.post("/api/tickets", json={"consumer_name": "A", "language": "hi", "type": "METER_FAULT",
+                                     "address_hint": "Somewhere new"}).json()
+    assert c.post(f"/api/tickets/{t['id']}/assign").json()["section"] == "Control room"
+    assert c.post("/api/tickets", json={"consumer_name": "A", "type": "FLOOD", "address_hint": "x"}).status_code == 400
+    assert c.post("/api/tickets", json={"consumer_name": "A", "language": "xx", "type": "NO_SUPPLY",
+                                        "address_hint": "x"}).status_code == 400
+
+
+def test_unverified_call_can_be_called_again():
+    s = store.get_store()
+    t = s.get_ticket("TN-4471")
+    s.update_ticket("TN-4471", t["version"], {"status": "UNVERIFIED"})
+    r = TestClient(app).post("/api/tickets/TN-4471/call", json={"channel": "browser"})
+    assert r.status_code == 200 and s.get_ticket("TN-4471")["status"] == "AWAITING_VERIFICATION"
+    assert "call_again" in [e["kind"] for e in s.list_audit("TN-4471")]

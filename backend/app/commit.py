@@ -82,10 +82,11 @@ def decide(review_id: str, decision: str, supervisor: str, note: str = "") -> di
         decided = store.decide_review(review_id, "PENDING", {
             "status": "REJECTED", "decided_by": supervisor, "decided_at": now_iso(), "note": note})
         ticket = store.get_ticket(review["ticket_id"])
-        updated = store.update_ticket(ticket["id"], ticket["version"], {"status": "OPEN"})
+        back = "ASSIGNED"  # rejected: nothing changes, the complaint stays open with its crew
+        updated = store.update_ticket(ticket["id"], ticket["version"], {"status": back})
         audit.record(ticket["id"], "rejected", f"Rejected the proposal to {SAY[review['proposal']['action']]}. "
-                     "The ticket stays open." + (f" Note: {note}" if note else ""), supervisor,
-                     review_id=review_id, status_from=ticket["status"], status_to="OPEN", version=updated["version"])
+                     "The ticket stays open with the crew." + (f" Note: {note}" if note else ""), supervisor,
+                     review_id=review_id, status_from=ticket["status"], status_to=back, version=updated["version"])
         decided = _draft_message(store, decided, updated, "reject")
         _persist(store)
         return decided
@@ -93,11 +94,12 @@ def decide(review_id: str, decision: str, supervisor: str, note: str = "") -> di
     action = review["proposal"]["action"]
     status = {"CLOSE": "CLOSED", "REOPEN_ITEMS": "REOPENED",
               "MARK_UNVERIFIED": "UNVERIFIED", "URGENT_HUMAN": "ESCALATED",
-              "CALLBACK_REQUESTED": "OPEN"}[action]  # callback: the ticket stays open
+              "CALLBACK_REQUESTED": "ASSIGNED"}[action]  # callback: the ticket stays open with its crew
     changes = {"status": status, "last_decision": {"review_id": review_id, "by": supervisor, "at": now_iso()}}
     if action == "REOPEN_ITEMS":
+        labels = {i["key"]: i["label"] for i in ((store.get_call(review["call_id"]) or {}).get("checklist") or {}).get("items", [])}
         changes["tasks"] = [
-            {"item": k, "detail": next((f["description"] for f in review["proposal"]["followups"] if f["item_key"] == k), ""),
+            {"item": k, "label": labels.get(k, k), "detail": next((f["description"] for f in review["proposal"]["followups"] if f["item_key"] == k), ""),
              "location": next((f.get("location_hint", "") for f in review["proposal"]["followups"] if f["item_key"] == k), "")}
             for k in review["proposal"]["open_items"]
         ]
@@ -147,7 +149,7 @@ def bulk_approve_clean(supervisor: str) -> dict:
 
 
 def reset_ticket(ticket_id: str) -> dict:
-    """Dev only: put a ticket back to its seed state (status OPEN) so it can be tested again.
+    """Dev only: put a ticket back to its seed state so it can be tested again.
 
     Not reachable by the agent. Pending reviews for the ticket are marked SUPERSEDED, and the
     version still moves forward, so an old review can never be applied to the reset ticket.
@@ -162,12 +164,13 @@ def reset_ticket(ticket_id: str) -> dict:
     with open(os.path.join(config.DATA_DIR, "tickets.json"), encoding="utf-8") as f:
         seed = next((t for t in json.load(f) if t["id"] == ticket_id), None)
     changes = {k: v for k, v in (seed or {}).items() if k != "version"}
-    changes.update({"status": "OPEN", "tasks": [], "last_decision": None})
+    changes.update({"status": (seed or {}).get("status", "OPEN"), "tasks": [], "last_decision": None,
+                    "work_done_at": None, "callback": None})
     for r in store.list_reviews("PENDING"):
         if r["ticket_id"] == ticket_id:
             store.decide_review(r["id"], "PENDING", {"status": "SUPERSEDED", "decided_at": now_iso(),
                                                     "note": "ticket reset for testing"})
     updated = store.update_ticket(ticket_id, ticket["version"], changes)
-    audit.record(ticket_id, "reset", "Reset to Open for testing (dev tools).", "Developer", version=updated["version"])
+    audit.record(ticket_id, "reset", "Reset for testing (dev tools).", "Developer", version=updated["version"])
     _persist(store)
     return updated

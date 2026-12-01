@@ -64,3 +64,21 @@ def draft(review: dict, ticket: dict, decision: str) -> dict:
                                             "Edit it before sending if needed.",
             "text": TEXT[code][kind].format(id=ticket["id"], detail=detail),
             "to": ticket.get("phone", ""), "status": "DRAFTED", "drafted_at": now_iso()}
+
+
+REGISTERED = {
+    "en": "TNPDCL: Complaint {id} is registered and assigned to the {section} section. We will call you to check "
+          "the work once it is done.",
+    "ta": "TNPDCL: உங்கள் புகார் {id} பதிவு செய்யப்பட்டு {section} பிரிவுக்கு ஒதுக்கப்பட்டது. வேலை முடிந்ததும் "
+          "சரிபார்க்க உங்களை அழைப்போம்.",
+    "hi": "TNPDCL: आपकी शिकायत {id} दर्ज हो गई है और {section} सेक्शन को सौंपी गई है। काम पूरा होने पर जाँच के लिए "
+          "हम आपको कॉल करेंगे।",
+}
+
+
+def registered(ticket: dict) -> dict:
+    """Notice shown when the simulated complaint system assigns a complaint. Never sent."""
+    want = ticket.get("language", "en")
+    code = want if want in REGISTERED else "en"
+    return {"language": code, "text": REGISTERED[code].format(id=ticket["id"], section=ticket.get("section", "")),
+            "simulated": True}

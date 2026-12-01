@@ -60,6 +60,12 @@ class MemoryStore:
     def list_tickets(self):
         return [copy.deepcopy(t) for t in self.tickets.values()]
 
+    def create_ticket(self, t):
+        with self._lock:
+            if t["id"] in self.tickets:
+                raise ValueError(f"ticket {t['id']} exists")
+            self.tickets[t["id"]] = copy.deepcopy(t)
+
     def update_ticket(self, tid, expected_version, changes):
         """Optimistic update: fails if someone changed the ticket since it was read."""
         with self._lock:
@@ -137,6 +143,9 @@ class FirestoreStore:
 
     def list_tickets(self):
         return [d.to_dict() for d in self.db.collection("tickets").stream()]
+
+    def create_ticket(self, t):
+        self.db.collection("tickets").document(t["id"]).create(t)
 
     def update_ticket(self, tid, expected_version, changes):
         ref = self.db.collection("tickets").document(tid)

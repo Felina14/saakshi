@@ -1,0 +1,12 @@
+{
+  "_note": "Simulated complaint system: which section office and lineman get a new complaint. Matched on the address and area words, first match wins.",
+  "sections": [
+    {"name": "Velachery", "areas": ["velachery", "taramani", "baby nagar", "vijaya nagar", "pillaiyar koil", "murugan temple", "4th cross", "2nd main road"],
+     "linemen": ["R. Murugan", "S. Karthikeyan"]},
+    {"name": "Adyar", "areas": ["adyar", "besant nagar", "kasturba nagar", "canal bank", "lake view", "3rd avenue", "gandhi road"],
+     "linemen": ["K. Selvam", "P. Anand"]},
+    {"name": "Tambaram", "areas": ["tambaram", "chitlapakkam", "selaiyur", "gandhi nagar", "market road", "lake road"],
+     "linemen": ["M. Raja", "D. Senthil"]}
+  ],
+  "default": {"name": "Control room", "linemen": ["Duty lineman"]}
+}

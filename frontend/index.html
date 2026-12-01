@@ -487,6 +487,33 @@ select.inp,input.inp,textarea.inp{border-radius:8px;border-color:var(--line)}
 .foot{font-size:.8rem;color:var(--faint)}
 .more summary{font-weight:500}
 .tabs{display:none}
+.steps{list-style:none;margin:10px 0 6px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.steps li{position:relative;display:flex;flex-direction:column;gap:8px;padding-right:12px;min-width:0}
+.steps li::after{content:"";position:absolute;left:34px;right:8px;top:13px;height:2px;border-radius:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps li.done::after{background:var(--brand)}
+.steps .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:.8rem;font-weight:600;background:var(--panel);border:1.5px solid var(--line);color:var(--muted)}
+.steps .dot svg{width:13px;height:13px;stroke-width:3}
+.steps li.done .dot{background:var(--brand);border-color:var(--brand);color:#fff}
+.steps li.now .dot{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.steps li div{display:flex;flex-direction:column;min-width:0}
+.steps b{font-weight:600;font-size:.92rem}
+.steps li:not(.done):not(.now) b{color:var(--muted);font-weight:500}
+.steps span{font-size:.84rem;color:var(--ink-2)}
+.steps small{font-size:.8rem;color:var(--faint)}
+.act-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.act-card:not(.col)>div:first-child{flex:1;min-width:220px;display:flex;flex-direction:column}
+.act-card span{color:var(--muted);font-size:.9rem}
+.act-card.col{flex-direction:column;align-items:stretch}
+.act-card label{font-size:.92rem}
+.said-by{color:var(--muted)}
+.said-by b{color:var(--ink)}
+.notice{margin:0 24px 22px;padding:14px 16px;border:1px dashed var(--line);border-radius:10px}
+.notice .bub{margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;border-bottom-left-radius:3px;padding:10px 12px;max-width:520px}
+dialog.wide{max-width:620px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.fgrid .full{grid-column:1/-1}
+@media (max-width:900px){.steps{grid-template-columns:1fr;gap:12px}.steps li{flex-direction:row;gap:12px}.steps li::after{display:none}.fgrid{grid-template-columns:1fr}}
 @media (max-width:900px){
   .side{position:sticky;top:0;inset:auto;width:auto;height:auto;flex-direction:row;align-items:center;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line);background:#fff;gap:10px}
   .brand{padding:0}
@@ -547,7 +574,7 @@ select.inp,input.inp,textarea.inp{border-radius:8px;border-color:var(--line)}
   <nav class="nav" id="nav" aria-label="Console">
     <button data-view="dashboard"><script>document.write(I("dash"))</script>Overview</button>
     <button data-view="queue"><script>document.write(I("inbox"))</script>Review<span class="count" id="navCount"></span></button>
-    <button data-view="tickets"><script>document.write(I("phone"))</script>Calls</button>
+    <button data-view="tickets"><script>document.write(I("phone"))</script>Complaints</button>
     <button data-view="audit"><script>document.write(I("shield"))</script>Audit trail</button>
   </nav>
   <div class="side-foot">
@@ -559,7 +586,7 @@ select.inp,input.inp,textarea.inp{border-radius:8px;border-color:var(--line)}
 
 <div class="app">
   <div class="top"><h1 id="title">Overview</h1>
-    <div class="right"><span id="liveNow"></span><button class="btn sm ghost" id="refresh" aria-label="Refresh"><script>document.write(I("refresh"))</script></button></div></div>
+    <div class="right"><span id="liveNow"></span><button class="btn primary sm" id="newC" hidden>New complaint</button><button class="btn sm ghost" id="refresh" aria-label="Refresh"><script>document.write(I("refresh"))</script></button></div></div>
   <div class="devbanner" id="devbanner" hidden></div>
   <main id="main" tabindex="-1">
     <section id="v-dashboard"></section>
@@ -590,6 +617,22 @@ select.inp,input.inp,textarea.inp{border-radius:8px;border-color:var(--line)}
 </div>
 <span id="tabCount" hidden></span>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<dialog id="newDlg" class="wide">
+  <form method="dialog" id="newForm">
+    <h2>New complaint</h2>
+    <p class="muted small" style="margin:0">Simulated complaint system: in TNPDCL this comes from Minnagam.</p>
+    <div class="fgrid">
+      <div><label for="cName">Consumer name</label><input class="inp" id="cName" name="consumer_name" required></div>
+      <div><label for="cPhone">Phone</label><input class="inp" id="cPhone" name="phone" placeholder="+91" inputmode="tel"></div>
+      <div><label for="cLang">Language</label><select class="inp" id="cLang" name="language"><option value="ta">Tamil</option><option value="te">Telugu</option><option value="kn">Kannada</option><option value="ml">Malayalam</option><option value="hi">Hindi</option><option value="mr">Marathi</option><option value="bn">Bengali</option><option value="gu">Gujarati</option><option value="pa">Punjabi</option><option value="or">Odia</option><option value="ur">Urdu</option><option value="kok">Konkani</option><option value="mai">Maithili</option><option value="en">English</option></select></div>
+      <div><label for="cType">Complaint</label><select class="inp" id="cType" name="type"><option value="NO_SUPPLY">No supply</option><option value="PHASE_FAULT">Phase fault</option><option value="METER_FAULT">Meter fault</option><option value="STREET_LIGHT">Street light</option></select></div>
+      <div><label for="cConn">Connection</label><select class="inp" id="cConn" name="connection"><option value="single_phase">Single phase</option><option value="three_phase">Three phase</option></select></div>
+      <div class="full"><label for="cAddr">Address and area</label><input class="inp" id="cAddr" name="address_hint" required placeholder="12, Taramani Link Road, Velachery"></div>
+      <div class="full"><label for="cDesc">What the consumer said (optional)</label><input class="inp" id="cDesc" name="description" placeholder="Motor not running since morning"></div>
+    </div>
+    <div class="acts"><button class="btn primary" value="ok">Register complaint</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
 <dialog id="auth">
   <form method="dialog" id="authForm">
     <h2>Supervisor sign-in</h2>
@@ -606,8 +649,11 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const LANG = {ta:"Tamil", te:"Telugu", kn:"Kannada", ml:"Malayalam", hi:"Hindi", mr:"Marathi", bn:"Bengali", gu:"Gujarati",
   pa:"Punjabi", or:"Odia", ur:"Urdu", kok:"Konkani", mai:"Maithili", en:"English"};
 const TYPE = {PHASE_FAULT:"Phase fault", NO_SUPPLY:"No supply", METER_FAULT:"Meter fault", STREET_LIGHT:"Street light"};
-const STATUS = {OPEN:["Open",""], AWAITING_VERIFICATION:["Calling consumer","brand"], AWAITING_REVIEW:["Waiting for review","unclear"],
-  CLOSED:["Closed","confirmed"], REOPENED:["Reopened","disputed"], UNVERIFIED:["Unverified",""], ESCALATED:["Escalated","urgent"]};
+const STATUS = {OPEN:["Registered",""], ASSIGNED:["With crew","brand"], AWAITING_VERIFICATION:["Ready to verify","unclear"],
+  AWAITING_REVIEW:["With supervisor","unclear"], CLOSED:["Closed","confirmed"], REOPENED:["Reopened","disputed"],
+  UNVERIFIED:["Unverified",""], ESCALATED:["Escalated","urgent"]};
+// where a complaint is in its life: 0 registered, 1 with the crew, 2 SAAKSHI calls, 3 supervisor decides, 4 done
+const STAGE = {OPEN:0, ASSIGNED:1, REOPENED:1, AWAITING_VERIFICATION:2, UNVERIFIED:2, AWAITING_REVIEW:3, CLOSED:4, ESCALATED:4};
 const OUTCOME = {confirmed:"Confirmed", disputed:"Disputed", unclear:"Unclear", "not asked":"Not asked"};
 const ACTION = {
   CLOSE:{short:"Close", btn:"Approve and close", tone:"confirmed", icon:"check", say:()=>"Close the ticket", why:()=>"The consumer confirmed every item on the checklist."},
@@ -617,11 +663,12 @@ const ACTION = {
   CALLBACK_REQUESTED:{short:"Callback", btn:"Approve staff callback", tone:"unclear", icon:"phone", say:()=>"Arrange a staff callback", why:()=>"The consumer asked to speak to a person. The ticket stays open and nothing is reopened."},
 };
 const COLOR = {CLOSE:"var(--confirmed)", REOPEN_ITEMS:"var(--disputed)", CALLBACK_REQUESTED:"var(--unclear)", URGENT_HUMAN:"var(--urgent)", MARK_UNVERIFIED:"var(--none)"};
-const KIND = {resolved:"Officer marked resolved", call_started:"Call started", answer:"Answer recorded", correction:"Correction",
+const KIND = {registered:"Registered", assigned:"Assigned", notified:"Consumer notified (simulated)", call_again:"Call again",
+  resolved:"Work reported done", call_started:"Call started", answer:"Answer recorded", correction:"Correction",
   followup:"Follow-up drafted", handoff:"Asked for a person", call_ended:"Call ended", call_failed:"Call failed", proposed:"Proposal",
   approved:"Approved", rejected:"Rejected", message_drafted:"Message drafted", message_sent:"SMS sent", message_failed:"SMS failed", reset:"Reset (dev)"};
 const KIND_TONE = {call_failed:"disputed", rejected:"disputed", message_failed:"disputed", approved:"confirmed", message_sent:"confirmed",
-  handoff:"unclear", correction:"unclear", proposed:"brand", followup:"unclear"};
+  handoff:"unclear", correction:"unclear", proposed:"brand", followup:"unclear", assigned:"brand", resolved:"brand"};
 const lang = c => LANG[c] || c || "Unknown";
 const tone = o => ({confirmed:"confirmed", disputed:"disputed", unclear:"unclear"}[o] || "");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -702,7 +749,7 @@ function paintSys(){
 const VIEWS = {
   dashboard:{title:"Overview", sub:"Velachery, Adyar and Tambaram sections", load:()=>loadDashboard()},
   queue:{title:"Review", sub:"Every close or reopen waits here for a supervisor. SAAKSHI only proposes.", load:()=>loadQueue()},
-  tickets:{title:"Calls", sub:"Start a verification call, or watch one live.", load:()=>loadTickets()},
+  tickets:{title:"Complaints", sub:"", load:()=>loadTickets()},
   audit:{title:"Audit trail", sub:"Every step, who took it and when. Entries are only ever added, never edited.", load:()=>loadAudit()},
 };
 let VIEW = "dashboard";
@@ -710,12 +757,13 @@ function go(name, push = true){
   VIEW = name;
   $$("[data-view]").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
   $$("main>section").forEach(s => s.hidden = s.id !== `v-${name}`);
-  $("#title").textContent = VIEWS[name].title;
+  $("#title").textContent = VIEWS[name].title; $("#newC").hidden = name !== "tickets";
   if (push) { const u = new URL(location); u.searchParams.set("view", name); history.replaceState(null, "", u); }
   stopAudio();
   return VIEWS[name].load();
 }
 $$("[data-view]").forEach(b => b.onclick = () => go(b.dataset.view));
+$("#newC").onclick = () => newComplaint();
 $("#refresh").onclick = () => { refreshCounts(); VIEWS[VIEW].load(); };
 
 let REVIEWS = [];
@@ -944,54 +992,82 @@ async function mountPlayer(c){
   el.onseeked = tick;
 }
 
-/* ================= tickets and calls ================= */
-let TICKETS = [], LIVE = [], current = null, live = null, TF = "all";
+/* ================= complaints: registered -> crew -> SAAKSHI call -> supervisor ================= */
+let TICKETS = [], LIVE = [], CALLS = [], current = null, live = null, HOLD = false, TF = "all";
+const TF_GROUPS = [["all","All"],["new","New",[0]],["crew","With crew",[1]],["verify","To verify",[2]],["sup","Supervisor",[3]],["done","Done",[4]]];
 async function loadTickets(selectId){
-  try { [TICKETS, LIVE] = await Promise.all([api("/api/tickets"), api("/api/live")]); } catch (e) { return toast(e.message); }
+  try { [TICKETS, LIVE, CALLS] = await Promise.all([api("/api/tickets"), api("/api/live"), api("/api/calls")]); } catch (e) { return toast(e.message); }
   const isLive = id => LIVE.some(l => l.ticket_id === id);
-  const groups = [["all","All"],["OPEN","Open"],["AWAITING_REVIEW","In review"],["done","Decided"]];
-  const inG = (t, g) => g === "all" || (g === "done" ? ["CLOSED","REOPENED","UNVERIFIED","ESCALATED"].includes(t.status) : g === "OPEN" ? ["OPEN","AWAITING_VERIFICATION"].includes(t.status) : t.status === g);
-  $("#tFilters").innerHTML = groups.map(([k, l]) => `<button data-f="${k}" aria-pressed="${TF === k}">${l}</button>`).join("");
-  $$("#tFilters button").forEach(b => b.onclick = () => { TF = b.dataset.f; loadTickets(); });
+  const inG = (t, k) => { const g = TF_GROUPS.find(x => x[0] === k); return !g[2] || g[2].includes(STAGE[t.status] ?? 2); };
+  $("#tFilters").innerHTML = TF_GROUPS.map(([k, l]) => `<button data-f="${k}" aria-pressed="${TF === k}">${l}</button>`).join("");
+  $$("#tFilters button[data-f]").forEach(b => b.onclick = () => { TF = b.dataset.f; loadTickets(); });
   const list = TICKETS.filter(t => inG(t, TF));
   $("#tList").innerHTML = list.map(t => { const st = STATUS[t.status] || [t.status, ""];
     return `<button class="qi" data-tid="${esc(t.id)}" ${current?.id === t.id ? 'aria-current="true"' : ""}>
       <span class="r1"><span class="id">${esc(t.id)}</span>${isLive(t.id) ? '<span class="chip live">Live</span>' : ""}<time>${esc(TYPE[t.type]||t.type)}</time></span>
       <div class="nm">${esc(t.consumer_name)}</div>
-      <span class="r3"><span class="chip ${st[1]}">${esc(st[0])}</span><span>${esc(lang(t.language))}</span></span></button>`; }).join("") || '<div class="empty">No tickets here.</div>';
-  $$("#tList .qi").forEach(b => b.onclick = () => { if (live) return toast("Finish or hang up the current call first."); showTicket(TICKETS.find(t => t.id === b.dataset.tid)); });
+      <span class="r3"><span class="chip ${st[1]}">${esc(st[0])}</span><span>${esc(lang(t.language))}</span></span></button>`; }).join("") || '<div class="empty">No complaints here.</div>';
+  $$("#tList .qi").forEach(b => b.onclick = () => { if (live) return toast("Finish or hang up the current call first."); HOLD = false; showTicket(TICKETS.find(t => t.id === b.dataset.tid)); });
+  if (live || HOLD) return;  // keep the call on screen
   const pick = TICKETS.find(t => t.id === (selectId || current?.id)) || (!narrow() && list[0]);
-  if (pick && !live) showTicket(pick);
-  else if (!pick) { $("#tSplit").classList.remove("open"); $("#tDetail").innerHTML = `<div class="card"><div class="empty" style="padding:80px 20px"><b>Pick a ticket</b>SAAKSHI then calls you in this browser and you answer as the consumer, or it phones the consumer.</div></div>`; }
+  if (pick) showTicket(pick);
+  else { $("#tSplit").classList.remove("open"); $("#tDetail").innerHTML = `<div class="card"><div class="empty" style="padding:80px 20px"><b>Pick a complaint</b>Or register a new one.</div></div>`; }
 }
 async function openTicket(id){ await go("tickets"); await loadTickets(id); }
+
+function stepper(t, call){
+  const at = STAGE[t.status] ?? 2;
+  const steps = [
+    ["Registered", when(t.opened_at), ""],
+    ["With crew", t.lineman ? `${esc(t.lineman)}, ${esc(t.section)}` : "", t.assigned_at ? when(t.assigned_at) : ""],
+    ["SAAKSHI call", at < 2 && t.status !== "REOPENED" ? "" : call ? (call.error ? "Call failed" : call.ended_at ? "Call done" : "On the call") : "Not called yet",
+      call && at >= 2 ? when(call.started_at) : (t.work_done_at && at >= 2 ? `Work done ${when(t.work_done_at)}` : t.status === "REOPENED" && call ? when(call.started_at) : "")],
+    ["Supervisor", t.status === "AWAITING_REVIEW" ? "Waiting for decision" : t.status === "REOPENED" ? `Reopened by ${esc(t.last_decision?.by || "supervisor")}` : at === 4 && t.last_decision ? `Decided by ${esc(t.last_decision.by)}` : "", t.last_decision && (at === 4 || t.status === "REOPENED") ? when(t.last_decision.at) : ""],
+    ["Done", at === 4 ? esc((STATUS[t.status] || [t.status])[0]) : "", ""],
+  ];
+  return `<ol class="steps">${steps.map(([l, a, b], i) => `<li class="${i < at ? "done" : i === at ? "now" : ""}"><span class="dot">${i < at ? I("check") : i + 1}</span>
+    <div><b>${l}</b>${a ? `<span>${a}</span>` : ""}${b ? `<small>${esc(b)}</small>` : ""}</div></li>`).join("")}</ol>`;
+}
 
 async function showTicket(t){
   current = t;
   $$("#tList .qi").forEach(x => x.dataset.tid === t.id ? x.setAttribute("aria-current","true") : x.removeAttribute("aria-current"));
-  let checklist = {items:[]};
-  try { checklist = await api(`/api/tickets/${t.id}/checklist`); } catch {}
-  const scen = SCEN.filter(s => s.ticket === t.id), open = t.status === "OPEN", st = STATUS[t.status] || [t.status, ""];
+  const call = [...CALLS].reverse().find(c => c.ticket_id === t.id && !(t.status === "ASSIGNED" || t.status === "OPEN"));
+  const stage = STAGE[t.status] ?? 2, st = STATUS[t.status] || [t.status, ""];
   const isLive = LIVE.some(l => l.ticket_id === t.id);
-  $("#tDetail").innerHTML = `
-    <div class="card">
-      <div class="dhead" style="padding-bottom:8px"><button class="btn sm back" id="tBack">${I("back")}Tickets</button>
-        <div style="flex:1;min-width:220px"><h2>${esc(t.id)} <span>${esc(TYPE[t.type]||t.type)}</span></h2></div>
-        <div class="right"><span class="chip ${st[1]}" id="tStatus">${esc(st[0])}</span></div></div>
-      <div class="info"><div><span>Consumer</span><b>${esc(t.consumer_name)}</b></div><div><span>Language</span><b>${esc(lang(t.language))}</b></div><div><span>Officer reported</span><b>"${esc(t.officer_note)}"</b></div></div>
-      ${!open && !isLive ? `<div style="padding:0 22px 16px"><div class="nt unclear">${I("alert")}<div>This ticket is ${esc(st[0].toLowerCase())}. ${HEALTH.dev_tools ? "Reset it to test it again." : "Pick an open ticket to test a call."}</div></div></div>` : ""}
-      <div class="calls" id="callCtl">
-        ${scen.length && HEALTH.dev_tools ? `<div class="sc" id="scenBox"><label for="scen">Eval scenario (dev)</label>
-          <select class="inp" id="scen"><option value="">None: a free test call</option>${scen.map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
-        <button class="btn primary lg" id="start" ${open ? "" : "disabled"}>${I("mic")}Call in browser</button>
-        <button class="btn lg" id="phone" ${open ? "" : "disabled"} title="${HEALTH.exotel ? "" : "Exotel is not set up yet"}">${I("phone")}Phone the consumer</button>
+  let action = "";
+  if (stage === 0) action = `<div class="act-card"><div><b>Assign a crew</b><span>The section and lineman are chosen from the address.</span></div>
+      <button class="btn primary lg" id="assign">Assign crew</button></div><div id="notice"></div>`;
+  else if (stage === 1) action = `<div class="act-card col">
+      ${t.status === "REOPENED" && (t.tasks || []).length ? `<div class="nt disputed">${I("alert")}<div><b>Reopened by the supervisor:</b> ${(t.tasks || []).map(x => esc(x.detail || x.label || x.item) + (x.location ? `, at ${esc(x.location)}` : "")).join("; ")}</div></div>` : ""}
+      <label for="note"><b>${esc(t.lineman || "Field officer")}: what was done?</b></label>
+      <textarea class="inp" id="note" rows="2" placeholder="What the crew did">${t.status === "REOPENED" ? "" : esc(t.officer_note || "")}</textarea>
+      <div><button class="btn primary lg" id="done">Mark work done</button><span class="muted small" style="margin-left:12px">SAAKSHI then calls the consumer to check.</span></div></div>`;
+  else if (stage === 2) action = `<div class="act-card col">
+      <div class="said-by">Field officer reported: <b>"${esc(t.officer_note)}"</b></div>
+      <div class="calls" id="callCtl" style="padding:0">
+        ${SCEN.some(s => s.ticket === t.id) && HEALTH.dev_tools ? `<div class="sc" id="scenBox"><label for="scen">Eval scenario (dev)</label>
+          <select class="inp" id="scen"><option value="">None: a free test call</option>${SCEN.filter(s => s.ticket === t.id).map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
+        <button class="btn primary lg" id="start">${I("mic")}${t.status === "UNVERIFIED" ? "Call again in browser" : "Call consumer in browser"}</button>
+        <button class="btn lg" id="phone" title="${HEALTH.exotel ? "" : "Exotel is not set up yet"}">${I("phone")}Phone the consumer</button>
         ${isLive ? `<button class="btn lg" id="watch">${I("eye")}Watch live call</button>` : ""}
         <button class="btn lg disputed" id="hang" hidden>${I("off")}Hang up</button>
         <button class="btn lg primary" id="toReview" hidden>Review this call</button>
-        ${HEALTH.dev_tools ? `<button class="btn ghost" id="reset" title="Dev only: set this ticket back to Open">${I("reset")}Reset (dev)</button>` : ""}
-      </div>
+      </div></div>`;
+  else action = `<div class="act-card"><div><b>${stage === 3 ? "Waiting for a supervisor" : esc(st[0])}</b><span>${stage === 3 ? "SAAKSHI has proposed what to do. Nothing changes until a supervisor decides." : "Decided by the supervisor."}</span></div>
+      ${call?.review_id ? `<button class="btn primary lg" id="openRev">Open in Review</button>` : ""}</div>`;
+  let checklist = {items:[]};
+  if (stage === 2) { try { checklist = await api(`/api/tickets/${t.id}/checklist`); } catch {} }
+  $("#tDetail").innerHTML = `
+    <div class="card">
+      <div class="dhead" style="padding-bottom:4px"><button class="btn sm back" id="tBack">${I("back")}Complaints</button>
+        <div style="flex:1;min-width:220px"><h2>${esc(t.id)} <span>${esc(TYPE[t.type]||t.type)}</span></h2>
+          <p class="officer">${esc(t.consumer_name)}, ${esc(lang(t.language))}, ${esc(t.address_hint)}</p></div>
+        <div class="right"><span class="chip ${st[1]}" id="tStatus">${esc(st[0])}</span>${HEALTH.dev_tools ? `<button class="btn sm ghost" id="reset" title="Dev only: back to the seed state">${I("reset")}Reset</button>` : ""}</div></div>
+      <div style="padding:6px 24px 8px">${stepper(t, call)}</div>
+      <div style="padding:0 24px 22px">${action}</div>
     </div>
-    <div class="card livebar" id="livebar" hidden>
+    ${stage === 2 ? `<div class="card livebar" id="livebar" hidden>
       <div class="state" id="state"><span class="dot"></span><span id="stateText">Connecting</span></div>
       <div><span class="k">Call time</span><span class="v" id="clock">0:00</span></div>
       <div><span class="k">Language heard</span><span class="v" id="langHeard">Listening</span></div>
@@ -1003,14 +1079,39 @@ async function showTicket(t){
         <span class="en">${esc(i.question_hint)}</span></div>`).join("")}</div>
         <div class="notes" id="liveExtras"></div></div></div>
       <div class="card"><div class="hd"><h3>Live transcript</h3></div><div class="bd"><div class="tr" id="liveTr"><div class="empty" id="trEmpty">The transcript appears here during the call.</div></div></div></div>
-    </div>`;
+    </div>` : ""}`;
   $("#tSplit").classList.add("open");
-  $("#tBack").onclick = () => { if (live) return toast("Finish or hang up the current call first."); $("#tSplit").classList.remove("open"); };
-  $("#start").onclick = () => startCall(t);
-  $("#phone").onclick = () => phoneCall(t);
+  $("#tBack").onclick = () => { if (live) return toast("Finish or hang up the current call first."); HOLD = false; $("#tSplit").classList.remove("open"); };
+  if ($("#assign")) $("#assign").onclick = async () => {
+    try { const a = await api(`/api/tickets/${t.id}/assign`, {method:"POST"});
+      toast(`${t.id} assigned to ${a.lineman}, ${a.section} section.`); await loadTickets(t.id);
+      if ($("#notice")) $("#notice").innerHTML = ""; showNotice(a.notice);
+    } catch (e) { toast(e.message); } };
+  if ($("#done")) $("#done").onclick = async () => {
+    try { await api(`/api/tickets/${t.id}/work-done`, {method:"POST", body:JSON.stringify({officer_note:$("#note").value})});
+      toast(`Work reported done on ${t.id}. SAAKSHI can call the consumer now.`); await loadTickets(t.id); } catch (e) { toast(e.message); } };
+  if ($("#start")) $("#start").onclick = () => startCall(t);
+  if ($("#phone")) $("#phone").onclick = () => phoneCall(t);
   if ($("#watch")) $("#watch").onclick = () => watchCall(t);
-  if ($("#reset")) $("#reset").onclick = async () => { try { const nt = await supPost(`/api/dev/tickets/${t.id}/reset`, {}); toast(`${t.id} is open again.`); await loadTickets(nt.id); } catch (e) { toast(e.message); } };
+  if ($("#openRev")) $("#openRev").onclick = () => openReview(call.review_id);
+  if ($("#reset")) $("#reset").onclick = async () => { try { const nt = await supPost(`/api/dev/tickets/${t.id}/reset`, {}); toast(`${t.id} reset.`); HOLD = false; await loadTickets(nt.id); } catch (e) { toast(e.message); } };
   if (narrow()) scrollTo({top:0});
+}
+function showNotice(n){
+  if (!n) return; const box = document.createElement("div"); box.className = "notice";
+  box.innerHTML = `<div class="muted small">Consumer notified (simulated SMS from the complaint system, not sent)</div><div class="bub" lang="${esc(n.language)}">${esc(n.text)}</div>`;
+  $("#tDetail .card").appendChild(box);
+}
+
+function newComplaint(){
+  const d = $("#newDlg"); $("#newForm").reset(); d.returnValue = "";
+  d.onclose = async () => {
+    if (d.returnValue !== "ok") return;
+    const f = new FormData($("#newForm")), body = Object.fromEntries(f.entries());
+    try { const t = await api("/api/tickets", {method:"POST", body:JSON.stringify(body)}); toast(`Complaint ${t.id} registered.`); TF = "all"; HOLD = false; await loadTickets(t.id); }
+    catch (e) { toast(e.message, 7000); }
+  };
+  d.showModal();
 }
 
 function setItem(key, outcome, quote, summary){
@@ -1044,9 +1145,9 @@ async function startCall(t){
     return toast(e.name === "NotAllowedError" ? "Microphone is blocked. Allow microphone access for this site in the browser's address bar, then start the call again."
       : e.name === "NotFoundError" ? "No microphone found. Connect one, then start the call again." : `Could not open the microphone (${e.name}). Check your audio settings and try again.`, 8000);
   }
-  try { await api(`/api/tickets/${t.id}/resolve`, {method:"POST", body:JSON.stringify({channel:"browser"})}); }
+  try { await api(`/api/tickets/${t.id}/call`, {method:"POST", body:JSON.stringify({channel:"browser"})}); }
   catch (e) { micStream.getTracks().forEach(x => x.stop()); micStream = null; return toast(e.message); }
-  live = t; ended = false;
+  live = t; ended = false; HOLD = true;
   actx = new AudioContext();
   await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], {type:"text/javascript"})));
   const src = actx.createMediaStreamSource(micStream); node = new AudioWorkletNode(actx, "down"); src.connect(node);
@@ -1058,20 +1159,19 @@ async function startCall(t){
   ws.onmessage = e => { if (typeof e.data !== "string") return play(e.data); onEvent(JSON.parse(e.data)); };
   ws.onclose = () => { if (!ended) { endCall(); toast("Lost the connection to the server during the call. Check the server is running, then reset the ticket and call again.", 8000); } };
   inCallUi(false);
-  const st = $("#tStatus"); if (st) { st.textContent = STATUS.AWAITING_VERIFICATION[0]; st.className = "chip brand"; }
-  loadTickets();
+  const st = $("#tStatus"); if (st) { st.textContent = "On the call"; st.className = "chip live"; }
   $("#hang").onclick = () => { if (ws.readyState === 1) ws.send(JSON.stringify({type:"hangup"})); };
   refreshCounts();
 }
 async function phoneCall(t){
   if (!HEALTH.exotel) return toast("Phone calls are not set up yet. Add the EXOTEL_ settings to backend/.env, or use the browser call.", 7000);
-  try { await api(`/api/tickets/${t.id}/resolve`, {method:"POST", body:JSON.stringify({channel:"phone"})}); }
+  try { await api(`/api/tickets/${t.id}/call`, {method:"POST", body:JSON.stringify({channel:"phone"})}); }
   catch (e) { return toast(e.message); }
   toast(`Calling ${t.consumer_name} through Exotel. The live view starts when they pick up.`);
   watchCall(t);
 }
 function watchCall(t){
-  live = t; ended = false;
+  live = t; ended = false; HOLD = true;
   const proto = location.protocol === "https:" ? "wss" : "ws";
   ws = new WebSocket(`${proto}://${location.host}/ws/watch?ticket=${encodeURIComponent(t.id)}`);
   ws.onmessage = e => { const m = JSON.parse(e.data);
@@ -1107,6 +1207,8 @@ function onEvent(m){
     ended = true; endCall();
     setState("", m.error ? "Call failed" : "Call ended");
     const st = $("#tStatus"); if (st) { st.textContent = STATUS.AWAITING_REVIEW[0]; st.className = "chip unclear"; }
+    setTimeout(async () => { await loadTickets(); const t = TICKETS.find(x => x.id === current?.id);
+      if (t && $(".steps")) { $(".steps").outerHTML = stepper(t, [...CALLS].reverse().find(c => c.ticket_id === t.id)); } }, 300);
     if (m.review_id && $("#toReview")) { $("#toReview").hidden = false; $("#toReview").onclick = () => openReview(m.review_id); }
     if (m.error) addExtra("alert", "disputed", `<b>Call failed.</b> ${esc(m.error_explained || m.error)}`);
     toast(m.error ? "Call failed. What to do is shown under the checklist." : "Call finished. It is now in the review queue for a supervisor.", 6000);
