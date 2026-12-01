@@ -3,8 +3,19 @@
 The caller-side transport (browser WebSocket or Exotel AgentStream) gives us 16 kHz PCM16 audio
 and an AudioSink to play the agent's 24 kHz audio back. This class handles tools, transcripts,
 barge-in and latency measurement.
+
+Two timings are stored per agent turn (call["turns"]) and as flat lists for the Results screen:
+- reply_ms: end of the consumer's speech -> first audio chunk of the agent's next turn.
+- bargein_ms: consumer starts speaking while agent audio is playing -> the server tells the caller
+  to stop playback (Gemini's `interrupted`, or our own clear when Gemini has already finished the turn).
+- false cut-offs: an interruption (by Gemini or by us) after which no consumer words are transcribed
+  within CUTOFF_GRACE seconds of the agent's next turn starting. TV or noise stopped the agent. This is
+  an automatic estimate; labelled scenarios (expected_interruptions) give the exact count in score.py.
+Both timings use the arrival time of audio frames at this server, so network time to and from the caller is
+not included. Say so when quoting the numbers.
 """
 import asyncio
+import logging
 import time
 import uuid
 
@@ -12,22 +23,25 @@ from google import genai
 from google.genai import types
 
 from . import commit, config, prompt
-from .audio import rms
+from .audio import SpeechDetector
 from .store import get_store, now_iso
 from .tools import DECLARATIONS, CallContext
 
-SPEECH_RMS = 500.0  # energy threshold that counts as the consumer speaking
+log = logging.getLogger("saakshi.live")
 
 
 class AudioSink:
     async def play(self, pcm24k: bytes): ...
     async def clear(self): ...
     async def event(self, payload: dict): ...  # optional UI events (transcripts, tool calls)
+    async def flush(self): ...                 # agent turn ended: send any buffered audio
+    async def finish(self): ...                # call is over: hang up
 
 
 def new_call(ticket_id: str, channel: str) -> dict:
     call = {"id": f"call-{uuid.uuid4().hex[:10]}", "ticket_id": ticket_id, "channel": channel,
-            "started_at": now_iso(), "transcript": [], "evidence": {}, "latency_ms": []}
+            "started_at": now_iso(), "model": config.LIVE_MODEL, "transcript": [], "evidence": {},
+            "turns": [], "latency_ms": [], "bargein_ms": []}
     get_store().put_call(call)
     return call
 
@@ -36,10 +50,10 @@ def _client():
     return genai.Client(vertexai=True, project=config.PROJECT, location=config.LOCATION)
 
 
-def _config(ticket: dict) -> types.LiveConnectConfig:
+def _config(ticket: dict, checklist: dict) -> types.LiveConnectConfig:
     return types.LiveConnectConfig(
         response_modalities=[types.Modality.AUDIO],
-        system_instruction=types.Content(parts=[types.Part(text=prompt.system_instruction(ticket))]),
+        system_instruction=types.Content(parts=[types.Part(text=prompt.system_instruction(ticket, checklist))]),
         tools=[types.Tool(function_declarations=[types.FunctionDeclaration(**d) for d in DECLARATIONS])],
         input_audio_transcription=types.AudioTranscriptionConfig(),
         output_audio_transcription=types.AudioTranscriptionConfig(),
@@ -47,29 +61,59 @@ def _config(ticket: dict) -> types.LiveConnectConfig:
 
 
 class LiveCall:
-    def __init__(self, ticket_id: str, channel: str, sink: AudioSink):
+    PLAYOUT_MAX_WAIT = 8.0  # seconds to wait for the goodbye to finish playing before hanging up
+    LOCAL_BARGEIN_MS = 250  # continuous consumer speech above the adaptive floor before we stop playback
+    CUTOFF_GRACE = 2.0      # seconds after the next agent turn starts for the consumer's words to show up
+
+    def __init__(self, ticket_id: str, channel: str, sink: AudioSink, clock=time.monotonic):
         self.store = get_store()
         self.ticket = self.store.get_ticket(ticket_id)
         self.call = new_call(ticket_id, channel)
         self.ctx = CallContext(self.call)
+        self.call["checklist"] = self.ctx.t_get_checklist()
         self.sink = sink
+        self.clock = clock
+        self.sleep = asyncio.sleep
         self.in_q: asyncio.Queue[bytes | None] = asyncio.Queue()
-        self._last_voice = None      # when the consumer last spoke
-        self._awaiting_reply = False  # consumer spoke, agent has not answered yet
+        self.vad = SpeechDetector(config.LIVE_INPUT_RATE)
         self._hung_up = False
+        self._play_until = 0.0         # estimated time the caller finishes playing queued agent audio
+        self._turn_open = False        # agent is generating a turn
+        self._turn = None              # metrics dict of the current/last agent turn
+        self._pending_reply = False    # consumer spoke since the agent's last turn started
+        self._barge_start = None       # consumer started speaking over agent audio at this time
+        self._cut = None               # interrupted turn still waiting for consumer words
+        self._cut_deadline = None      # ... until this time (set when the next agent turn starts)
+        self._tasks = set()
+        self.call["false_cutoffs"] = 0
 
+    # ---------- caller audio in
     async def push_audio(self, pcm16k: bytes):
-        if rms(pcm16k) > SPEECH_RMS:
-            self._last_voice = time.monotonic()
-            self._awaiting_reply = True
+        now = self.clock()
+        self._check_cut(now)
+        if self.vad.feed(pcm16k, now) == "start":
+            self._pending_reply = True
+            if now < self._play_until:
+                self._barge_start = self.vad.speech_started_at
+        if (self._barge_start is not None and not self._turn_open and now < self._play_until
+                and self.vad.speaking and self.vad.loud_ms >= self.LOCAL_BARGEIN_MS):
+            # Gemini already finished generating this turn, so it will not send `interrupted`, but the
+            # caller is still playing it. Stop it here, only after LOCAL_BARGEIN_MS of steady speech
+            # so a short TV or traffic burst does not cut the agent off.
+            await self._interrupt("local")
         await self.in_q.put(pcm16k)
 
     async def hangup(self):
         await self.in_q.put(None)
 
+    # ---------- session
     async def run(self):
+        log.info("call %s ticket %s via %s: connecting to %s in %s", self.call["id"], self.ticket["id"],
+                 self.call["channel"], config.LIVE_MODEL, config.LOCATION)
         try:
-            async with _client().aio.live.connect(model=config.LIVE_MODEL, config=_config(self.ticket)) as session:
+            cfg = _config(self.ticket, self.ctx.checklist)
+            async with _client().aio.live.connect(model=config.LIVE_MODEL, config=cfg) as session:
+                log.info("call %s: Live session open (model %s)", self.call["id"], config.LIVE_MODEL)
                 await session.send_client_content(
                     turns=types.Content(role="user", parts=[types.Part(text="[Call connected. Begin.]")]),
                     turn_complete=True)
@@ -78,9 +122,18 @@ class LiveCall:
                     await self._receive(session)
                 finally:
                     sender.cancel()
+        except Exception as e:
+            self._fail(e)
         finally:
+            if not self._hung_up and not self.call.get("error"):
+                await self._wait_for_playout()
+            try:
+                await self.sink.finish()
+            except Exception:
+                log.exception("call %s: sink finish failed", self.call["id"])
             self._finish()
-            await self.sink.event({"type": "ended", "call_id": self.call["id"], "review_id": self.call.get("review_id")})
+            await self.sink.event({"type": "ended", "call_id": self.call["id"],
+                                   "review_id": self.call.get("review_id"), "error": self.call.get("error")})
 
     async def _send(self, session):
         while True:
@@ -95,30 +148,40 @@ class LiveCall:
     async def _receive(self, session):
         while not (self.ctx.submitted_and_said_bye() or self._hung_up):
             try:
-                await self._receive_turn(session)
-            except Exception:  # session closed by hang-up or network drop
+                got = await self._receive_turn(session)
+            except Exception as e:
+                if not self._hung_up:
+                    self._fail(e)
+                break
+            if not got:
+                if not (self._hung_up or self.ctx.submitted):
+                    self._fail(RuntimeError("Live session closed by the server before the call finished"))
                 break
 
-    async def _receive_turn(self, session):
-            async for msg in session.receive():
-                if msg.tool_call:
-                    await self._tools(session, msg.tool_call)
-                sc = msg.server_content
-                if not sc:
-                    continue
-                if sc.interrupted:
-                    await self.sink.clear()  # barge-in: stop playing the agent's audio now
-                if sc.model_turn:
-                    for part in sc.model_turn.parts or []:
-                        if part.inline_data and part.inline_data.data:
-                            self._mark_latency()
-                            await self.sink.play(part.inline_data.data)
-                if sc.input_transcription and sc.input_transcription.text:
-                    self._transcript("consumer", sc.input_transcription.text)
-                if sc.output_transcription and sc.output_transcription.text:
-                    self._transcript("agent", sc.output_transcription.text)
-                if sc.turn_complete and self.ctx.submitted:
-                    self.ctx.turns_after_submit += 1
+    async def _receive_turn(self, session) -> int:
+        n = 0
+        async for msg in session.receive():
+            n += 1
+            if msg.tool_call:
+                await self._tools(session, msg.tool_call)
+            sc = msg.server_content
+            if not sc:
+                continue
+            if sc.interrupted:
+                await self._interrupt("gemini")
+            if sc.model_turn:
+                for part in sc.model_turn.parts or []:
+                    if part and part.inline_data and part.inline_data.data:
+                        await self._agent_audio(part.inline_data.data)
+            if sc.input_transcription and sc.input_transcription.text:
+                self._transcript("consumer", sc.input_transcription.text)
+                if sc.input_transcription.text.strip():
+                    self._cut, self._cut_deadline = None, None  # the interruption was the consumer talking
+            if sc.output_transcription and sc.output_transcription.text:
+                self._transcript("agent", sc.output_transcription.text)
+            if sc.turn_complete:
+                await self._turn_complete()
+        return n
 
     async def _tools(self, session, tool_call):
         responses = []
@@ -128,23 +191,97 @@ class LiveCall:
             responses.append(types.FunctionResponse(id=fc.id, name=fc.name, response={"result": result}))
         await session.send_tool_response(function_responses=responses)
 
-    def _mark_latency(self):
-        if self._awaiting_reply and self._last_voice is not None:
-            ms = (time.monotonic() - self._last_voice) * 1000
-            self.call.setdefault("latency_ms", []).append(round(ms))
-            self._awaiting_reply = False
+    # ---------- turn timing
+    async def _agent_audio(self, pcm24k: bytes):
+        now = self.clock()
+        self._check_cut(now)
+        if not self._turn_open:
+            if self._cut is not None and self._cut_deadline is None:
+                self._cut_deadline = now + self.CUTOFF_GRACE
+            self._turn_open = True
+            self._barge_start = None
+            self._turn = {"n": len(self.call["turns"]) + 1, "t": now_iso(), "reply_ms": None,
+                          "bargein_ms": None, "interrupted": False}
+            self.call["turns"].append(self._turn)
+            if self._pending_reply:
+                ended = self.vad.last_loud if self.vad.speaking else self.vad.speech_ended_at
+                if ended is not None:
+                    ms = round((now - ended) * 1000)
+                    self._turn["reply_ms"] = ms
+                    self.call["latency_ms"].append(ms)
+                self._pending_reply = False
+        self._play_until = max(self._play_until, now) + len(pcm24k) / 2 / config.LIVE_OUTPUT_RATE
+        await self.sink.play(pcm24k)
 
+    async def _interrupt(self, by: str):
+        now = self.clock()
+        await self.sink.clear()  # barge-in: stop playing the agent's audio now
+        start = self._barge_start if self._barge_start is not None else self.vad.run_start
+        if self._turn is not None and not self._turn["interrupted"]:
+            self._turn["interrupted"] = True
+            self._turn["interrupted_by"] = by
+            if start is not None:
+                ms = round((now - start) * 1000)
+                self._turn["bargein_ms"] = ms
+                self.call["bargein_ms"].append(ms)
+            self._mark_cut(final=True)  # an earlier cut still unresolved counts now
+            self._cut, self._cut_deadline = self._turn, None
+        self._play_until = now
+        self._barge_start = None
+        self._turn_open = False
+
+    def _check_cut(self, now):
+        if self._cut_deadline is not None and now > self._cut_deadline:
+            self._mark_cut(final=True)
+
+    def _mark_cut(self, final: bool):
+        if self._cut is not None and final:
+            self._cut["false_cutoff"] = True
+            self.call["false_cutoffs"] += 1
+            log.info("call %s: turn %s cut off with no consumer words (noise?)", self.call["id"], self._cut["n"])
+        self._cut, self._cut_deadline = None, None
+
+    async def _turn_complete(self):
+        self._check_cut(self.clock())
+        self._turn_open = False
+        await self.sink.flush()
+        if self.ctx.submitted:
+            self.ctx.turns_after_submit += 1
+        if (self._barge_start is not None and self.clock() < self._play_until
+                and self.vad.speaking and self.vad.loud_ms >= self.LOCAL_BARGEIN_MS):
+            await self._interrupt("local")  # consumer is talking over audio Gemini did not cut
+        elif not (self._barge_start is not None and self.vad.speaking):
+            self._barge_start = None  # keep it while speech continues, so push_audio can still stop playback
+
+    async def _wait_for_playout(self):
+        remaining = min(self.PLAYOUT_MAX_WAIT, self._play_until - self.clock())
+        if remaining > 0:
+            await self.sleep(remaining + 0.3)
+
+    # ---------- records
     def _transcript(self, role, text):
         tr = self.call.setdefault("transcript", [])
         if tr and tr[-1]["role"] == role:
             tr[-1]["text"] += text  # transcription arrives in fragments
         else:
             tr.append({"role": role, "text": text, "t": now_iso()})
-        asyncio.create_task(self.sink.event({"type": "transcript", "role": role, "text": text}))
+        task = asyncio.create_task(self.sink.event({"type": "transcript", "role": role, "text": text}))
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+
+    def _fail(self, e: Exception):
+        reason = f"{type(e).__name__}: {e}"[:500]
+        log.error("call %s ticket %s: call failed: %s", self.call["id"], self.ticket["id"], reason, exc_info=e)
+        self.call.setdefault("error", reason)
 
     def _finish(self):
+        if self._cut_deadline is not None:
+            self._mark_cut(final=True)  # next turn started and no consumer words ever came
         self.call["ended_at"] = now_iso()
         self.ctx.save()
         review = commit.create_review(self.call, self.ctx.checklist)
         self.call["review_id"] = review["id"]
         self.ctx.save()
+        persist = getattr(self.store, "persist", None)
+        if persist:
+            persist()

@@ -37,22 +37,46 @@ class ExotelSink(AudioSink):
     def __init__(self, ws):
         self.ws = ws
         self.stream_sid = None
+        self.closed = False
         self._buf = b""
 
+    @staticmethod
+    def chunk_size() -> int:
+        return CHUNK_BYTES * config.EXOTEL_SAMPLE_RATE // 16000
+
+    async def _send_media(self, chunk: bytes):
+        await self.ws.send_text(json.dumps({"event": "media", "stream_sid": self.stream_sid,
+                                            "media": {"payload": base64.b64encode(chunk).decode()}}))
+
     async def play(self, pcm24k: bytes):
+        if self.closed:
+            return
         self._buf += resample(pcm24k, config.LIVE_OUTPUT_RATE, config.EXOTEL_SAMPLE_RATE)
-        size = CHUNK_BYTES * config.EXOTEL_SAMPLE_RATE // 16000
+        size = self.chunk_size()
         while len(self._buf) >= size:
             chunk, self._buf = self._buf[:size], self._buf[size:]
-            await self.ws.send_text(json.dumps({"event": "media", "stream_sid": self.stream_sid,
-                                                "media": {"payload": base64.b64encode(chunk).decode()}}))
+            await self._send_media(chunk)
+
+    async def flush(self):
+        """Send what is left of the agent's turn, padded with silence to a whole chunk."""
+        if self.closed or not self._buf:
+            return
+        size = self.chunk_size()
+        chunk, self._buf = self._buf + b"\x00" * ((-len(self._buf)) % size), b""
+        await self._send_media(chunk)
 
     async def clear(self):
         self._buf = b""
-        await self.ws.send_text(json.dumps({"event": "clear", "stream_sid": self.stream_sid}))
+        if not self.closed:
+            await self.ws.send_text(json.dumps({"event": "clear", "stream_sid": self.stream_sid}))
 
-    async def event(self, payload: dict):
-        pass
+    async def finish(self):
+        """Goodbye has played: closing the stream ends the Voicebot applet, and the call hangs up."""
+        if self.closed:
+            return
+        await self.flush()
+        self.closed = True
+        await self.ws.close()
 
 
 def ticket_from_start(msg: dict) -> str | None:

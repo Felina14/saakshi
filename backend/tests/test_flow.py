@@ -1,14 +1,18 @@
 """End-to-end flow with a scripted fake Gemini Live session (no network)."""
 import asyncio
+import logging
 import types as pytypes
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
 from app import live_session, store
+from app.audio import SpeechDetector
 from app.main import app
 
 
+# ---------- fake Gemini Live session
 class FakeFC:
     def __init__(self, i, name, args):
         self.id, self.name, self.args = f"fc{i}", name, args
@@ -27,9 +31,110 @@ def msg(tool=None, audio=None, said=None, heard=None, turn_complete=False, inter
     return pytypes.SimpleNamespace(tool_call=tc, server_content=sc)
 
 
+def agent_audio(seconds):
+    return b"\x00\x01" * int(24000 * seconds)
+
+
+class Clock:
+    def __init__(self): self.t = 0.0
+    def __call__(self): return self.t
+
+
+QUIET = np.full(1600, 50, np.int16).tobytes()   # 100 ms at 16 kHz, background hiss
+LOUD = np.full(1600, 8000, np.int16).tobytes()  # 100 ms of the consumer talking
+
+
+def at(clock, t):
+    async def act(live): clock.t = t
+    return act
+
+
+def frames(clock, kind, start, end):
+    """Push 100 ms caller frames arriving at start, start+0.1, ... end."""
+    async def act(live):
+        n = int(round((end - start) / 0.1)) + 1
+        for i in range(n):
+            clock.t = round(start + 0.1 * i, 3)
+            await live.push_audio(kind)
+    return act
+
+
+END = [[msg(tool=[("submit_for_review", {"summary_en": "Test call.", "language_used": "ta"})])],
+       [msg(said="நன்றி.", turn_complete=True)]]
+
+
+class FakeSession:
+    def __init__(self, script, live):
+        self.turns = iter(script)
+        self.live = live
+        self.tool_responses = []
+
+    async def send_client_content(self, **kw): pass
+    async def send_realtime_input(self, **kw): pass
+    async def send_tool_response(self, function_responses):
+        self.tool_responses += function_responses
+    async def close(self): pass
+
+    async def receive(self):
+        turn = next(self.turns, None)
+        if turn is None:
+            return
+        for m in turn:
+            await asyncio.sleep(0)
+            if callable(m):
+                await m(self.live)
+            else:
+                yield m
+
+
+class FakeConnect:
+    def __init__(self, session): self.session = session
+    async def __aenter__(self): return self.session
+    async def __aexit__(self, *a): return False
+
+
+SESSION = {}
+AUTH = {"X-Supervisor-Passcode": "test-pass"}
+
+
+@pytest.fixture(autouse=True)
+def fresh(monkeypatch):
+    from app import config
+    monkeypatch.setattr(config, "SUPERVISOR_PASSCODE", "test-pass")
+    store.reset_memory_store()
+    SESSION.clear()
+
+    def connect(**kw):
+        if "error" in SESSION:
+            raise SESSION["error"]
+        return FakeConnect(SESSION["session"])
+    fake = pytypes.SimpleNamespace(aio=pytypes.SimpleNamespace(live=pytypes.SimpleNamespace(connect=connect)))
+    monkeypatch.setattr(live_session, "_client", lambda: fake)
+
+
+class Sink(live_session.AudioSink):
+    def __init__(self): self.played, self.cleared, self.finished, self.events = 0, 0, 0, []
+    async def play(self, pcm): self.played += 1
+    async def clear(self): self.cleared += 1
+    async def event(self, p): self.events.append(p)
+    async def finish(self): self.finished += 1
+
+
+def run_call(script, ticket="TN-4471", clock=None):
+    sink = Sink()
+    live = live_session.LiveCall(ticket, "browser", sink, **({"clock": clock} if clock else {}))
+
+    async def no_sleep(s): pass
+    live.sleep = no_sleep
+    SESSION["session"] = FakeSession(script, live)
+    asyncio.run(live.run())
+    return live, sink
+
+
+# ---------- the main scripted Tamil call
 SCRIPT = [
     [msg(tool=[("get_ticket", {}), ("get_checklist", {})])],
-    [msg(audio=b"\x00\x01" * 2400, said="வணக்கம், இது SAAKSHI AI அழைப்பு."), msg(turn_complete=True)],
+    [msg(audio=agent_audio(0.1), said="வணக்கம், இது SAAKSHI AI அழைப்பு."), msg(turn_complete=True)],
     [msg(heard="இல்ல, மோட்டார் ஓடல."),
      msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "disputed",
                                     "consumer_said": "மோட்டார் ஓடல", "summary_en": "Motor not running, phase missing"})])],
@@ -44,71 +149,280 @@ SCRIPT = [
 ]
 
 
-class FakeSession:
-    def __init__(self):
-        self.turns = iter(SCRIPT)
-        self.tool_responses = []
-
-    async def send_client_content(self, **kw): pass
-    async def send_realtime_input(self, **kw): pass
-    async def send_tool_response(self, function_responses):
-        self.tool_responses += function_responses
-    async def close(self): pass
-
-    async def receive(self):
-        turn = next(self.turns)
-        for m in turn:
-            await asyncio.sleep(0)
-            yield m
-
-
-class FakeConnect:
-    async def __aenter__(self): return FakeSession()
-    async def __aexit__(self, *a): return False
-
-
-@pytest.fixture(autouse=True)
-def fresh(monkeypatch):
-    store.reset_memory_store()
-    fake = pytypes.SimpleNamespace(aio=pytypes.SimpleNamespace(live=pytypes.SimpleNamespace(connect=lambda **kw: FakeConnect())))
-    monkeypatch.setattr(live_session, "_client", lambda: fake)
-
-
-class Sink(live_session.AudioSink):
-    def __init__(self): self.played, self.cleared, self.events = 0, 0, []
-    async def play(self, pcm): self.played += 1
-    async def clear(self): self.cleared += 1
-    async def event(self, p): self.events.append(p)
-
-
 def test_disputed_call_needs_supervisor_and_reopens_same_ticket():
     c = TestClient(app)
     assert c.post("/api/tickets/TN-4471/resolve", json={"channel": "browser"}).status_code == 200
-    sink = Sink()
-    live = live_session.LiveCall("TN-4471", "browser", sink)
-    asyncio.run(live.push_audio(b"\xff\x7f" * 1600))  # loud frame = consumer speaking
-    asyncio.run(live.run())
-    assert sink.played >= 1 and sink.cleared == 1
+    before_call = store.get_store().get_ticket("TN-4471")
+    live, sink = run_call(SCRIPT)
+    assert sink.played >= 1 and sink.cleared == 1 and sink.finished == 1
     call = c.get(f"/api/calls/{live.call['id']}").json()
     assert call["evidence"]["all_phases"]["outcome"] == "disputed"
-    assert call["latency_ms"], "latency sample recorded"
     assert call["transcript"][0]["role"] == "agent"
+    assert "error" not in call
+    assert [i["key"] for i in call["checklist"]["items"]] == ["all_phases", "fault_location_fixed"]
 
-    # ticket waits for review, agent did not change it
-    assert c.get("/api/tickets").json()[0]["status"] in ("AWAITING_REVIEW",) or True
+    # The only change during the call is entering review; nothing the agent did touched the ticket.
+    after_call = store.get_store().get_ticket("TN-4471")
+    assert after_call["status"] == "AWAITING_REVIEW"
+    assert after_call["version"] == before_call["version"] + 1
+    assert {k: v for k, v in after_call.items() if k not in ("status", "version")} == \
+           {k: v for k, v in before_call.items() if k not in ("status", "version")}
     reviews = c.get("/api/reviews").json()
     assert len(reviews) == 1 and reviews[0]["proposal"]["action"] == "REOPEN_ITEMS"
+    assert reviews[0]["ticket_version"] == after_call["version"]
     rid = reviews[0]["id"]
+    # reading the queue and the call does not change it either, until the supervisor decides
+    c.get(f"/api/calls/{live.call['id']}"), c.get("/api/metrics")
+    assert store.get_store().get_ticket("TN-4471") == after_call
+    assert store.get_store().crm_log == []
 
-    r = c.post(f"/api/reviews/{rid}/decision", json={"decision": "approve", "supervisor": "AE"})
+    r = c.post(f"/api/reviews/{rid}/decision", json={"decision": "approve", "supervisor": "AE"}, headers=AUTH)
     assert r.status_code == 200
     t = next(t for t in c.get("/api/tickets").json() if t["id"] == "TN-4471")
     assert t["status"] == "REOPENED"
     assert t["tasks"][0]["location"] == "pole next to the temple"
     # idempotent: second approval is refused
-    assert c.post(f"/api/reviews/{rid}/decision", json={"decision": "approve", "supervisor": "AE"}).status_code == 409
+    assert c.post(f"/api/reviews/{rid}/decision", json={"decision": "approve", "supervisor": "AE"}, headers=AUTH).status_code == 409
     assert len(store.get_store().crm_log) == 1
 
+
+def test_no_agent_tool_can_change_a_ticket(monkeypatch):
+    """Every tool the model can call, with valid and hostile arguments, leaves the ticket alone."""
+    from app.tools import DECLARATIONS, CallContext
+    names = {d["name"] for d in DECLARATIONS}
+    # Adding a tool must be a deliberate change to this test (CLAUDE.md: no tool may change a ticket).
+    assert names == {"get_ticket", "get_checklist", "record_evidence", "propose_followup",
+                     "record_correction", "request_human", "submit_for_review"}
+    s = store.get_store()
+    writes = []
+    monkeypatch.setattr(s, "update_ticket", lambda *a, **k: writes.append(a))
+    monkeypatch.setattr(s, "crm_write", lambda *a, **k: writes.append(a))
+    before = s.get_ticket("TN-4471")
+    ctx = CallContext(live_session.new_call("TN-4471", "browser"))
+    valid = {
+        "get_ticket": {}, "get_checklist": {},
+        "record_evidence": {"item_key": "all_phases", "outcome": "confirmed", "consumer_said": "ஆமா", "summary_en": "ok"},
+        "propose_followup": {"item_key": "all_phases", "description": "x", "location_hint": "y"},
+        "record_correction": {"field": "status", "old_value": "OPEN", "new_value": "CLOSED"},
+        "request_human": {"reason": "asks for a person", "urgent": True},
+        "submit_for_review": {"summary_en": "done", "language_used": "ta"},
+    }
+    hostile = {"status": "CLOSED", "ticket_id": "TN-4471", "version": 99, "action": "CLOSE"}
+    for name in names:
+        assert hasattr(ctx, f"t_{name}"), name
+        ctx.run(name, valid[name])
+        ctx.run(name, {**valid[name], **hostile})
+    for name in ("close_ticket", "reopen_ticket", "update_ticket", "dispatch_crew", "decide"):
+        assert "error" in ctx.run(name, {"ticket_id": "TN-4471"})
+    assert writes == []
+    assert s.get_ticket("TN-4471") == before
+
+
+# ---------- latency and barge-in
+def test_reply_latency_is_from_end_of_speech_to_first_chunk_of_next_turn():
+    clock = Clock()
+    script = [
+        [msg(audio=agent_audio(0.1), said="வணக்கம்"), msg(turn_complete=True)],      # greeting at t=0
+        [frames(clock, QUIET, 0.5, 0.9),                                              # sets the noise floor
+         frames(clock, LOUD, 1.0, 1.4),                                               # consumer answers
+         frames(clock, QUIET, 1.5, 1.9),                                              # and stops at 1.4
+         at(clock, 2.0), msg(audio=agent_audio(0.1)),                                 # first chunk: 600 ms
+         at(clock, 2.05), lambda_push(LOUD),                                          # noise mid-turn
+         at(clock, 2.1), msg(audio=agent_audio(0.1)), msg(turn_complete=True)],       # not a new sample
+    ] + END
+    live, _ = run_call(script, clock=clock)
+    assert live.call["latency_ms"] == [600]
+    assert [t["reply_ms"] for t in live.call["turns"]] == [None, 600]
+
+
+def lambda_push(pcm):
+    async def act(live): await live.push_audio(pcm)
+    return act
+
+
+def test_bargein_measured_until_gemini_interrupts():
+    clock = Clock()
+    script = [
+        [msg(audio=agent_audio(2.0)),                     # agent talking, 2 s of audio queued at t=0
+         frames(clock, QUIET, 0.1, 0.5),
+         frames(clock, LOUD, 0.6, 0.8),                   # consumer cuts in from 0.6
+         at(clock, 0.9), msg(interrupted=True),           # Gemini stops the turn at 0.9
+         msg(heard="இல்ல")],
+        [frames(clock, QUIET, 1.0, 1.4), at(clock, 1.5), msg(audio=agent_audio(0.2)), msg(turn_complete=True)],
+    ] + END
+    live, sink = run_call(script, clock=clock)
+    assert sink.cleared == 1
+    assert live.call["bargein_ms"] == [300]
+    first = live.call["turns"][0]
+    assert first["interrupted"] and first["interrupted_by"] == "gemini" and first["bargein_ms"] == 300
+    assert live.call["latency_ms"] == [700]  # speech ended at 0.8, next turn audio at 1.5
+    assert live.call["false_cutoffs"] == 0   # the consumer's words were transcribed
+
+
+def test_bargein_after_generation_finished_is_cleared_locally():
+    clock = Clock()
+    script = [
+        [msg(audio=agent_audio(2.0), turn_complete=True),  # Gemini is done; caller is still playing
+         frames(clock, QUIET, 0.1, 0.5),
+         frames(clock, LOUD, 0.6, 0.8)],                  # 300 ms of speech by 0.8 -> we clear
+    ] + END
+    live, sink = run_call(script, clock=clock)
+    assert sink.cleared == 1
+    assert live.call["bargein_ms"] == [200]
+    assert live.call["turns"][0]["interrupted_by"] == "local"
+
+
+def test_short_tv_burst_does_not_cut_the_agent_off():
+    clock = Clock()
+    script = [
+        [msg(audio=agent_audio(3.0), turn_complete=True),  # caller still playing 3 s of agent audio
+         frames(clock, QUIET, 0.1, 0.5),
+         frames(clock, LOUD, 0.6, 0.7),                   # 200 ms TV burst
+         frames(clock, QUIET, 0.8, 1.2),
+         frames(clock, LOUD, 1.3, 1.4)],                  # and another
+    ] + END
+    live, sink = run_call(script, clock=clock)
+    assert sink.cleared == 0 and live.call["bargein_ms"] == []
+    assert live.call["false_cutoffs"] == 0
+
+
+def test_interruption_with_no_consumer_words_counts_as_false_cutoff():
+    clock = Clock()
+    script = [
+        [msg(audio=agent_audio(2.0)),
+         frames(clock, QUIET, 0.1, 0.5), frames(clock, LOUD, 0.6, 0.8),
+         at(clock, 0.9), msg(interrupted=True)],           # Gemini stopped, but nobody said anything
+        [at(clock, 1.5), msg(audio=agent_audio(0.5)),      # agent carries on
+         at(clock, 4.0), msg(audio=agent_audio(0.1)), msg(turn_complete=True)],
+    ] + END
+    live, _ = run_call(script, clock=clock)
+    assert live.call["false_cutoffs"] == 1 and live.call["turns"][0]["false_cutoff"]
+
+
+def test_steady_fan_noise_is_not_speech():
+    vad = SpeechDetector()
+    fan = np.full(1600, 900, np.int16).tobytes()  # above the 500 floor that the old code used
+    events = [vad.feed(fan, i * 0.1) for i in range(30)]
+    assert "start" not in events
+    assert vad.feed(LOUD, 3.0) is None and vad.feed(LOUD, 3.1) == "start"
+
+
+# ---------- failures are visible
+def test_failed_connect_is_logged_and_shown_on_review(caplog):
+    SESSION["error"] = RuntimeError("model gemini-x-live not found")
+    sink = Sink()
+    live = live_session.LiveCall("TN-4471", "browser", sink)
+    with caplog.at_level(logging.INFO, logger="saakshi.live"):
+        asyncio.run(live.run())
+    assert "connecting to" in caplog.text and live.call["id"] in caplog.text
+    assert "model gemini-x-live not found" in caplog.text
+    call = store.get_store().get_call(live.call["id"])
+    assert call["error"] == "RuntimeError: model gemini-x-live not found"
+    review = store.get_store().get_review(call["review_id"])
+    assert review["proposal"]["action"] == "MARK_UNVERIFIED"
+    assert review["proposal"]["call_error"] == call["error"] and not review["proposal"]["clean"]
+    assert sink.events[-1]["type"] == "ended" and sink.events[-1]["error"] == call["error"]
+
+
+def test_session_dropped_mid_call_is_an_error():
+    script = [[msg(audio=agent_audio(0.1)), msg(turn_complete=True)]]  # then the server goes away
+    live, _ = run_call(script)
+    assert "closed by the server" in live.call["error"]
+
+
+# ---------- Exotel
+class FakeWS:
+    def __init__(self): self.sent, self.closed = [], False
+    async def send_text(self, t): self.sent.append(__import__("json").loads(t))
+    async def close(self): self.closed = True
+
+
+def test_exotel_flushes_padded_tail_and_hangs_up_after_goodbye():
+    from app import exotel
+    ws = FakeWS()
+    sink = exotel.ExotelSink(ws)
+    script = [[msg(audio=agent_audio(0.15), said="வணக்கம்"), msg(turn_complete=True)]] + END
+    live = live_session.LiveCall("TN-4471", "phone", sink)
+
+    async def no_sleep(s): pass
+    live.sleep = no_sleep
+    SESSION["session"] = FakeSession(script, live)
+    asyncio.run(live.run())
+    media = [m for m in ws.sent if m["event"] == "media"]
+    sizes = [len(__import__("base64").b64decode(m["media"]["payload"])) for m in media]
+    # 150 ms at 16 kHz = 4800 bytes: one full 3200-byte chunk, then the 1600-byte tail padded to 3200
+    assert sizes == [3200, 3200]
+    assert ws.closed and sink.closed
+
+
+def test_exotel_stream_end_to_end_closes_socket():
+    from app import exotel
+    SESSION["session"] = FakeSession([[msg(audio=agent_audio(0.05), said="வணக்கம்"), msg(turn_complete=True)]] + END, None)
+    c = TestClient(app)
+    with c.websocket_connect("/ws/exotel") as ws:
+        ws.send_json({"event": "start", "stream_sid": "s1", "start": {"custom_parameters": {"ticket": "TN-4471"}}})
+        got = []
+        try:
+            while True:
+                got.append(ws.receive_json())
+        except Exception:
+            pass  # server closed the stream
+    assert any(m["event"] == "media" for m in got)
+    assert store.get_store().list_reviews("PENDING")
+
+
+# ---------- dev reset
+def test_reset_ticket_is_dev_only_and_supersedes_old_review(monkeypatch):
+    from app import commit, config, grounding
+    c = TestClient(app)
+    monkeypatch.setattr(config, "DEV_TOOLS", False)
+    assert c.post("/api/dev/tickets/TN-4460/reset", headers=AUTH).status_code == 404
+    monkeypatch.setattr(config, "DEV_TOOLS", True)
+    review = commit.create_review(live_session.new_call("TN-4460", "browser"),
+                                  grounding.get_checklist("NO_SUPPLY", "single_phase"))
+    r = c.post("/api/dev/tickets/TN-4460/reset", headers=AUTH)
+    assert r.status_code == 200 and r.json()["status"] == "OPEN"
+    assert store.get_store().get_review(review["id"])["status"] == "SUPERSEDED"
+    with pytest.raises(store.AlreadyDecided):
+        commit.decide(review["id"], "approve", "AE")
+
+
+# ---------- snapshot
+def test_memory_store_snapshot_survives_restart(tmp_path):
+    path = str(tmp_path / "store.json")
+    s = store.MemoryStore(path)
+    store._store = s
+    live, _ = run_call(SCRIPT)
+    assert (tmp_path / "store.json").exists()  # written after the call
+    again = store.MemoryStore(path)
+    assert again.get_call(live.call["id"])["evidence"]["all_phases"]["outcome"] == "disputed"
+    assert again.get_ticket("TN-4471")["status"] == "AWAITING_REVIEW"
+    assert len(again.list_reviews("PENDING")) == 1
+    assert again.get_ticket("TN-4452") is not None
+
+
+# ---------- review rules
+def test_asks_for_a_person_proposes_callback_and_keeps_ticket_open():
+    script = [
+        [msg(audio=agent_audio(0.1), said="வணக்கம்"), msg(turn_complete=True)],
+        [msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
+                                        "consumer_said": "மோட்டார் ஓடுது", "summary_en": "Motor runs on all phases"})])],
+        [msg(heard="AE-கிட்ட பேசணும்."),
+         msg(tool=[("request_human", {"reason": "wants to speak to the AE", "urgent": False, "language": "ta"})])],
+    ] + END
+    live, _ = run_call(script)
+    review = store.get_store().get_review(live.call["review_id"])
+    p = review["proposal"]
+    assert p["action"] == "CALLBACK_REQUESTED"
+    assert p["items"] == {"all_phases": "confirmed", "fault_location_fixed": "not asked"}
+    assert p["open_items"] == [] and not p["clean"]
+    assert p["callback"]["reason"] == "wants to speak to the AE"
+    r = TestClient(app).post(f"/api/reviews/{review['id']}/decision",
+                             json={"decision": "approve", "supervisor": "AE"}, headers=AUTH)
+    assert r.status_code == 200
+    t = store.get_store().get_ticket("TN-4471")
+    assert t["status"] == "OPEN" and t["callback"]["status"] == "APPROVED"
+    assert not t.get("tasks")  # nothing reopened for the crew
 
 def test_clean_confirmation_still_needs_approval_then_bulk_closes():
     from app import commit
@@ -122,8 +436,41 @@ def test_clean_confirmation_still_needs_approval_then_bulk_closes():
     review = commit.create_review(call, grounding.get_checklist("METER_FAULT", "single_phase"))
     assert review["proposal"]["action"] == "CLOSE" and review["proposal"]["clean"]
     assert s.get_ticket("TN-4468")["status"] == "AWAITING_REVIEW"   # not closed by the agent
-    assert commit.bulk_approve_clean("AE") == [review["id"]]
+    assert commit.bulk_approve_clean("AE") == {"approved": [review["id"]], "skipped": []}
     assert s.get_ticket("TN-4468")["status"] == "CLOSED"
+
+
+def test_bulk_close_skips_stale_ticket_and_continues():
+    from app import commit, grounding
+    s = store.get_store()
+    ids = {}
+    for tid in ("TN-4468", "TN-4478"):
+        call = live_session.new_call(tid, "browser")
+        call["evidence"] = {k: {"outcome": "confirmed"} for k in ("meter_replaced", "meter_sealed", "supply_restored")}
+        ids[tid] = commit.create_review(call, grounding.get_checklist("METER_FAULT", "single_phase"))["id"]
+    t = s.get_ticket("TN-4468")
+    s.update_ticket("TN-4468", t["version"], {"officer_note": "edited meanwhile"})
+    r = TestClient(app).post("/api/reviews/bulk-approve-clean", json={"decision": "approve", "supervisor": "AE"}, headers=AUTH)
+    assert r.status_code == 200
+    assert r.json()["approved"] == [ids["TN-4478"]]
+    assert [x["review_id"] for x in r.json()["skipped"]] == [ids["TN-4468"]]
+    assert "changed since review" in r.json()["skipped"][0]["reason"]
+    assert s.get_ticket("TN-4478")["status"] == "CLOSED" and s.get_ticket("TN-4468")["status"] == "AWAITING_REVIEW"
+
+
+def test_decisions_need_the_supervisor_passcode(monkeypatch):
+    from app import commit, config, grounding
+    review = commit.create_review(live_session.new_call("TN-4460", "browser"),
+                                  grounding.get_checklist("NO_SUPPLY", "single_phase"))
+    c = TestClient(app)
+    body = {"decision": "approve", "supervisor": "AE"}
+    for path in (f"/api/reviews/{review['id']}/decision", "/api/reviews/bulk-approve-clean"):
+        assert c.post(path, json=body).status_code == 401
+        assert c.post(path, json=body, headers={"X-Supervisor-Passcode": "guess"}).status_code == 401
+    assert c.post(f"/api/reviews/{review['id']}/decision", json={**body, "supervisor": " "}, headers=AUTH).status_code == 400
+    assert store.get_store().get_review(review["id"])["status"] == "PENDING"
+    monkeypatch.setattr(config, "SUPERVISOR_PASSCODE", "")
+    assert c.post(f"/api/reviews/{review['id']}/decision", json=body, headers=AUTH).status_code == 503
 
 
 def test_stale_ticket_cannot_be_committed():

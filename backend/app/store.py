@@ -18,13 +18,36 @@ def now_iso() -> str:
 
 
 class MemoryStore:
-    def __init__(self):
+    """In-process store. With a snapshot path, it reloads from that JSON file on start and
+    persist() writes it back (after each call, each decision, and on shutdown)."""
+
+    def __init__(self, snapshot_path: str | None = None):
         self._lock = threading.Lock()
+        self.snapshot_path = snapshot_path
         with open(os.path.join(config.DATA_DIR, "tickets.json"), encoding="utf-8") as f:
             self.tickets = {t["id"]: t for t in json.load(f)}
         self.calls: dict[str, dict] = {}
         self.reviews: dict[str, dict] = {}
         self.crm_log: list[dict] = []
+        if snapshot_path and os.path.exists(snapshot_path):
+            with open(snapshot_path, encoding="utf-8") as f:
+                snap = json.load(f)
+            self.tickets.update(snap.get("tickets", {}))  # seed tickets added later still appear
+            self.calls = snap.get("calls", {})
+            self.reviews = snap.get("reviews", {})
+            self.crm_log = snap.get("crm_log", [])
+
+    def persist(self):
+        if not self.snapshot_path:
+            return
+        with self._lock:
+            data = json.dumps({"saved_at": now_iso(), "tickets": self.tickets, "calls": self.calls,
+                               "reviews": self.reviews, "crm_log": self.crm_log}, ensure_ascii=False)
+        os.makedirs(os.path.dirname(self.snapshot_path), exist_ok=True)
+        tmp = self.snapshot_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(data)
+        os.replace(tmp, self.snapshot_path)
 
     # tickets
     def get_ticket(self, tid):
@@ -176,12 +199,12 @@ _store = None
 def get_store():
     global _store
     if _store is None:
-        _store = FirestoreStore() if config.STORE_BACKEND == "firestore" else MemoryStore()
+        _store = FirestoreStore() if config.STORE_BACKEND == "firestore" else MemoryStore(config.STORE_SNAPSHOT or None)
     return _store
 
 
 def reset_memory_store():
-    """Tests only."""
+    """Tests only (no snapshot file)."""
     global _store
-    _store = MemoryStore()
+    _store = MemoryStore(None)
     return _store

@@ -20,6 +20,14 @@ EXOTEL_SAMPLE_RATE = int(os.getenv("EXOTEL_SAMPLE_RATE", "16000"))
 
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8080")
 
+# Shared passcode a supervisor must enter before approving, rejecting or bulk-closing.
+SUPERVISOR_PASSCODE = os.getenv("SUPERVISOR_PASSCODE", "")
+# Dev-only console helpers (reset a ticket to OPEN). Never enable on the deployed service.
+DEV_TOOLS = os.getenv("DEV_TOOLS", "false").lower() in ("1", "true", "yes")
+# Memory store snapshot so calls and reviews survive a restart. Empty disables it.
+STORE_SNAPSHOT = os.getenv("STORE_SNAPSHOT", os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "eval", "results", "store.json"))
+
 LIVE_INPUT_RATE = 16000   # Gemini Live expects 16 kHz PCM16 mono input
 LIVE_OUTPUT_RATE = 24000  # Gemini Live returns 24 kHz PCM16 mono audio
 

@@ -55,6 +55,12 @@ h3{font-size:16px;margin:20px 0 8px}
 .transcript b{display:inline-block;min-width:84px}
 .status{padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:14px}
 .empty{color:var(--muted);padding:24px 0}
+.alert{border:1px solid var(--disputed);border-left:6px solid var(--disputed);border-radius:8px;padding:10px 14px;margin:0 0 16px;color:var(--disputed);font-weight:700}
+.row .failed{color:var(--disputed);font-weight:700}
+dialog{border:1px solid var(--line);border-radius:10px;padding:20px 24px;max-width:380px;width:calc(100% - 32px);color:var(--ink);background:var(--panel)}
+dialog::backdrop{background:rgba(28,34,41,.45)}
+dialog label{display:block;margin:12px 0 4px;font-weight:700}
+dialog input{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:8px;max-width:420px}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .metric b{display:block;font-size:28px}
@@ -98,16 +104,40 @@ h3{font-size:16px;margin:20px 0 8px}
   </section>
 </main>
 <div class="toast" id="toast" hidden role="status"></div>
+<dialog id="auth">
+  <form method="dialog" id="authForm">
+    <h2>Supervisor sign-in</h2>
+    <p class="meta">Needed once per session to approve, reject or reset. Kept in this tab only.</p>
+    <label for="supName">Your name and post</label><input id="supName" required autocomplete="name" placeholder="AE Velachery">
+    <label for="supPass">Supervisor passcode</label><input id="supPass" type="password" required autocomplete="current-password">
+    <div class="actions"><button class="btn primary" value="ok">Continue</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
 
 <script>
 const $ = s => document.querySelector(s);
-const SUPERVISOR = "AE Velachery (demo)";
-const ACTION_TEXT = {CLOSE:"Close ticket", REOPEN_ITEMS:"Reopen open items", MARK_UNVERIFIED:"Mark unverified", URGENT_HUMAN:"Escalate now"};
+const ACTION_TEXT = {CLOSE:"Close ticket", REOPEN_ITEMS:"Reopen open items", MARK_UNVERIFIED:"Mark unverified", URGENT_HUMAN:"Escalate now", CALLBACK_REQUESTED:"Approve staff callback"};
 const STATUS_TEXT = {OPEN:"Open", AWAITING_VERIFICATION:"Calling consumer", AWAITING_REVIEW:"Waiting for your review", CLOSED:"Closed", REOPENED:"Reopened", UNVERIFIED:"Unverified", ESCALATED:"Escalated"};
-const LANG = {ta:"Tamil", te:"Telugu", hi:"Hindi", kn:"Kannada", ml:"Malayalam", en:"English"};
+// 13 Indian languages + English. Keep in sync with LANG_NAMES in backend/app/prompt.py.
+const LANG = {ta:"Tamil", te:"Telugu", kn:"Kannada", ml:"Malayalam", hi:"Hindi", mr:"Marathi", bn:"Bengali", gu:"Gujarati",
+  pa:"Punjabi", or:"Odia", ur:"Urdu", kok:"Konkani", mai:"Maithili", en:"English"};
 
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3500)}
-async function api(path, opts={}){const r=await fetch(path,{headers:{"Content-Type":"application/json"},...opts});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.statusText);return j}
+async function api(path, opts={}){const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})}});
+  const j=await r.json().catch(()=>({}));if(r.status===401)SUP=null;if(!r.ok)throw new Error(j.detail||r.statusText);return j}
+
+/* supervisor name + passcode: asked once, held in memory for this tab only */
+let SUP=null, HEALTH={};
+function signIn(){
+  if(SUP)return Promise.resolve(SUP);
+  const d=$("#auth");d.returnValue="";$("#supPass").value="";
+  return new Promise(res=>{d.onclose=()=>{
+    if(d.returnValue==="ok"&&$("#supName").value.trim()&&$("#supPass").value){SUP={name:$("#supName").value.trim(),pass:$("#supPass").value};res(SUP)}else res(null)};d.showModal()});
+}
+async function supApi(path, body){
+  const s=await signIn();if(!s)throw new Error("Sign-in cancelled");
+  return api(path,{method:"POST",headers:{"X-Supervisor-Passcode":s.pass},body:JSON.stringify({decision:"approve",supervisor:s.name,...body})});
+}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
@@ -124,14 +154,14 @@ async function loadReviews(){
   list.innerHTML=reviews.length?"":'<p class="empty">No calls are waiting for review.</p>';
   reviews.forEach((r,i)=>{
     const b=document.createElement("button");b.className="row";
-    b.innerHTML=`<strong>${esc(r.ticket_id)} · ${esc(r.ticket.type.replace("_"," ").toLowerCase())}</strong><span>${esc(ACTION_TEXT[r.proposal.action])} · ${esc(LANG[r.call?.language_used]||r.call?.language_used||"")}</span>`;
+    b.innerHTML=`<strong>${esc(r.ticket_id)} · ${esc(r.ticket.type.replace("_"," ").toLowerCase())}</strong><span>${r.proposal.call_error?'<span class="failed">Call failed</span>':esc(ACTION_TEXT[r.proposal.action])} · ${esc(LANG[r.call?.language_used]||r.call?.language_used||"")}</span>`;
     b.onclick=()=>{list.querySelectorAll(".row").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true");showReview(r)};
     list.appendChild(b);
   });
 }
 function showReview(r){
   const c=r.call||{}, ev=c.evidence||{};
-  const items=(c.tool_log||[]).find(x=>x.tool==="get_checklist")?.result?.items||Object.keys(ev).map(k=>({key:k,label:k}));
+  const items=c.checklist?.items||(c.tool_log||[]).find(x=>x.tool==="get_checklist")?.result?.items||Object.keys(ev).map(k=>({key:k,label:k}));
   const rows=items.map(it=>{const e=ev[it.key]||{};return `<div class="item" data-o="${e.outcome||""}"><span class="bar"></span>
     <div><strong>${esc(it.label)}</strong>${e.consumer_said?`<q>${esc(e.consumer_said)}</q>`:""}<span>${esc(e.summary_en||"No answer recorded")}</span></div>
     <span class="outcome">${esc(e.outcome||"not asked")}</span></div>`}).join("");
@@ -139,8 +169,10 @@ function showReview(r){
   const corr=(c.corrections||[]).map(x=>`<li>${esc(x.field)}: ${esc(x.old)} → ${esc(x.new)}</li>`).join("");
   const tr=(c.transcript||[]).map(t=>`<p><b>${t.role==="agent"?"SAAKSHI":"Consumer"}</b>${esc(t.text)}</p>`).join("");
   $("#reviewDetail").innerHTML=`<h2>${esc(r.ticket_id)} · ${esc(r.ticket.consumer_name)}</h2>
+    ${r.proposal.call_error?`<p class="alert" role="alert">Call failed: ${esc(r.proposal.call_error)}</p>`:""}
     <p class="meta">${esc(r.ticket.section)} section · officer reported "${esc(r.ticket.officer_note)}" · proposed: <strong>${esc(ACTION_TEXT[r.proposal.action])}</strong></p>
     <div class="items">${rows}</div>
+    ${r.proposal.callback?`<h3>Consumer asked for a person</h3><p>${esc(r.proposal.callback.reason)}${r.proposal.callback.language?` (${esc(LANG[r.proposal.callback.language]||r.proposal.callback.language)})`:""}. Approving schedules a staff callback; the ticket stays open and nothing is reopened.</p>`:""}
     ${fu?`<h3>Follow-up SAAKSHI drafted</h3><ul>${fu}</ul>`:""}
     ${corr?`<h3>Corrections from the consumer</h3><ul>${corr}</ul>`:""}
     ${c.summary_en?`<h3>Call summary</h3><p>${esc(c.summary_en)}</p>`:""}
@@ -151,12 +183,14 @@ function showReview(r){
   $("#reject").onclick=()=>decide(r,"reject");
 }
 async function decide(r,d){
-  try{await api(`/api/reviews/${r.id}/decision`,{method:"POST",body:JSON.stringify({decision:d,supervisor:SUPERVISOR})});
+  try{await supApi(`/api/reviews/${r.id}/decision`,{decision:d});
     toast(d==="approve"?`${ACTION_TEXT[r.proposal.action]}: ${r.ticket_id} updated`:`Rejected: ${r.ticket_id} stays open`);
     $("#reviewDetail").innerHTML='<p class="empty">Select a call to review what the consumer said about each item.</p>';loadReviews();
   }catch(e){toast(e.message)}
 }
-$("#bulk").onclick=async()=>{const j=await api("/api/reviews/bulk-approve-clean",{method:"POST",body:JSON.stringify({decision:"approve",supervisor:SUPERVISOR})});toast(`Closed ${j.approved.length} fully confirmed tickets`);loadReviews()};
+$("#bulk").onclick=async()=>{try{const j=await supApi("/api/reviews/bulk-approve-clean",{});
+  const skip=j.skipped.map(x=>`${x.ticket_id} (${x.reason})`).join("; ");
+  toast(`Closed ${j.approved.length} fully confirmed tickets`+(j.skipped.length?`. Skipped ${j.skipped.length}: ${skip}`:""));loadReviews()}catch(e){toast(e.message)}};
 
 /* ---------- test calls ---------- */
 async function loadTickets(){
@@ -171,10 +205,12 @@ function showTicket(t){
     <p>Officer note: ${esc(t.officer_note)}</p>
     <div class="actions"><button class="btn primary" id="start" ${t.status!=="OPEN"?"disabled":""}>Mark resolved and call me</button>
     <button class="btn" id="hang" disabled>Hang up</button>
-    <button class="btn" id="phone" ${t.status!=="OPEN"?"disabled":""}>Mark resolved and phone the consumer</button></div>
+    <button class="btn" id="phone" ${t.status!=="OPEN"?"disabled":""}>Mark resolved and phone the consumer</button>
+    ${HEALTH.dev_tools?'<button class="btn" id="reset" title="Dev only: set this ticket back to Open">Reset ticket (dev)</button>':""}</div>
     <div class="live" id="live"><span class="dot"></span><span id="liveText">Not on a call</span></div>
     <h3>Live transcript</h3><div class="transcript" id="liveTr"></div>`;
   $("#start").onclick=()=>startCall(t);
+  if($("#reset"))$("#reset").onclick=async()=>{try{const nt=await supApi(`/api/dev/tickets/${t.id}/reset`,{});toast(`${t.id} is open again`);await loadTickets();showTicket(nt)}catch(e){toast(e.message)}};
   $("#phone").onclick=async()=>{try{await api(`/api/tickets/${t.id}/resolve`,{method:"POST",body:JSON.stringify({channel:"phone"})});toast("Calling the consumer through Exotel")}catch(e){toast(e.message)}};
 }
 
@@ -197,7 +233,8 @@ async function startCall(t){
     if(m.type==="clear")stopPlayback();
     if(m.type==="transcript"){const tr=$("#liveTr");const last=tr.lastElementChild;const who=m.role==="agent"?"SAAKSHI":"Consumer";
       if(last&&last.dataset.role===m.role)last.lastChild.textContent+=m.text;else{const p=document.createElement("p");p.dataset.role=m.role;p.innerHTML=`<b>${who}</b>`;p.append(document.createTextNode(m.text));tr.append(p)}tr.scrollTop=tr.scrollHeight}
-    if(m.type==="ended"){endCall();toast("Call finished. It is now in the review queue.")}};
+    if(m.type==="ended"){endCall();toast(m.error?`Call failed: ${m.error}`:"Call finished. It is now in the review queue.")}};
+  ws.onclose=()=>{if(micStream)endCall()};
   $("#live").classList.add("on");$("#liveText").textContent="On a call with SAAKSHI. Speak as the consumer.";
   $("#start").disabled=true;$("#hang").disabled=false;$("#hang").onclick=()=>{ws.send(JSON.stringify({type:"hangup"}))};
 }
@@ -207,7 +244,8 @@ function play(buf){
   playHead=Math.max(playHead,actx.currentTime);s.start(playHead);playHead+=b.duration;sources.push(s);s.onended=()=>sources=sources.filter(x=>x!==s);
 }
 function stopPlayback(){sources.forEach(s=>{try{s.stop()}catch{}});sources=[];playHead=actx?actx.currentTime:0}
-function endCall(){stopPlayback();micStream?.getTracks().forEach(t=>t.stop());actx?.close();$("#live")?.classList.remove("on");
+function endCall(){stopPlayback();micStream?.getTracks().forEach(t=>t.stop());micStream=null;actx?.close();actx=null;
+  if(ws&&ws.readyState<2)ws.close();$("#live")?.classList.remove("on");
   if($("#liveText"))$("#liveText").textContent="Call ended";if($("#hang"))$("#hang").disabled=true;loadTickets()}
 
 /* ---------- results ---------- */
@@ -216,9 +254,14 @@ async function loadMetrics(){
   const card=(v,l)=>`<div class="panel metric"><b>${v??"–"}</b>${l}</div>`;
   $("#metricCards").innerHTML=card(m.calls,"verification calls")+card(m.latency_p50_ms!=null?m.latency_p50_ms+" ms":null,"median reply time")+
     card(m.latency_p95_ms!=null?m.latency_p95_ms+" ms":null,"95th percentile reply time")+
+    card(m.bargein_p50_ms!=null?m.bargein_p50_ms+" ms":null,`median barge-in stop (${m.bargein_samples} interruptions)`)+
+    card(m.bargein_p95_ms!=null?m.bargein_p95_ms+" ms":null,"95th percentile barge-in stop")+
+    card(m.false_cutoffs,"false cut-offs (agent stopped, no consumer words)")+
+    card(m.failed_calls,"failed calls")+
     Object.entries(m.outcomes).map(([k,v])=>card(v,ACTION_TEXT[k].toLowerCase()+" proposals")).join("")+
     Object.entries(m.languages).map(([k,v])=>card(v,"calls in "+(LANG[k]||k))).join("");
 }
+api("/api/health").then(h=>HEALTH=h).catch(()=>{});
 loadReviews();
 </script>
 </body>

@@ -3,8 +3,12 @@
 Every tool is bound to one call (CallContext). None of them can close a ticket or send a crew:
 they only read the ticket, record evidence, and draft a proposal for supervisor review.
 """
+import logging
+
 from . import grounding
 from .store import get_store, now_iso
+
+log = logging.getLogger("saakshi.tools")
 
 OUTCOMES = ("confirmed", "disputed", "unclear")
 
@@ -73,6 +77,9 @@ class CallContext:
             result = fn(**(args or {}))
         except TypeError as e:
             result = {"error": f"bad arguments: {e}"}
+        except Exception as e:  # a tool bug must not end the call; the model gets the error instead
+            log.exception("call %s: tool %s failed", self.call["id"], name)
+            result = {"error": f"tool failed: {type(e).__name__}"}
         self.call.setdefault("tool_log", []).append({"t": now_iso(), "tool": name, "args": args, "result": result})
         self.save()
         return result
@@ -112,5 +119,6 @@ class CallContext:
     def t_submit_for_review(self, summary_en, language_used):
         self.call["summary_en"] = summary_en
         self.call["language_used"] = language_used
+        self.call["submitted"] = True
         self.submitted = True
         return {"submitted": True, "ticket": self.call["ticket_id"]}

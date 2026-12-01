@@ -21,6 +21,9 @@ gcloud auth application-default login
 # in backend/.env set GOOGLE_CLOUD_PROJECT, keep LOCATION=us-central1, STORE_BACKEND=memory
 uvicorn app.main:app --port 8080 --reload
 ```
+Set `SUPERVISOR_PASSCODE` in `.env`; the console asks for it (and your name) once per tab before any
+approve, reject or reset. `DEV_TOOLS=true` shows **Reset ticket (dev)**, which puts a ticket back to Open
+so you can test it again. Keep `DEV_TOOLS` off on Cloud Run.
 Open http://localhost:8080, go to **Test a call**, pick TN-4471, click **Mark resolved and call me**,
 and answer as the consumer. When the call ends it appears in **Review queue**.
 
@@ -33,6 +36,7 @@ Check the Live model name on day one (`LIVE_MODEL` in .env) against the current 
 cd backend && python ../scripts/seed_firestore.py && cd ..
 printf '%s' 'KEY'   | gcloud secrets create exotel-api-key --data-file=-
 printf '%s' 'TOKEN' | gcloud secrets create exotel-api-token --data-file=-
+printf '%s' 'PASSCODE' | gcloud secrets create supervisor-passcode --data-file=-
 ./scripts/deploy.sh
 ```
 
@@ -48,11 +52,24 @@ Trial: 7 days, about ₹500 credit, outbound only to whitelisted numbers. Start 
 1. Whitelist your number and your testers' numbers.
 2. Create a call flow with the Voicebot applet pointing to `wss://<cloud-run-url>/ws/exotel`.
 3. Set `EXOTEL_*` env vars, including `EXOTEL_SAMPLE_RATE` from your AgentStream settings.
+   After the goodbye plays, the server closes the stream; check that your flow hangs up when the Voicebot
+   applet ends (no applet after it).
 4. In the console, click **Mark resolved and phone the consumer**.
 Message field names and chunk sizes live in `backend/app/exotel.py`; check them against Exotel's docs first.
 
 ## Measure what the judges asked for
 
-- Reply latency is logged per turn (consumer stops speaking → first agent audio). See **Results**.
+- **Run evals without `--reload`.** A reload kills any call in progress. With `STORE_BACKEND=memory` the store
+  is saved to `eval/results/store.json` after every call and decision and on shutdown, and reloaded on
+  start, so a restart no longer loses calls. Delete that file to start clean.
+- Reply latency per turn: end of the consumer's speech → first audio of the agent's next turn.
+- Barge-in per interruption: consumer starts talking over agent audio → server tells the caller to stop
+  playback (Gemini's `interrupted`, or our own clear if Gemini had already finished the turn).
+- The server stops playback itself only after 250 ms of steady speech above the noise floor, so short
+  TV or traffic bursts don't cut the agent off. False cut-offs (agent stopped, no consumer words followed)
+  are counted per call and shown on **Results**; S23 checks it with a labelled TV burst.
+- Both are measured at the server from audio frame arrival times, so the network leg to the phone or
+  browser is not included. Both appear per turn in `call.turns`, as p50/p95 on **Results**, and in `score.py`.
 - Confirmation accuracy: run the scenarios in `eval/scenarios.json`, log each call in
   `eval/results/runs.jsonl`, then `python eval/score.py http://localhost:8080 holdout`.
+  There are 2 dev and 21 held-out scenarios; press **Reset ticket (dev)** before each call.

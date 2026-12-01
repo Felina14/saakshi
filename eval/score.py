@@ -13,7 +13,10 @@ from collections import Counter
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
 SET = sys.argv[2] if len(sys.argv) > 2 else "holdout"   # dev | holdout | all
 scen = {s["id"]: s for s in json.load(open("eval/scenarios.json"))["scenarios"]}
-runs = [json.loads(l) for l in open("eval/results/runs.jsonl") if l.strip()]
+try:
+    runs = [json.loads(l) for l in open("eval/results/runs.jsonl") if l.strip()]
+except FileNotFoundError:
+    sys.exit('No eval/results/runs.jsonl yet. After each test call add a line like {"scenario": "S03", "call_id": "call-..."}')
 
 
 def get(path):
@@ -21,7 +24,9 @@ def get(path):
 
 
 reviews = {r["call_id"]: r for r in get("/api/reviews?status=all")}
-conf, false_conf, ok, n, lat = Counter(), 0, 0, 0, []
+handoff_ok = handoff_n = corr_ok = corr_n = 0
+labelled_false_cuts = labelled_n = auto_false_cuts = 0
+conf, false_conf, ok, n, lat, barge, failed = Counter(), 0, 0, 0, [], [], 0
 for run in runs:
     s = scen[run["scenario"]]
     if SET != "all" and s["set"] != SET:
@@ -35,6 +40,19 @@ for run in runs:
     ok += int(action == s["expected_action"])
     n += 1
     lat += call.get("latency_ms", [])
+    barge += call.get("bargein_ms", [])
+    failed += int(bool(call.get("error")))
+    auto_false_cuts += call.get("false_cutoffs", 0)
+    if "expected_interruptions" in s:
+        interrupted = sum(1 for t in call.get("turns", []) if t.get("interrupted"))
+        labelled_false_cuts += max(0, interrupted - s["expected_interruptions"])
+        labelled_n += 1
+    if "expected_handoff" in s:
+        handoff_ok += int(bool(call.get("handoff")) == s["expected_handoff"])
+        handoff_n += 1
+    if "expected_correction" in s:
+        corr_ok += int(bool(call.get("corrections")) == s["expected_correction"])
+        corr_n += 1
 
 print(f"Scenarios scored ({SET}): {n}")
 print("Item outcomes, expected -> got:")
@@ -42,7 +60,24 @@ for (w, g), c in sorted(conf.items()):
     print(f"  {w:>9} -> {g:<9} {c}")
 print(f"False confirmations: {false_conf}")
 print(f"Proposed action correct: {ok}/{n}")
-if lat:
-    s = sorted(lat)
-    p = lambda q: s[min(len(s) - 1, int(round(q * (len(s) - 1))))]
-    print(f"Reply latency: p50 {p(0.5)} ms, p95 {p(0.95)} ms over {len(s)} turns")
+if handoff_n:
+    print(f"Handoff to a human correct: {handoff_ok}/{handoff_n}")
+if corr_n:
+    print(f"Correction recorded when expected: {corr_ok}/{corr_n}")
+print(f"Failed calls: {failed}")
+if labelled_n:
+    print(f"False cut-offs in labelled scenarios: {labelled_false_cuts} over {labelled_n} calls")
+print(f"False cut-offs, automatic estimate (interrupted, no consumer words): {auto_false_cuts} over {n} calls")
+
+
+def pct(values, q):
+    s = sorted(values)
+    return s[min(len(s) - 1, int(round(q * (len(s) - 1))))]
+
+
+for name, values in (("Reply latency (end of speech -> first agent audio)", lat),
+                     ("Barge-in (consumer starts talking -> agent audio stopped)", barge)):
+    if values:
+        print(f"{name}: p50 {pct(values, 0.5)} ms, p95 {pct(values, 0.95)} ms over {len(values)} samples")
+    else:
+        print(f"{name}: no samples")

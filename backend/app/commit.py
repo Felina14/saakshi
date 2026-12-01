@@ -6,17 +6,23 @@ changed since the call (version match) and that the review has not already been 
 """
 import uuid
 
-from .store import get_store, now_iso
+from .store import AlreadyDecided, VersionConflict, get_store, now_iso
 
-ACTIONS = ("CLOSE", "REOPEN_ITEMS", "MARK_UNVERIFIED", "URGENT_HUMAN")
+ACTIONS = ("CLOSE", "REOPEN_ITEMS", "MARK_UNVERIFIED", "URGENT_HUMAN", "CALLBACK_REQUESTED")
 
 
 def build_proposal(call: dict, checklist: dict) -> dict:
     evidence = call.get("evidence", {})
     item_keys = [i["key"] for i in checklist["items"]]
-    if call.get("handoff", {}).get("urgent"):
+    failed = bool(call.get("error")) and not call.get("submitted")
+    handoff = call.get("handoff") or {}
+    if handoff.get("urgent"):
         action = "URGENT_HUMAN"
-    elif not evidence:
+    elif handoff:
+        # Consumer asked for a person. Nothing they did not dispute is reopened: answered items keep
+        # their outcomes, the rest are "not asked", and the supervisor approves a staff callback.
+        action = "CALLBACK_REQUESTED"
+    elif failed or not evidence:
         action = "MARK_UNVERIFIED"
     elif all(evidence.get(k, {}).get("outcome") == "confirmed" for k in item_keys):
         action = "CLOSE"
@@ -25,11 +31,16 @@ def build_proposal(call: dict, checklist: dict) -> dict:
     open_items = [k for k in item_keys if evidence.get(k, {}).get("outcome") != "confirmed"]
     return {
         "action": action,
+        "items": {k: evidence.get(k, {}).get("outcome", "not asked") for k in item_keys},
         "open_items": open_items if action == "REOPEN_ITEMS" else [],
+        "callback": ({"reason": handoff.get("reason", ""), "language": handoff.get("language", "")}
+                     if action == "CALLBACK_REQUESTED" else None),
         "followups": call.get("followups", []),
         "summary_en": call.get("summary_en", ""),
         "sources": [checklist["source"]],
-        "clean": action == "CLOSE" and not call.get("followups") and not call.get("corrections"),
+        "call_error": call.get("error"),
+        "clean": (action == "CLOSE" and not call.get("followups") and not call.get("corrections")
+                  and not call.get("error")),
     }
 
 
@@ -58,16 +69,20 @@ def decide(review_id: str, decision: str, supervisor: str, note: str = "") -> di
     review = store.get_review(review_id)
     if review is None:
         raise KeyError(review_id)
+    if review["status"] != "PENDING":
+        raise AlreadyDecided(review_id, review["status"])
     if decision == "reject":
         decided = store.decide_review(review_id, "PENDING", {
             "status": "REJECTED", "decided_by": supervisor, "decided_at": now_iso(), "note": note})
         ticket = store.get_ticket(review["ticket_id"])
         store.update_ticket(ticket["id"], ticket["version"], {"status": "OPEN"})
+        _persist(store)
         return decided
 
     action = review["proposal"]["action"]
     status = {"CLOSE": "CLOSED", "REOPEN_ITEMS": "REOPENED",
-              "MARK_UNVERIFIED": "UNVERIFIED", "URGENT_HUMAN": "ESCALATED"}[action]
+              "MARK_UNVERIFIED": "UNVERIFIED", "URGENT_HUMAN": "ESCALATED",
+              "CALLBACK_REQUESTED": "OPEN"}[action]  # callback: the ticket stays open
     changes = {"status": status, "last_decision": {"review_id": review_id, "by": supervisor, "at": now_iso()}}
     if action == "REOPEN_ITEMS":
         changes["tasks"] = [
@@ -75,19 +90,60 @@ def decide(review_id: str, decision: str, supervisor: str, note: str = "") -> di
              "location": next((f.get("location_hint", "") for f in review["proposal"]["followups"] if f["item_key"] == k), "")}
             for k in review["proposal"]["open_items"]
         ]
+    if action == "CALLBACK_REQUESTED":
+        changes["callback"] = {**review["proposal"]["callback"], "status": "APPROVED",
+                               "approved_by": supervisor, "at": now_iso()}
     # version check first, then mark decided: a stale ticket cannot be committed
     store.update_ticket(review["ticket_id"], review["ticket_version"], changes)
     decided = store.decide_review(review_id, "PENDING", {
         "status": "APPROVED", "decided_by": supervisor, "decided_at": now_iso(), "note": note})
     store.crm_write({"idempotency_key": review_id, "ticket_id": review["ticket_id"], "status": status,
-                     "tasks": changes.get("tasks", []), "at": now_iso()})
+                     "tasks": changes.get("tasks", []), "callback": changes.get("callback"), "at": now_iso()})
+    _persist(store)
     return decided
 
 
-def bulk_approve_clean(supervisor: str) -> list[str]:
-    done = []
+def _persist(store):
+    persist = getattr(store, "persist", None)
+    if persist:
+        persist()
+
+
+def bulk_approve_clean(supervisor: str) -> dict:
+    """Approve every clean CLOSE proposal. A stale or already-decided one is skipped, not fatal."""
+    approved, skipped = [], []
     for r in get_store().list_reviews("PENDING"):
-        if r["proposal"].get("clean"):
+        if not r["proposal"].get("clean"):
+            continue
+        try:
             decide(r["id"], "approve", supervisor, note="bulk approve: all items consumer-confirmed")
-            done.append(r["id"])
-    return done
+            approved.append(r["id"])
+        except (VersionConflict, AlreadyDecided) as e:
+            skipped.append({"review_id": r["id"], "ticket_id": r["ticket_id"], "reason": str(e)})
+    return {"approved": approved, "skipped": skipped}
+
+
+def reset_ticket(ticket_id: str) -> dict:
+    """Dev only: put a ticket back to its seed state (status OPEN) so it can be tested again.
+
+    Not reachable by the agent. Pending reviews for the ticket are marked SUPERSEDED, and the
+    version still moves forward, so an old review can never be applied to the reset ticket.
+    """
+    import json
+    import os
+    from . import config
+    store = get_store()
+    ticket = store.get_ticket(ticket_id)
+    if ticket is None:
+        raise KeyError(ticket_id)
+    with open(os.path.join(config.DATA_DIR, "tickets.json"), encoding="utf-8") as f:
+        seed = next((t for t in json.load(f) if t["id"] == ticket_id), None)
+    changes = {k: v for k, v in (seed or {}).items() if k != "version"}
+    changes.update({"status": "OPEN", "tasks": [], "last_decision": None})
+    for r in store.list_reviews("PENDING"):
+        if r["ticket_id"] == ticket_id:
+            store.decide_review(r["id"], "PENDING", {"status": "SUPERSEDED", "decided_at": now_iso(),
+                                                    "note": "ticket reset for testing"})
+    updated = store.update_ticket(ticket_id, ticket["version"], changes)
+    _persist(store)
+    return updated
