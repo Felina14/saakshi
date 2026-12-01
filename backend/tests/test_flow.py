@@ -98,9 +98,11 @@ AUTH = {"X-Supervisor-Passcode": "test-pass"}
 
 
 @pytest.fixture(autouse=True)
-def fresh(monkeypatch):
+def fresh(monkeypatch, tmp_path):
     from app import config
     monkeypatch.setattr(config, "SUPERVISOR_PASSCODE", "test-pass")
+    monkeypatch.setattr(config, "RECORDINGS_DIR", str(tmp_path / "audio"))
+    monkeypatch.setattr(config, "LIVE_SCRIPTED", False)
     store.reset_memory_store()
     SESSION.clear()
 
@@ -484,3 +486,88 @@ def test_stale_ticket_cannot_be_committed():
     s.update_ticket("TN-4460", t["version"], {"officer_note": "edited meanwhile"})
     with pytest.raises(store.VersionConflict):
         commit.decide(review["id"], "approve", "AE")
+
+
+# ---------- console events, recording, metrics
+def test_live_events_drive_the_checklist_and_flags():
+    clock = Clock()
+    script = [
+        [msg(audio=agent_audio(2.0)), frames(clock, QUIET, 0.1, 0.5), frames(clock, LOUD, 0.6, 0.8),
+         at(clock, 0.9), msg(interrupted=True), msg(heard="இல்ல, மோட்டார் ஓடல. phase வரல")],
+        [frames(clock, QUIET, 1.0, 1.4), at(clock, 1.5),
+         msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "disputed",
+                                        "consumer_said": "மோட்டார் ஓடல", "summary_en": "Motor not running"})]),
+         msg(audio=agent_audio(0.2)), msg(turn_complete=True)],
+    ] + END
+    live, sink = run_call(script, clock=clock)
+    asyncio.run(asyncio.sleep(0))
+    types_ = [e["type"] for e in sink.events]
+    assert types_[0] == "status" and sink.events[0]["state"] == "connecting"
+    assert {"type": "status", "state": "live", "scripted": False} in sink.events
+    ev = next(e for e in sink.events if e["type"] == "evidence")
+    assert ev["item_key"] == "all_phases" and ev["outcome"] == "disputed"
+    assert next(e for e in sink.events if e["type"] == "bargein") == {"type": "bargein", "ms": 300, "by": "gemini"}
+    assert next(e for e in sink.events if e["type"] == "reply")["ms"] == 700
+    lang = next(e for e in sink.events if e["type"] == "language")
+    assert lang["code"] == "ta" and lang["label"] == "Tamil + English"
+    assert "submitted" in types_ and types_[-1] == "ended"
+
+
+def test_call_recording_is_saved_and_served():
+    clock = Clock()
+    script = [[msg(audio=agent_audio(1.0)), msg(turn_complete=True),
+               frames(clock, QUIET, 1.1, 1.5), frames(clock, LOUD, 1.6, 2.0)]] + END
+    live, _ = run_call(script, clock=clock)
+    assert live.call["recording"]
+    r = TestClient(app).get(f"/api/calls/{live.call['id']}/audio")
+    assert r.status_code == 200 and r.headers["content-type"] == "audio/wav"
+    import io, wave
+    with wave.open(io.BytesIO(r.content)) as w:
+        assert w.getnchannels() == 2 and w.getframerate() == 16000
+        assert w.getnframes() >= 16000 * 2  # agent second plus the consumer speaking up to 2.0 s
+    assert TestClient(app).get("/api/calls/call-nope/audio").status_code == 404
+
+
+def test_failure_reason_is_explained_in_plain_words():
+    SESSION["error"] = RuntimeError("Agent Platform API has not been used in project your-project-id before")
+    live = live_session.LiveCall("TN-4471", "browser", Sink())
+    asyncio.run(live.run())
+    review = store.get_store().get_review(store.get_store().get_call(live.call["id"])["review_id"])
+    assert "GOOGLE_CLOUD_PROJECT" in review["proposal"]["call_error_explained"]
+
+
+def test_metrics_skip_scripted_calls_and_count_false_confirmations(monkeypatch):
+    from app import config
+    s = store.get_store()
+    # a labelled held-out call where the agent wrongly confirmed a disputed item
+    live, _ = run_call([[msg(tool=[("record_evidence", {"item_key": "voltage_ok", "outcome": "confirmed",
+                                                         "consumer_said": "हाँ", "summary_en": "ok"}),
+                                    ("record_evidence", {"item_key": "supply_restored", "outcome": "confirmed",
+                                                         "consumer_said": "हाँ", "summary_en": "ok"})])]] + END,
+                       ticket="TN-4460")
+    c = s.get_call(live.call["id"]); c["scenario"] = "S03"; s.put_call(c)
+    fake = live_session.new_call("TN-4452", "browser"); fake.update(scripted=True, latency_ms=[5]); s.put_call(fake)
+    m = TestClient(app).get("/api/metrics").json()
+    assert m["calls"] == 1 and m["latency_samples"] == 0
+    assert m["labelled"] == {"calls": 1, "items": 2, "false_confirmations": 1,
+                             "holdout_calls": 1, "holdout_false_confirmations": 1}
+    assert TestClient(app).get("/api/metrics?include_scripted=true").json()["calls"] == 2
+
+
+def test_scripted_dev_session_runs_a_whole_call(monkeypatch):
+    from app import config, dev_live
+    monkeypatch.setattr(config, "DEV_TOOLS", True)
+    monkeypatch.setattr(config, "LIVE_SCRIPTED", True)
+    monkeypatch.setattr(dev_live.ScriptedSession, "ANSWER_TIMEOUT", 0.01)
+    monkeypatch.setattr(dev_live.ScriptedSession, "REPLY_PAUSE", 0)
+    real_sleep = asyncio.sleep
+    monkeypatch.setattr(dev_live.asyncio, "sleep", lambda t: real_sleep(0))
+    sink = Sink()
+    live = live_session.LiveCall("TN-4471", "browser", sink)
+    live.sleep = lambda t: real_sleep(0)
+    asyncio.run(live.run())
+    call = store.get_store().get_call(live.call["id"])
+    assert call["scripted"] and "error" not in call
+    assert call["evidence"]["all_phases"]["outcome"] == "disputed"
+    assert call["evidence"]["fault_location_fixed"]["outcome"] == "disputed"
+    assert store.get_store().get_review(call["review_id"])["proposal"]["action"] == "REOPEN_ITEMS"

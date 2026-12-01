@@ -39,7 +39,7 @@ How to talk:
 
 What to do, in order:
 1. Speak first, right away. Greet the consumer, say this is an AI call from the electricity board about
-   complaint {ticket['id']}, and ask if they have one minute.
+   complaint {ticket['id']}, that the call is recorded, and ask if they have one minute.
 2. Ask one question per checklist item, in the consumer's words. Do not ask how satisfied they are.
 3. After each answer call record_evidence: confirmed only when they clearly say it works; disputed when
    they say it does not; unclear otherwise. If unclear, ask once more in simpler words.

@@ -3,79 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAAKSHI · Section console</title>
+<title>SAAKSHI Section Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F6F7F4; --panel:#FFFFFF; --ink:#1C2229; --muted:#5E6670; --line:#D9DDD5;
+  --paper:#F6F7F4; --panel:#FFFFFF; --ink:#1C2229; --muted:#5E6670; --line:#D9DDD5; --soft:#EEF0EA;
   --confirmed:#2856A3; --disputed:#C0392B; --unclear:#B8860B; --focus:#2856A3;
-  --font:"Atkinson Hyperlegible","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;
+  --confirmed-bg:#E9EFF9; --disputed-bg:#FBECEA; --unclear-bg:#FBF3E0;
+  --font:"Atkinson Hyperlegible","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Devanagari",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--font)}
-header{display:flex;align-items:baseline;gap:24px;padding:20px 32px;border-bottom:1px solid var(--line);background:var(--panel)}
-header h1{font-size:22px;margin:0}
+[hidden]{display:none!important}
+html{font-size:17px}
+@media (min-width:1600px){html{font-size:19px}}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 var(--font)}
+:lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(hi),:lang(mr){line-height:1.7}
+header{display:flex;align-items:center;gap:24px;padding:16px 32px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:1.4rem;margin:0;letter-spacing:.02em}
 header p{margin:0;color:var(--muted)}
-nav{margin-left:auto;display:flex;gap:4px}
-nav button{font:inherit;border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:6px;cursor:pointer}
+nav{margin-left:auto;display:flex;gap:6px}
+nav button{font:inherit;border:1px solid var(--line);background:var(--panel);padding:8px 16px;border-radius:6px;cursor:pointer}
 nav button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-button:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-main{padding:24px 32px;max-width:1280px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+main{padding:24px 32px;max-width:1720px;margin:0 auto}
 section[hidden]{display:none}
-.grid{display:grid;grid-template-columns:340px 1fr;gap:24px}
-@media (max-width:900px){.grid{grid-template-columns:1fr}header{flex-wrap:wrap}nav{margin-left:0}}
+.grid{display:grid;grid-template-columns:minmax(300px,360px) 1fr;gap:24px;align-items:start}
 .list{display:flex;flex-direction:column;gap:8px}
-.row{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
-.row[aria-current=true]{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--ink)}
-.row strong{display:block}
-.row span{color:var(--muted);font-size:14px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 24px}
-h2{font-size:20px;margin:0 0 4px}
-h3{font-size:16px;margin:20px 0 8px}
-.meta{color:var(--muted);margin:0 0 16px}
-.items{display:flex;flex-direction:column;gap:10px}
-.item{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
-.item:last-child{border-bottom:0}
-.bar{width:8px;align-self:stretch;border-radius:4px;background:var(--line)}
+.list h2{margin:0 0 4px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:2px}
+.row[aria-current=true]{border-color:var(--ink);box-shadow:inset 5px 0 0 var(--ink)}
+.row .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.row strong{font-size:1.05rem}
+.row .sub{color:var(--muted);font-size:.92rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px 28px}
+h2{font-size:1.3rem;margin:0 0 6px}
+h3{font-size:1.02rem;margin:22px 0 8px}
+.meta{color:var(--muted);margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin:6px 0 0;padding:0}
+.facts div{display:flex;gap:6px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:700}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.85rem;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+.pill.confirmed{color:var(--confirmed);background:var(--confirmed-bg)}
+.pill.disputed{color:var(--disputed);background:var(--disputed-bg)}
+.pill.unclear{color:var(--unclear);background:var(--unclear-bg)}
+.pill.neutral{color:var(--muted);background:var(--soft);border-color:var(--line)}
+.pill.ink{color:#fff;background:var(--ink);border-color:var(--ink)}
+.btn{font:inherit;font-weight:700;padding:11px 18px;border-radius:7px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.big{font-size:1.1rem;padding:14px 24px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--muted);padding:12px 0}
+.alert{border:1px solid var(--disputed);border-left:6px solid var(--disputed);border-radius:8px;padding:12px 16px;margin:16px 0;background:var(--disputed-bg)}
+.alert strong{color:var(--disputed);display:block}
+.note{border:1px solid var(--unclear);border-left:6px solid var(--unclear);border-radius:8px;padding:10px 16px;margin:0 0 16px;background:var(--unclear-bg)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:8px;max-width:520px;z-index:10}
+/* decision bar */
+.decision{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin:18px 0 6px;padding:16px 18px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.decision .what{font-size:1.15rem;font-weight:700}
+.decision .why{color:var(--muted);font-size:.92rem}
+/* officer vs consumer */
+.compare{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
+.compare .head,.compare .item{display:grid;grid-template-columns:8px minmax(180px,1fr) minmax(260px,1.6fr) 120px;gap:16px;align-items:start;padding:12px 16px 12px 0}
+.compare .head{background:var(--soft);color:var(--muted);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .item{border-top:1px solid var(--line)}
+.bar{align-self:stretch;background:var(--line)}
 .item[data-o=confirmed] .bar{background:var(--confirmed)}
 .item[data-o=disputed] .bar{background:var(--disputed)}
 .item[data-o=unclear] .bar{background:var(--unclear)}
-.item q{display:block;color:var(--muted)}
-.outcome{font-weight:700;white-space:nowrap}
-.item[data-o=confirmed] .outcome{color:var(--confirmed)}
-.item[data-o=disputed] .outcome{color:var(--disputed)}
-.item[data-o=unclear] .outcome{color:var(--unclear)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.btn{font:inherit;font-weight:700;padding:10px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--panel);cursor:pointer}
-.btn.primary{background:var(--ink);color:#fff}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.transcript{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--paper)}
-.transcript p{margin:0 0 8px}
-.transcript b{display:inline-block;min-width:84px}
-.status{padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:14px}
-.empty{color:var(--muted);padding:24px 0}
-.alert{border:1px solid var(--disputed);border-left:6px solid var(--disputed);border-radius:8px;padding:10px 14px;margin:0 0 16px;color:var(--disputed);font-weight:700}
-.row .failed{color:var(--disputed);font-weight:700}
-dialog{border:1px solid var(--line);border-radius:10px;padding:20px 24px;max-width:380px;width:calc(100% - 32px);color:var(--ink);background:var(--panel)}
+.claim small,.said small{display:none;color:var(--muted);font-size:.85rem}
+.said q{display:block;font-size:1.05rem;quotes:"\201C" "\201D"}
+.said .en{color:var(--muted)}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.extras ul{margin:4px 0 0;padding-left:20px}
+.player{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.player audio{width:min(520px,100%)}
+.transcript{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
+.transcript p{margin:0 0 10px;display:grid;grid-template-columns:96px 1fr;gap:10px}
+.transcript b{color:var(--muted);font-size:.9rem;padding-top:2px}
+.transcript p.empty{display:block;padding:0}
+.transcript p.consumer b{color:var(--ink)}
+details summary{cursor:pointer;font-weight:700;margin-top:20px}
+/* live call */
+.mode{border:2px dashed var(--unclear);background:var(--unclear-bg);border-radius:8px;padding:10px 16px;margin-bottom:16px;font-weight:700}
+.livebar{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:12px 16px;border-radius:10px;background:var(--soft);border:1px solid var(--line);margin:16px 0}
+.livebar .k{color:var(--muted);font-size:.85rem;display:block}
+.livebar .v{font-weight:700;font-size:1.1rem}
+.state{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.state.live .dot{background:var(--disputed);animation:pulse 1.2s infinite}
+.state.connecting .dot{background:var(--unclear);animation:pulse .6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none!important}}
+.flag{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;opacity:0;transition:opacity .2s}
+.flag.show{opacity:1}
+.callgrid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);gap:24px;align-items:start}
+.check{display:flex;flex-direction:column;gap:10px}
+.citem{border:1px solid var(--line);border-left:8px solid var(--line);border-radius:8px;padding:12px 14px;transition:background .3s,border-color .3s}
+.citem .t{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.citem[data-o=confirmed]{border-left-color:var(--confirmed);background:var(--confirmed-bg)}
+.citem[data-o=disputed]{border-left-color:var(--disputed);background:var(--disputed-bg)}
+.citem[data-o=unclear]{border-left-color:var(--unclear);background:var(--unclear-bg)}
+.citem q{display:block;margin-top:4px}
+.citem .more{color:var(--muted);font-size:.9rem;margin-top:4px}
+.citem.flash{animation:flash 1s}
+@keyframes flash{0%{box-shadow:0 0 0 4px rgba(28,34,41,.35)}100%{box-shadow:0 0 0 0 rgba(28,34,41,0)}}
+.livetr{max-height:520px;min-height:240px}
+/* results */
+.lead{font-size:1.05rem;margin:0 0 20px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card .n{display:block;font-size:2.3rem;font-weight:700;line-height:1.15}
+.card .l{display:block;font-weight:700}
+.card .s{display:block;color:var(--muted);font-size:.85rem;margin-top:4px}
+.card.good .n{color:var(--confirmed)}
+.card .n.none{font-size:1.4rem;color:var(--muted);padding:10px 0 6px}
+.card.bad .n{color:var(--disputed)}
+.results h3{margin:28px 0 12px;font-size:1.1rem}
+.bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:170px 1fr 48px;gap:12px;align-items:center}
+.barrow .track{height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
+.barrow .fill{height:100%;background:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.foot{color:var(--muted);font-size:.9rem;margin-top:24px;max-width:1000px}
+dialog{border:1px solid var(--line);border-radius:10px;padding:24px 28px;max-width:420px;width:calc(100% - 32px);color:var(--ink);background:var(--panel)}
 dialog::backdrop{background:rgba(28,34,41,.45)}
 dialog label{display:block;margin:12px 0 4px;font-weight:700}
-dialog input{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
-.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:8px;max-width:420px}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.metric b{display:block;font-size:28px}
-.live{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.live.on .dot{background:var(--disputed);animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.3}}
-@media (prefers-reduced-motion:reduce){.live.on .dot{animation:none}}
+dialog input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+dialog .actions{margin-top:18px}
+@media (max-width:600px){.cards{grid-template-columns:1fr!important}.card .n{font-size:2rem}}
+@media (max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.callgrid{grid-template-columns:1fr}}
+@media (max-width:900px){
+  html{font-size:16px}
+  .toast{left:16px;right:16px;bottom:16px;max-width:none}
+  header{flex-wrap:wrap;padding:14px 16px;gap:8px 16px}nav{margin-left:0;width:100%}nav button{flex:1;padding:8px 6px}
+  main{padding:16px}
+  .grid{grid-template-columns:1fr}
+  .panel{padding:18px 16px}
+  .compare .head{display:none}
+  .claim small,.said small{display:block}
+  .compare .item{grid-template-columns:6px 1fr;padding-right:14px}
+  .compare .item>.said,.compare .item>.res{grid-column:2}
+  .extras,.two{grid-template-columns:1fr}
+  .barrow{grid-template-columns:110px 1fr 36px}
+  .transcript p{grid-template-columns:1fr;gap:0}
+}
 </style>
 </head>
 <body>
 <header>
   <h1>SAAKSHI</h1>
   <p>Closure verification for Velachery, Adyar and Tambaram sections</p>
-  <nav role="tablist">
+  <nav role="tablist" aria-label="Console">
     <button role="tab" aria-selected="true" data-tab="review">Review queue</button>
     <button role="tab" aria-selected="false" data-tab="calls">Test a call</button>
     <button role="tab" aria-selected="false" data-tab="metrics">Results</button>
@@ -84,26 +166,27 @@ dialog input{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--lin
 <main>
   <section id="review">
     <div class="grid">
-      <div>
-        <div class="actions" style="margin:0 0 12px"><button class="btn" id="bulk">Approve all clean confirmations</button></div>
+      <div class="list" id="reviewSide">
+        <h2 id="queueTitle">Waiting for review</h2>
+        <button class="btn" id="bulk">Close all fully confirmed</button>
         <div class="list" id="reviewList"></div>
       </div>
-      <div class="panel" id="reviewDetail"><p class="empty">Select a call to review what the consumer said about each item.</p></div>
+      <div class="panel" id="reviewDetail"><p class="empty">Pick a call on the left to see what the consumer said about each item.</p></div>
     </div>
   </section>
 
   <section id="calls" hidden>
     <div class="grid">
-      <div class="list" id="ticketList"></div>
-      <div class="panel" id="callPanel"><p class="empty">Pick a ticket, mark it resolved, and SAAKSHI calls you in the browser.</p></div>
+      <div class="list"><h2>Tickets</h2><div class="list" id="ticketList"></div></div>
+      <div class="panel" id="callPanel"><p class="empty">Pick a ticket. SAAKSHI then calls you in this browser and you answer as the consumer.</p></div>
     </div>
   </section>
 
-  <section id="metrics" hidden>
-    <div class="metrics" id="metricCards"></div>
+  <section id="metrics" class="results" hidden>
+    <div id="metricBody"></div>
   </section>
 </main>
-<div class="toast" id="toast" hidden role="status"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <dialog id="auth">
   <form method="dialog" id="authForm">
     <h2>Supervisor sign-in</h2>
@@ -115,154 +198,331 @@ dialog input{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--lin
 </dialog>
 
 <script>
-const $ = s => document.querySelector(s);
-const ACTION_TEXT = {CLOSE:"Close ticket", REOPEN_ITEMS:"Reopen open items", MARK_UNVERIFIED:"Mark unverified", URGENT_HUMAN:"Escalate now", CALLBACK_REQUESTED:"Approve staff callback"};
-const STATUS_TEXT = {OPEN:"Open", AWAITING_VERIFICATION:"Calling consumer", AWAITING_REVIEW:"Waiting for your review", CLOSED:"Closed", REOPENED:"Reopened", UNVERIFIED:"Unverified", ESCALATED:"Escalated"};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // 13 Indian languages + English. Keep in sync with LANG_NAMES in backend/app/prompt.py.
 const LANG = {ta:"Tamil", te:"Telugu", kn:"Kannada", ml:"Malayalam", hi:"Hindi", mr:"Marathi", bn:"Bengali", gu:"Gujarati",
   pa:"Punjabi", or:"Odia", ur:"Urdu", kok:"Konkani", mai:"Maithili", en:"English"};
+const TYPE = {PHASE_FAULT:"Phase fault", NO_SUPPLY:"No supply", METER_FAULT:"Meter fault", STREET_LIGHT:"Street light"};
+const STATUS = {OPEN:"Open", AWAITING_VERIFICATION:"Calling consumer", AWAITING_REVIEW:"Waiting for review", CLOSED:"Closed",
+  REOPENED:"Reopened", UNVERIFIED:"Unverified", ESCALATED:"Escalated"};
+const OUTCOME = {confirmed:"Confirmed", disputed:"Disputed", unclear:"Unclear", "not asked":"Not asked"};
+const ACTION = {
+  CLOSE:{btn:"Close ticket", tone:"confirmed", say:()=>"Close the ticket", why:()=>"The consumer confirmed every item."},
+  REOPEN_ITEMS:{btn:"Reopen for the crew", tone:"disputed", say:p=>`Reopen ${p.open_items.length} ${p.open_items.length===1?"item":"items"} for the crew`, why:()=>"The consumer disputed or could not confirm these items."},
+  MARK_UNVERIFIED:{btn:"Mark unverified", tone:"unclear", say:()=>"Mark unverified", why:p=>p.call_error?"The call did not finish.":"The consumer could not be asked about the work."},
+  URGENT_HUMAN:{btn:"Escalate now", tone:"disputed", say:()=>"Escalate to staff now", why:()=>"The consumer reported danger."},
+  CALLBACK_REQUESTED:{btn:"Approve staff callback", tone:"unclear", say:()=>"Arrange a staff callback", why:()=>"The consumer asked to speak to a person. The ticket stays open and nothing is reopened."},
+};
+const lang = c => LANG[c] || c || "Unknown";
+const tone = o => ({confirmed:"confirmed", disputed:"disputed", unclear:"unclear"}[o] || "neutral");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const when = iso => iso ? new Date(iso).toLocaleString("en-IN", {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}) : "";
+const narrow = () => matchMedia("(max-width: 900px)").matches;
 
-function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3500)}
-async function api(path, opts={}){const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})}});
-  const j=await r.json().catch(()=>({}));if(r.status===401)SUP=null;if(!r.ok)throw new Error(j.detail||r.statusText);return j}
+function toast(t, ms = 5000){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,ms)}
 
-/* supervisor name + passcode: asked once, held in memory for this tab only */
-let SUP=null, HEALTH={};
+/* errors in plain words: what happened, and what to do */
+function plain(status, detail){
+  if (status === 401) return "Wrong or missing supervisor passcode. Enter it again; ask the section office if you do not have it.";
+  if (status === 503 && /PASSCODE/.test(detail||"")) return "The server has no supervisor passcode set. Add SUPERVISOR_PASSCODE to backend/.env and restart the server.";
+  if (status === 409 && /changed since/.test(detail||"")) return "This ticket changed after the call, so the decision was not applied. Reload the queue and review the latest call.";
+  if (status === 409) return "This review was already decided. Reload the queue.";
+  if (status === 404) return "That item no longer exists. Reload the page.";
+  if (status === 400 && /Exotel/.test(detail||"")) return "Phone calls are not set up yet. Add the EXOTEL_ settings to backend/.env, or use the browser call.";
+  return detail || `The server returned an error (${status}). Check the server log and try again.`;
+}
+async function api(path, opts = {}){
+  let r;
+  try { r = await fetch(path, {...opts, headers:{"Content-Type":"application/json", ...(opts.headers||{})}}); }
+  catch { throw new Error("Cannot reach the SAAKSHI server. Check it is running, then reload this page."); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) SUP = null;
+  if (!r.ok) throw new Error(plain(r.status, j.detail));
+  return j;
+}
+
+/* supervisor name and passcode: asked once, kept in memory for this tab only */
+let SUP = null, HEALTH = {}, SCEN = [];
 function signIn(){
-  if(SUP)return Promise.resolve(SUP);
-  const d=$("#auth");d.returnValue="";$("#supPass").value="";
-  return new Promise(res=>{d.onclose=()=>{
-    if(d.returnValue==="ok"&&$("#supName").value.trim()&&$("#supPass").value){SUP={name:$("#supName").value.trim(),pass:$("#supPass").value};res(SUP)}else res(null)};d.showModal()});
+  if (SUP) return Promise.resolve(SUP);
+  const d = $("#auth"); d.returnValue = ""; $("#supPass").value = "";
+  return new Promise(res => { d.onclose = () => {
+    if (d.returnValue === "ok" && $("#supName").value.trim() && $("#supPass").value) { SUP = {name:$("#supName").value.trim(), pass:$("#supPass").value}; res(SUP); }
+    else res(null); }; d.showModal(); });
 }
 async function supApi(path, body){
-  const s=await signIn();if(!s)throw new Error("Sign-in cancelled");
-  return api(path,{method:"POST",headers:{"X-Supervisor-Passcode":s.pass},body:JSON.stringify({decision:"approve",supervisor:s.name,...body})});
+  const s = await signIn(); if (!s) throw new Error("Sign-in cancelled. Nothing was changed.");
+  return api(path, {method:"POST", headers:{"X-Supervisor-Passcode":s.pass}, body:JSON.stringify({decision:"approve", supervisor:s.name, ...body})});
 }
-function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
-  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==b.dataset.tab);
-  ({review:loadReviews,calls:loadTickets,metrics:loadMetrics})[b.dataset.tab]();
-});
+function showTab(name){
+  $$("nav button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === name));
+  $$("main section").forEach(s => s.hidden = s.id !== name);
+  return ({review:loadReviews, calls:loadTickets, metrics:loadMetrics})[name]();
+}
+$$("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
-/* ---------- review queue ---------- */
-let reviews=[];
+/* ================= review queue ================= */
+let reviews = [];
 async function loadReviews(){
-  reviews=await api("/api/reviews?status=PENDING");
-  const list=$("#reviewList");
-  list.innerHTML=reviews.length?"":'<p class="empty">No calls are waiting for review.</p>';
-  reviews.forEach((r,i)=>{
-    const b=document.createElement("button");b.className="row";
-    b.innerHTML=`<strong>${esc(r.ticket_id)} · ${esc(r.ticket.type.replace("_"," ").toLowerCase())}</strong><span>${r.proposal.call_error?'<span class="failed">Call failed</span>':esc(ACTION_TEXT[r.proposal.action])} · ${esc(LANG[r.call?.language_used]||r.call?.language_used||"")}</span>`;
-    b.onclick=()=>{list.querySelectorAll(".row").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true");showReview(r)};
+  try { reviews = await api("/api/reviews?status=PENDING"); } catch (e) { return toast(e.message); }
+  $("#queueTitle").textContent = `Waiting for review (${reviews.length})`;
+  const clean = reviews.filter(r => r.proposal.clean).length;
+  $("#bulk").textContent = `Close all fully confirmed (${clean})`; $("#bulk").disabled = !clean;
+  const list = $("#reviewList");
+  list.innerHTML = reviews.length ? "" : '<p class="empty">No calls are waiting for review.</p>';
+  reviews.forEach(r => {
+    const a = ACTION[r.proposal.action], b = document.createElement("button");
+    b.className = "row";
+    b.innerHTML = `<span class="top"><strong>${esc(r.ticket_id)}</strong><span class="pill ${r.proposal.call_error ? "disputed" : a.tone}">${r.proposal.call_error ? "Call failed" : esc(a.btn)}</span></span>
+      <span class="sub"><span>${esc(r.ticket.consumer_name)}</span><span>${esc(TYPE[r.ticket.type]||r.ticket.type)}</span><span>${esc(lang(r.call?.language_used || r.ticket.language))}</span></span>`;
+    b.onclick = () => { list.querySelectorAll(".row").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current","true"); showReview(r); };
     list.appendChild(b);
   });
 }
+
 function showReview(r){
-  const c=r.call||{}, ev=c.evidence||{};
-  const items=c.checklist?.items||(c.tool_log||[]).find(x=>x.tool==="get_checklist")?.result?.items||Object.keys(ev).map(k=>({key:k,label:k}));
-  const rows=items.map(it=>{const e=ev[it.key]||{};return `<div class="item" data-o="${e.outcome||""}"><span class="bar"></span>
-    <div><strong>${esc(it.label)}</strong>${e.consumer_said?`<q>${esc(e.consumer_said)}</q>`:""}<span>${esc(e.summary_en||"No answer recorded")}</span></div>
-    <span class="outcome">${esc(e.outcome||"not asked")}</span></div>`}).join("");
-  const fu=(r.proposal.followups||[]).map(f=>`<li>${esc(f.description)}${f.location_hint?` at ${esc(f.location_hint)}`:""}</li>`).join("");
-  const corr=(c.corrections||[]).map(x=>`<li>${esc(x.field)}: ${esc(x.old)} → ${esc(x.new)}</li>`).join("");
-  const tr=(c.transcript||[]).map(t=>`<p><b>${t.role==="agent"?"SAAKSHI":"Consumer"}</b>${esc(t.text)}</p>`).join("");
-  $("#reviewDetail").innerHTML=`<h2>${esc(r.ticket_id)} · ${esc(r.ticket.consumer_name)}</h2>
-    ${r.proposal.call_error?`<p class="alert" role="alert">Call failed: ${esc(r.proposal.call_error)}</p>`:""}
-    <p class="meta">${esc(r.ticket.section)} section · officer reported "${esc(r.ticket.officer_note)}" · proposed: <strong>${esc(ACTION_TEXT[r.proposal.action])}</strong></p>
-    <div class="items">${rows}</div>
-    ${r.proposal.callback?`<h3>Consumer asked for a person</h3><p>${esc(r.proposal.callback.reason)}${r.proposal.callback.language?` (${esc(LANG[r.proposal.callback.language]||r.proposal.callback.language)})`:""}. Approving schedules a staff callback; the ticket stays open and nothing is reopened.</p>`:""}
-    ${fu?`<h3>Follow-up SAAKSHI drafted</h3><ul>${fu}</ul>`:""}
-    ${corr?`<h3>Corrections from the consumer</h3><ul>${corr}</ul>`:""}
-    ${c.summary_en?`<h3>Call summary</h3><p>${esc(c.summary_en)}</p>`:""}
-    <h3>Transcript</h3><div class="transcript">${tr||'<p class="empty">No transcript.</p>'}</div>
-    <p class="meta">Checklist source: ${esc((r.proposal.sources||[]).map(s=>s.doc_id+" "+s.version).join(", "))}</p>
-    <div class="actions"><button class="btn primary" id="approve">${esc(ACTION_TEXT[r.proposal.action])}</button><button class="btn" id="reject">Reject and keep open</button></div>`;
-  $("#approve").onclick=()=>decide(r,"approve");
-  $("#reject").onclick=()=>decide(r,"reject");
+  const c = r.call || {}, ev = c.evidence || {}, p = r.proposal, a = ACTION[p.action], t = r.ticket;
+  const code = c.language_used || t.language;
+  const items = c.checklist?.items || Object.keys(p.items || ev).map(k => ({key:k, label:k}));
+  const rows = items.map(it => {
+    const e = ev[it.key] || {}, o = e.outcome || "not asked";
+    return `<div class="item" data-o="${esc(o)}"><span class="bar"></span>
+      <div class="claim"><small>Officer marked done</small><strong>${esc(it.label)}</strong></div>
+      <div class="said"><small>Consumer said</small>${e.consumer_said ? `<q lang="${esc(code)}">${esc(e.consumer_said)}</q>` : ""}<span class="en">${esc(e.summary_en || "Not asked on this call")}</span></div>
+      <div class="res"><span class="pill ${tone(o)}">${esc(OUTCOME[o] || o)}</span></div></div>`;
+  }).join("");
+  const fu = (p.followups || []).map(f => `<li>${esc(f.description)}${f.location_hint ? `, at ${esc(f.location_hint)}` : ""}</li>`).join("");
+  const corr = (c.corrections || []).map(x => `<li>${esc(x.field)}: ${x.old ? `${esc(x.old)} changed to ` : ""}<strong>${esc(x.new)}</strong></li>`).join("");
+  const tr = (c.transcript || []).map(x => `<p class="${x.role}"><b>${x.role === "agent" ? "SAAKSHI" : "Consumer"}</b><span lang="${x.role === "consumer" ? esc(code) : esc(code)}">${esc(x.text)}</span></p>`).join("");
+  $("#reviewDetail").innerHTML = `
+    ${c.scripted ? '<p class="mode">Scripted test call (dev). Not a real Gemini call.</p>' : ""}
+    <h2>${esc(r.ticket_id)}: ${esc(t.consumer_name)}</h2>
+    <dl class="facts"><div><dt>Complaint</dt><dd>${esc(TYPE[t.type]||t.type)}</dd></div><div><dt>Section</dt><dd>${esc(t.section)}</dd></div>
+      <div><dt>Spoke</dt><dd>${esc(c.language_detected || lang(code))}</dd></div><div><dt>Called</dt><dd>${esc(when(c.started_at))}</dd></div></dl>
+    ${p.call_error ? `<div class="alert" role="alert"><strong>Call failed</strong>${esc(p.call_error_explained || "The call stopped because of an error.")}<details style="margin-top:6px"><summary style="margin:0;font-weight:400;font-size:.9rem">Technical detail</summary><small class="meta">${esc(p.call_error.slice(0, 240))}${p.call_error.length > 240 ? "…" : ""}</small></details></div>` : ""}
+    <div class="decision">
+      <div><div class="what">SAAKSHI proposes: ${esc(a.say(p))}</div><div class="why">${esc(a.why(p))} Nothing changes until you decide.</div></div>
+      <div class="actions"><button class="btn primary big" id="approve">${esc(a.btn)}</button><button class="btn" id="reject">Reject, keep open</button></div>
+    </div>
+    <p class="meta" style="margin-top:14px">Field officer reported: <strong>${esc(t.officer_note)}</strong></p>
+    <div class="compare"><div class="head"><span></span><span>Officer's claim</span><span>Consumer's answer</span><span>Result</span></div>${rows}</div>
+    ${(fu || corr || p.callback) ? `<div class="extras">
+      ${p.callback ? `<div><h3>Asked for a person</h3><p>${esc(p.callback.reason)}${p.callback.language ? `, in ${esc(lang(p.callback.language))}` : ""}.</p></div>` : ""}
+      ${corr ? `<div><h3>Consumer corrected</h3><ul>${corr}</ul></div>` : ""}
+      ${fu ? `<div><h3>Follow-up drafted for the crew</h3><ul>${fu}</ul></div>` : ""}</div>` : ""}
+    <div class="player">${c.recording ? `<strong>Call recording</strong><audio controls preload="none" src="/api/calls/${esc(c.id)}/audio"></audio><span class="meta">Consumer on the left channel, SAAKSHI on the right</span>` : '<span class="meta">No recording for this call.</span>'}</div>
+    <details ${narrow() ? "" : "open"}><summary>Transcript</summary><div class="transcript" style="margin-top:10px">${tr || '<p class="empty">No transcript.</p>'}</div></details>
+    <p class="meta" style="margin-top:14px">Checklist source: ${esc((p.sources||[]).map(s => `${s.doc_id} ${s.version}`).join(", "))}</p>`;
+  $("#approve").onclick = () => decide(r, "approve");
+  $("#reject").onclick = () => decide(r, "reject");
+  if (narrow()) $("#reviewDetail").scrollIntoView({behavior:"smooth"});
 }
-async function decide(r,d){
-  try{await supApi(`/api/reviews/${r.id}/decision`,{decision:d});
-    toast(d==="approve"?`${ACTION_TEXT[r.proposal.action]}: ${r.ticket_id} updated`:`Rejected: ${r.ticket_id} stays open`);
-    $("#reviewDetail").innerHTML='<p class="empty">Select a call to review what the consumer said about each item.</p>';loadReviews();
-  }catch(e){toast(e.message)}
+async function openReview(id){
+  showTab("review");
+  await loadReviews();
+  const i = reviews.findIndex(r => r.id === id);
+  if (i >= 0) $$("#reviewList .row")[i].click();
 }
-$("#bulk").onclick=async()=>{try{const j=await supApi("/api/reviews/bulk-approve-clean",{});
-  const skip=j.skipped.map(x=>`${x.ticket_id} (${x.reason})`).join("; ");
-  toast(`Closed ${j.approved.length} fully confirmed tickets`+(j.skipped.length?`. Skipped ${j.skipped.length}: ${skip}`:""));loadReviews()}catch(e){toast(e.message)}};
+async function decide(r, d){
+  try {
+    await supApi(`/api/reviews/${r.id}/decision`, {decision:d});
+    toast(d === "approve" ? `${r.ticket_id}: ${ACTION[r.proposal.action].btn} done. Approved by ${SUP.name}.` : `${r.ticket_id}: rejected. The ticket stays open.`);
+    $("#reviewDetail").innerHTML = '<p class="empty">Pick a call on the left to see what the consumer said about each item.</p>';
+    loadReviews();
+  } catch (e) { toast(e.message); }
+}
+$("#bulk").onclick = async () => {
+  try {
+    const j = await supApi("/api/reviews/bulk-approve-clean", {});
+    const skip = j.skipped.map(x => `${x.ticket_id} changed after its call`).join("; ");
+    toast(`Closed ${j.approved.length} fully confirmed ${j.approved.length === 1 ? "ticket" : "tickets"}.` + (j.skipped.length ? ` Skipped ${skip}; review those one by one.` : ""));
+    loadReviews();
+  } catch (e) { toast(e.message); }
+};
 
-/* ---------- test calls ---------- */
+/* ================= test a call ================= */
+let tickets = [], current = null, live = null;
 async function loadTickets(){
-  const ts=await api("/api/tickets"), list=$("#ticketList");list.innerHTML="";
-  ts.forEach(t=>{const b=document.createElement("button");b.className="row";
-    b.innerHTML=`<strong>${esc(t.id)} · ${esc(t.consumer_name)}</strong><span>${esc(LANG[t.language]||t.language)} · ${esc(STATUS_TEXT[t.status]||t.status)}</span>`;
-    b.onclick=()=>{list.querySelectorAll(".row").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true");showTicket(t)};list.appendChild(b)});
-}
-function showTicket(t){
-  $("#callPanel").innerHTML=`<h2>${esc(t.id)} · ${esc(t.type.replace("_"," ").toLowerCase())}</h2>
-    <p class="meta">${esc(t.address_hint)} · ${esc(t.section)} · consumer speaks ${esc(LANG[t.language]||t.language)}</p>
-    <p>Officer note: ${esc(t.officer_note)}</p>
-    <div class="actions"><button class="btn primary" id="start" ${t.status!=="OPEN"?"disabled":""}>Mark resolved and call me</button>
-    <button class="btn" id="hang" disabled>Hang up</button>
-    <button class="btn" id="phone" ${t.status!=="OPEN"?"disabled":""}>Mark resolved and phone the consumer</button>
-    ${HEALTH.dev_tools?'<button class="btn" id="reset" title="Dev only: set this ticket back to Open">Reset ticket (dev)</button>':""}</div>
-    <div class="live" id="live"><span class="dot"></span><span id="liveText">Not on a call</span></div>
-    <h3>Live transcript</h3><div class="transcript" id="liveTr"></div>`;
-  $("#start").onclick=()=>startCall(t);
-  if($("#reset"))$("#reset").onclick=async()=>{try{const nt=await supApi(`/api/dev/tickets/${t.id}/reset`,{});toast(`${t.id} is open again`);await loadTickets();showTicket(nt)}catch(e){toast(e.message)}};
-  $("#phone").onclick=async()=>{try{await api(`/api/tickets/${t.id}/resolve`,{method:"POST",body:JSON.stringify({channel:"phone"})});toast("Calling the consumer through Exotel")}catch(e){toast(e.message)}};
+  try { tickets = await api("/api/tickets"); } catch (e) { return toast(e.message); }
+  const list = $("#ticketList"); list.innerHTML = "";
+  tickets.forEach(t => {
+    const b = document.createElement("button"); b.className = "row";
+    if (current && current.id === t.id) b.setAttribute("aria-current", "true");
+    b.innerHTML = `<span class="top"><strong>${esc(t.id)}</strong><span class="pill ${t.status === "OPEN" ? "neutral" : "ink"}">${esc(STATUS[t.status]||t.status)}</span></span>
+      <span class="sub"><span>${esc(t.consumer_name)}</span><span>${esc(TYPE[t.type]||t.type)}</span><span>${esc(lang(t.language))}</span></span>`;
+    b.onclick = () => { if (live) return toast("Finish or hang up the current call first."); list.querySelectorAll(".row").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current","true"); showTicket(t); };
+    list.appendChild(b);
+  });
 }
 
-let ws, actx, micStream, node, playHead=0, sources=[];
-const WORKLET=`class Down extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.acc=[];}
+async function showTicket(t){
+  current = t;
+  let checklist = {items:[]};
+  try { checklist = await api(`/api/tickets/${t.id}/checklist`); } catch {}
+  const scen = SCEN.filter(s => s.ticket === t.id);
+  const open = t.status === "OPEN";
+  $("#callPanel").innerHTML = `
+    ${HEALTH.live === "scripted" ? '<p class="mode">Scripted test mode (dev): the agent is a script, not Gemini. Do not record the demo in this mode.</p>' : ""}
+    <h2>${esc(t.id)}: ${esc(TYPE[t.type]||t.type)}</h2>
+    <dl class="facts"><div><dt>Consumer</dt><dd>${esc(t.consumer_name)}</dd></div><div><dt>Speaks</dt><dd>${esc(lang(t.language))}</dd></div>
+      <div><dt>Section</dt><dd>${esc(t.section)}</dd></div><div><dt>Address</dt><dd>${esc(t.address_hint)}</dd></div><div><dt>Status</dt><dd id="tStatus">${esc(STATUS[t.status]||t.status)}</dd></div></dl>
+    <p class="meta" style="margin-top:10px">Field officer reported: <strong>${esc(t.officer_note)}</strong></p>
+    ${open ? "" : `<div class="note">This ticket is ${esc((STATUS[t.status]||t.status).toLowerCase())}. ${HEALTH.dev_tools ? "Reset it to test it again." : "Pick an open ticket to test a call."}</div>`}
+    ${scen.length ? `<div id="scenBox"><label for="scen" style="display:block;font-weight:700;margin-top:16px">Eval scenario (optional)</label>
+      <select id="scen"><option value="">None: a free test call</option>${scen.map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
+    <div class="actions" style="margin-top:16px">
+      <button class="btn primary big" id="start" ${open ? "" : "disabled"}>Start browser call</button>
+      <button class="btn" id="hang" hidden>Hang up</button>
+      <button class="btn primary big" id="toReview" hidden>Review this call</button>
+      <button class="btn" id="phone" ${open ? "" : "disabled"}>Phone the consumer</button>
+      ${HEALTH.dev_tools ? '<button class="btn" id="reset" title="Dev only: set this ticket back to Open">Reset ticket (dev)</button>' : ""}
+    </div>
+    <div class="livebar" id="livebar" hidden>
+      <div class="state" id="state"><span class="dot"></span><span id="stateText">Connecting</span></div>
+      <div><span class="k">Call time</span><span class="v" id="clock">0:00</span></div>
+      <div><span class="k">Language heard</span><span class="v" id="langHeard">Listening</span></div>
+      <div><span class="k">Last reply, measured at server</span><span class="v" id="lastReply">None yet</span></div>
+      <span class="flag" id="flag" role="status"></span>
+    </div>
+    <div class="callgrid" style="margin-top:18px">
+      <div><h3 style="margin-top:0">Checklist</h3><div class="check" id="check">${checklist.items.map(i => `
+        <div class="citem" id="ci-${esc(i.key)}" data-o=""><div class="t"><strong>${esc(i.label)}</strong><span class="pill neutral">Waiting</span></div>
+        <div class="more">${esc(i.question_hint)}</div></div>`).join("")}</div>
+        <div id="liveExtras"></div></div>
+      <div><h3 style="margin-top:0">Live transcript</h3><div class="transcript livetr" id="liveTr"><p class="empty" id="trEmpty">The transcript appears here during the call.</p></div></div>
+    </div>`;
+  $("#start").onclick = () => startCall(t);
+  $("#phone").onclick = async () => { try { await api(`/api/tickets/${t.id}/resolve`, {method:"POST", body:JSON.stringify({channel:"phone"})}); toast("Calling the consumer through Exotel."); loadTickets(); } catch (e) { toast(e.message); } };
+  if ($("#reset")) $("#reset").onclick = async () => { try { const nt = await supApi(`/api/dev/tickets/${t.id}/reset`, {}); toast(`${t.id} is open again.`); await loadTickets(); showTicket(nt); } catch (e) { toast(e.message); } };
+  if (narrow()) $("#callPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function setItem(key, outcome, quote, summary){
+  const el = document.getElementById(`ci-${key}`); if (!el) return;
+  el.dataset.o = outcome;
+  el.querySelector(".pill").className = `pill ${tone(outcome)}`; el.querySelector(".pill").textContent = OUTCOME[outcome] || outcome;
+  el.querySelector(".more").innerHTML = `${quote ? `<q lang="${esc(current.language)}">${esc(quote)}</q>` : ""}${esc(summary || "")}`;
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+function addExtra(html){ const d = document.createElement("div"); d.className = "note"; d.style.marginTop = "12px"; d.innerHTML = html; $("#liveExtras").appendChild(d); }
+function flag(text){ const f = $("#flag"); f.textContent = text; f.classList.add("show"); clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove("show"), 3500); }
+function setState(kind, text){ $("#state").className = `state ${kind}`; $("#stateText").textContent = text; }
+
+let ws, actx, micStream, node, playHead = 0, sources = [], clockTimer, ended = false;
+const WORKLET = `class Down extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.acc=[];}
 process(i){const ch=i[0][0];if(!ch)return true;for(let k=0;k<ch.length;k+=this.r){this.acc.push(Math.max(-1,Math.min(1,ch[Math.floor(k)])));}
 if(this.acc.length>=1600){const o=new Int16Array(this.acc.splice(0,1600).map(v=>v*32767));this.port.postMessage(o.buffer,[o.buffer]);}return true}}
 registerProcessor("down",Down);`;
 
 async function startCall(t){
-  try{await api(`/api/tickets/${t.id}/resolve`,{method:"POST",body:JSON.stringify({channel:"browser"})})}catch(e){return toast(e.message)}
-  actx=new AudioContext();
-  await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:"text/javascript"})));
-  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,channelCount:1}});
-  const src=actx.createMediaStreamSource(micStream);node=new AudioWorkletNode(actx,"down");src.connect(node);
-  const proto=location.protocol==="https:"?"wss":"ws";
-  ws=new WebSocket(`${proto}://${location.host}/ws/browser?ticket=${encodeURIComponent(t.id)}`);ws.binaryType="arraybuffer";
-  node.port.onmessage=e=>{if(ws.readyState===1)ws.send(e.data)};
-  ws.onmessage=e=>{if(typeof e.data!=="string")return play(e.data);const m=JSON.parse(e.data);
-    if(m.type==="clear")stopPlayback();
-    if(m.type==="transcript"){const tr=$("#liveTr");const last=tr.lastElementChild;const who=m.role==="agent"?"SAAKSHI":"Consumer";
-      if(last&&last.dataset.role===m.role)last.lastChild.textContent+=m.text;else{const p=document.createElement("p");p.dataset.role=m.role;p.innerHTML=`<b>${who}</b>`;p.append(document.createTextNode(m.text));tr.append(p)}tr.scrollTop=tr.scrollHeight}
-    if(m.type==="ended"){endCall();toast(m.error?`Call failed: ${m.error}`:"Call finished. It is now in the review queue.")}};
-  ws.onclose=()=>{if(micStream)endCall()};
-  $("#live").classList.add("on");$("#liveText").textContent="On a call with SAAKSHI. Speak as the consumer.";
-  $("#start").disabled=true;$("#hang").disabled=false;$("#hang").onclick=()=>{ws.send(JSON.stringify({type:"hangup"}))};
+  // microphone first, so a blocked mic never leaves the ticket stuck in "Calling consumer"
+  try { micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, channelCount:1}}); }
+  catch (e) {
+    return toast(e.name === "NotAllowedError" ? "Microphone is blocked. Allow microphone access for this site in the browser's address bar, then start the call again."
+      : e.name === "NotFoundError" ? "No microphone found. Connect one, then start the call again." : `Could not open the microphone (${e.name}). Check your audio settings and try again.`, 8000);
+  }
+  try { await api(`/api/tickets/${t.id}/resolve`, {method:"POST", body:JSON.stringify({channel:"browser"})}); }
+  catch (e) { micStream.getTracks().forEach(x => x.stop()); micStream = null; return toast(e.message); }
+  live = t; ended = false;
+  actx = new AudioContext();
+  await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], {type:"text/javascript"})));
+  const src = actx.createMediaStreamSource(micStream); node = new AudioWorkletNode(actx, "down"); src.connect(node);
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const scen = $("#scen")?.value || "";
+  ws = new WebSocket(`${proto}://${location.host}/ws/browser?ticket=${encodeURIComponent(t.id)}${scen ? `&scenario=${encodeURIComponent(scen)}` : ""}`);
+  ws.binaryType = "arraybuffer";
+  node.port.onmessage = e => { if (ws.readyState === 1) ws.send(e.data); };
+  ws.onmessage = e => { if (typeof e.data !== "string") return play(e.data); onEvent(JSON.parse(e.data)); };
+  ws.onclose = () => { if (!ended) { endCall(); toast("Lost the connection to the server during the call. Check the server is running, then reset the ticket and call again.", 8000); } };
+  $("#livebar").hidden = false; if ($("#scenBox")) $("#scenBox").hidden = true; $("#start").hidden = true; $("#phone").hidden = true; if ($("#reset")) $("#reset").hidden = true;
+  $("#hang").hidden = false; $("#hang").onclick = () => { if (ws.readyState === 1) ws.send(JSON.stringify({type:"hangup"})); };
+  $("#liveTr").innerHTML = ""; setState("connecting", "Connecting");
+  const t0 = Date.now(); clockTimer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $("#clock").textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }, 500);
+}
+
+function onEvent(m){
+  if (m.type === "status") setState(m.state === "live" ? "live" : "connecting", m.state === "live" ? (m.scripted ? "On a scripted test call" : "On a call with SAAKSHI") : "Connecting to Gemini");
+  if (m.type === "clear") stopPlayback();
+  if (m.type === "transcript") {
+    const tr = $("#liveTr"), last = tr.lastElementChild;
+    if (last && last.dataset.role === m.role) last.lastChild.textContent += m.text;
+    else { const p = document.createElement("p"); p.dataset.role = m.role; p.className = m.role; p.innerHTML = `<b>${m.role === "agent" ? "SAAKSHI" : "Consumer"}</b>`;
+      const sp = document.createElement("span"); sp.lang = current.language; sp.textContent = m.text; p.append(sp); tr.append(p); }
+    tr.scrollTop = tr.scrollHeight;
+  }
+  if (m.type === "evidence") setItem(m.item_key, m.outcome, m.consumer_said, m.summary_en);
+  if (m.type === "correction") addExtra(`<strong>Consumer corrected ${esc(m.field)}:</strong> ${m.old ? `${esc(m.old)} changed to ` : ""}${esc(m.new)}`);
+  if (m.type === "followup") addExtra(`<strong>Follow-up drafted:</strong> ${esc(m.description)}${m.location_hint ? `, at ${esc(m.location_hint)}` : ""}`);
+  if (m.type === "handoff") addExtra(`<strong>${m.urgent ? "Danger reported: escalating to staff" : "Consumer asked for a person"}:</strong> ${esc(m.reason)}`);
+  if (m.type === "language") $("#langHeard").textContent = m.label;
+  if (m.type === "reply") $("#lastReply").textContent = `${m.ms} ms`;
+  if (m.type === "bargein") flag(m.ms != null ? `Interrupted: agent stopped in ${m.ms} ms` : "Interrupted: agent stopped");
+  if (m.type === "submitted") setState("live", "Wrapping up");
+  if (m.type === "ended") {
+    ended = true; endCall();
+    setState("", m.error ? "Call failed" : "Call ended");
+    if ($("#tStatus")) $("#tStatus").textContent = STATUS.AWAITING_REVIEW;
+    if (m.review_id && $("#toReview")) { $("#toReview").hidden = false; $("#toReview").onclick = () => openReview(m.review_id); }
+    if (m.error) addExtra(`<strong>Call failed.</strong> ${esc(m.error_explained || m.error)}`);
+    toast(m.error ? "Call failed. What to do is shown under the checklist." : "Call finished. It is now in the review queue for a supervisor.", 6000);
+  }
 }
 function play(buf){
-  const pcm=new Int16Array(buf), f=new Float32Array(pcm.length);for(let i=0;i<pcm.length;i++)f[i]=pcm[i]/32768;
-  const b=actx.createBuffer(1,f.length,24000);b.copyToChannel(f,0);const s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);
-  playHead=Math.max(playHead,actx.currentTime);s.start(playHead);playHead+=b.duration;sources.push(s);s.onended=()=>sources=sources.filter(x=>x!==s);
+  if (!actx) return;
+  const pcm = new Int16Array(buf), f = new Float32Array(pcm.length); for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 32768;
+  const b = actx.createBuffer(1, f.length, 24000); b.copyToChannel(f, 0); const s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination);
+  playHead = Math.max(playHead, actx.currentTime); s.start(playHead); playHead += b.duration; sources.push(s); s.onended = () => sources = sources.filter(x => x !== s);
 }
-function stopPlayback(){sources.forEach(s=>{try{s.stop()}catch{}});sources=[];playHead=actx?actx.currentTime:0}
-function endCall(){stopPlayback();micStream?.getTracks().forEach(t=>t.stop());micStream=null;actx?.close();actx=null;
-  if(ws&&ws.readyState<2)ws.close();$("#live")?.classList.remove("on");
-  if($("#liveText"))$("#liveText").textContent="Call ended";if($("#hang"))$("#hang").disabled=true;loadTickets()}
+function stopPlayback(){ sources.forEach(s => { try { s.stop(); } catch {} }); sources = []; playHead = actx ? actx.currentTime : 0; }
+function endCall(){
+  stopPlayback(); micStream?.getTracks().forEach(t => t.stop()); micStream = null; actx?.close(); actx = null;
+  if (ws && ws.readyState < 2) ws.close();
+  clearInterval(clockTimer); live = null;
+  if ($("#hang")) $("#hang").hidden = true;
+  loadTickets();
+}
 
-/* ---------- results ---------- */
+/* ================= results ================= */
 async function loadMetrics(){
-  const m=await api("/api/metrics");
-  const card=(v,l)=>`<div class="panel metric"><b>${v??"–"}</b>${l}</div>`;
-  $("#metricCards").innerHTML=card(m.calls,"verification calls")+card(m.latency_p50_ms!=null?m.latency_p50_ms+" ms":null,"median reply time")+
-    card(m.latency_p95_ms!=null?m.latency_p95_ms+" ms":null,"95th percentile reply time")+
-    card(m.bargein_p50_ms!=null?m.bargein_p50_ms+" ms":null,`median barge-in stop (${m.bargein_samples} interruptions)`)+
-    card(m.bargein_p95_ms!=null?m.bargein_p95_ms+" ms":null,"95th percentile barge-in stop")+
-    card(m.false_cutoffs,"false cut-offs (agent stopped, no consumer words)")+
-    card(m.failed_calls,"failed calls")+
-    Object.entries(m.outcomes).map(([k,v])=>card(v,ACTION_TEXT[k].toLowerCase()+" proposals")).join("")+
-    Object.entries(m.languages).map(([k,v])=>card(v,"calls in "+(LANG[k]||k))).join("");
+  const incl = new URLSearchParams(location.search).has("include_scripted");
+  let m; try { m = await api(`/api/metrics${incl ? "?include_scripted=true" : ""}`); } catch (e) { return toast(e.message); }
+  const ms = v => v == null ? "No data" : `${v} ms`;
+  const card = (n, l, s, cls = "") => `<div class="card ${cls}"><span class="n ${n === "No data" ? "none" : ""}">${n === "No data" ? "Not measured yet" : n}</span><span class="l">${l}</span><span class="s">${s}</span></div>`;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const L = m.labelled;
+  const langs = Object.entries(m.languages).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...langs.map(x => x[1]));
+  const outs = Object.entries(m.outcomes);
+  $("#metricBody").innerHTML = `
+    ${incl ? `<p class="mode">Includes ${plural(m.scripted_calls, "scripted test call", "scripted test calls")}. These are not real measurements. Remove ?include_scripted from the address before recording.</p>` : ""}
+    <h2>Results</h2>
+    <p class="lead">From ${plural(m.calls, "call", "calls")}${m.failed_calls ? `, ${m.failed_calls} of which failed` : ""}. Timings are measured at the server, so the phone network adds a little on top. ${incl ? "" : "Scripted test calls are left out."}</p>
+    <h3>Speed</h3>
+    <div class="cards">
+      ${card(ms(m.latency_p50_ms), "Reply time, median", `End of consumer speech to agent's first audio. Measured at server, ${plural(m.latency_samples, "reply", "replies")}.`)}
+      ${card(ms(m.latency_p95_ms), "Reply time, 95th percentile", "Measured at server.")}
+      ${card(ms(m.bargein_p50_ms), "Barge-in stop, median", `Consumer starts talking to agent audio stopped. Measured at server, ${plural(m.bargein_samples, "interruption", "interruptions")}.`)}
+      ${card(ms(m.bargein_p95_ms), "Barge-in stop, 95th percentile", "Measured at server.")}
+    </div>
+    <h3>Accuracy</h3>
+    <div class="cards">
+      ${card(L.calls ? L.false_confirmations : "No data", "False confirmations", L.calls ? `Item marked confirmed when the labelled answer was not. ${L.items} labelled items across ${L.calls} scenario calls.` : "Tag calls with an eval scenario to count these.", L.calls ? (L.false_confirmations ? "bad" : "good") : "")}
+      ${card(L.holdout_calls ? L.holdout_false_confirmations : "No data", "False confirmations, held-out", L.holdout_calls ? `${L.holdout_calls} held-out calls, never used for tuning.` : "Run the held-out scenarios to fill this in.", L.holdout_calls ? (L.holdout_false_confirmations ? "bad" : "good") : "")}
+      ${card(m.false_cutoffs, "False cut-offs", "Agent stopped and no consumer words followed (noise). Measured at server.", m.false_cutoffs ? "bad" : "")}
+      ${card(m.failed_calls, "Failed calls", "Calls that ended on an error.", m.failed_calls ? "bad" : "")}
+    </div>
+    <div class="two">
+      <div><h3>Calls by language</h3><div class="card"><div class="bars">${langs.length ? langs.map(([k, v]) => `<div class="barrow"><span>${esc(lang(k))}</span><span class="track"><span class="fill" style="display:block;width:${v / max * 100}%"></span></span><strong>${v}</strong></div>`).join("") : '<p class="empty">No calls yet.</p>'}</div></div></div>
+      <div><h3>Proposed outcomes</h3><div class="card"><div class="bars">${outs.length ? outs.map(([k, v]) => `<div class="barrow"><span>${esc(ACTION[k]?.btn || k)}</span><span class="track"><span class="fill" style="display:block;width:${v / Math.max(1, ...outs.map(x => x[1])) * 100}%"></span></span><strong>${v}</strong></div>`).join("") : '<p class="empty">No calls yet.</p>'}</div></div></div>
+    </div>
+    <p class="foot">Every outcome above is a proposal until a section supervisor approves or rejects it. SAAKSHI has no way to close or reopen a ticket itself.</p>`;
 }
-api("/api/health").then(h=>HEALTH=h).catch(()=>{});
-loadReviews();
+
+Promise.all([api("/api/health").then(h => HEALTH = h).catch(() => {}), api("/api/scenarios").then(s => SCEN = s).catch(() => {})]).then(() => {
+  const tab = new URLSearchParams(location.search).get("tab");
+  showTab(["review", "calls", "metrics"].includes(tab) ? tab : "review");
+});
 </script>
 </body>
 </html>

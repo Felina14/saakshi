@@ -22,8 +22,10 @@ import uuid
 from google import genai
 from google.genai import types
 
-from . import commit, config, prompt
+from . import commit, config, dev_live, errors, prompt
 from .audio import SpeechDetector
+from .langdetect import LanguageTracker
+from .recording import CallRecorder
 from .store import get_store, now_iso
 from .tools import DECLARATIONS, CallContext
 
@@ -65,10 +67,16 @@ class LiveCall:
     LOCAL_BARGEIN_MS = 250  # continuous consumer speech above the adaptive floor before we stop playback
     CUTOFF_GRACE = 2.0      # seconds after the next agent turn starts for the consumer's words to show up
 
-    def __init__(self, ticket_id: str, channel: str, sink: AudioSink, clock=time.monotonic):
+    def __init__(self, ticket_id: str, channel: str, sink: AudioSink, clock=time.monotonic,
+                 scenario: str | None = None):
         self.store = get_store()
         self.ticket = self.store.get_ticket(ticket_id)
         self.call = new_call(ticket_id, channel)
+        self.scripted = config.DEV_TOOLS and config.LIVE_SCRIPTED
+        if self.scripted:
+            self.call["scripted"] = True  # dev stand-in for Gemini: excluded from every metric
+        if scenario:
+            self.call["scenario"] = scenario
         self.ctx = CallContext(self.call)
         self.call["checklist"] = self.ctx.t_get_checklist()
         self.sink = sink
@@ -86,11 +94,15 @@ class LiveCall:
         self._cut_deadline = None      # ... until this time (set when the next agent turn starts)
         self._tasks = set()
         self.call["false_cutoffs"] = 0
+        self.recorder = CallRecorder(clock())
+        self.lang = LanguageTracker(self.ticket.get("language", "en"))
+        self._lang_label = None
 
     # ---------- caller audio in
     async def push_audio(self, pcm16k: bytes):
         now = self.clock()
         self._check_cut(now)
+        self.recorder.consumer(pcm16k, now)
         if self.vad.feed(pcm16k, now) == "start":
             self._pending_reply = True
             if now < self._play_until:
@@ -110,10 +122,17 @@ class LiveCall:
     async def run(self):
         log.info("call %s ticket %s via %s: connecting to %s in %s", self.call["id"], self.ticket["id"],
                  self.call["channel"], config.LIVE_MODEL, config.LOCATION)
+        await self.sink.event({"type": "status", "state": "connecting", "scripted": self.scripted})
         try:
-            cfg = _config(self.ticket, self.ctx.checklist)
-            async with _client().aio.live.connect(model=config.LIVE_MODEL, config=cfg) as session:
+            if self.scripted:
+                log.warning("call %s: using the DEV scripted session, not Gemini", self.call["id"])
+                connection = dev_live.connect(self.ticket, self.ctx.checklist)
+            else:
+                cfg = _config(self.ticket, self.ctx.checklist)
+                connection = _client().aio.live.connect(model=config.LIVE_MODEL, config=cfg)
+            async with connection as session:
                 log.info("call %s: Live session open (model %s)", self.call["id"], config.LIVE_MODEL)
+                await self.sink.event({"type": "status", "state": "live", "scripted": self.scripted})
                 await session.send_client_content(
                     turns=types.Content(role="user", parts=[types.Part(text="[Call connected. Begin.]")]),
                     turn_complete=True)
@@ -132,8 +151,11 @@ class LiveCall:
             except Exception:
                 log.exception("call %s: sink finish failed", self.call["id"])
             self._finish()
+            if self._tasks:  # let queued transcript events reach the caller before "ended"
+                await asyncio.gather(*self._tasks, return_exceptions=True)
             await self.sink.event({"type": "ended", "call_id": self.call["id"],
-                                   "review_id": self.call.get("review_id"), "error": self.call.get("error")})
+                                   "review_id": self.call.get("review_id"), "error": self.call.get("error"),
+                                   "error_explained": self.call.get("error_explained")})
 
     async def _send(self, session):
         while True:
@@ -186,10 +208,30 @@ class LiveCall:
     async def _tools(self, session, tool_call):
         responses = []
         for fc in tool_call.function_calls:
-            result = self.ctx.run(fc.name, dict(fc.args or {}))
-            await self.sink.event({"type": "tool", "name": fc.name, "args": dict(fc.args or {}), "result": result})
+            args = dict(fc.args or {})
+            result = self.ctx.run(fc.name, args)
+            await self.sink.event({"type": "tool", "name": fc.name, "args": args, "result": result})
+            await self._tool_event(fc.name, args, result)
             responses.append(types.FunctionResponse(id=fc.id, name=fc.name, response={"result": result}))
         await session.send_tool_response(function_responses=responses)
+
+    async def _tool_event(self, name, args, result):
+        """Typed events so the console can update the live checklist as the agent records things."""
+        if "error" in (result or {}):
+            return
+        if name == "record_evidence":
+            await self.sink.event({"type": "evidence", **{k: args.get(k) for k in
+                                   ("item_key", "outcome", "consumer_said", "summary_en")}})
+        elif name == "record_correction":
+            await self.sink.event({"type": "correction", "field": args.get("field"),
+                                   "old": args.get("old_value", ""), "new": args.get("new_value")})
+        elif name == "propose_followup":
+            await self.sink.event({"type": "followup", "item_key": args.get("item_key"),
+                                   "description": args.get("description"), "location_hint": args.get("location_hint", "")})
+        elif name == "request_human":
+            await self.sink.event({"type": "handoff", "reason": args.get("reason"), "urgent": bool(args.get("urgent"))})
+        elif name == "submit_for_review":
+            await self.sink.event({"type": "submitted"})
 
     # ---------- turn timing
     async def _agent_audio(self, pcm24k: bytes):
@@ -209,13 +251,17 @@ class LiveCall:
                     ms = round((now - ended) * 1000)
                     self._turn["reply_ms"] = ms
                     self.call["latency_ms"].append(ms)
+                    await self.sink.event({"type": "reply", "ms": ms})
                 self._pending_reply = False
-        self._play_until = max(self._play_until, now) + len(pcm24k) / 2 / config.LIVE_OUTPUT_RATE
+        plays_at = max(self._play_until, now)
+        self.recorder.agent(pcm24k, plays_at)
+        self._play_until = plays_at + len(pcm24k) / 2 / config.LIVE_OUTPUT_RATE
         await self.sink.play(pcm24k)
 
     async def _interrupt(self, by: str):
         now = self.clock()
         await self.sink.clear()  # barge-in: stop playing the agent's audio now
+        self.recorder.cut_agent(now)
         start = self._barge_start if self._barge_start is not None else self.vad.run_start
         if self._turn is not None and not self._turn["interrupted"]:
             self._turn["interrupted"] = True
@@ -224,6 +270,7 @@ class LiveCall:
                 ms = round((now - start) * 1000)
                 self._turn["bargein_ms"] = ms
                 self.call["bargein_ms"].append(ms)
+            await self.sink.event({"type": "bargein", "ms": self._turn["bargein_ms"], "by": by})
             self._mark_cut(final=True)  # an earlier cut still unresolved counts now
             self._cut, self._cut_deadline = self._turn, None
         self._play_until = now
@@ -265,19 +312,35 @@ class LiveCall:
             tr[-1]["text"] += text  # transcription arrives in fragments
         else:
             tr.append({"role": role, "text": text, "t": now_iso()})
-        task = asyncio.create_task(self.sink.event({"type": "transcript", "role": role, "text": text}))
+        self._emit({"type": "transcript", "role": role, "text": text})
+        if role == "consumer":
+            self.lang.add(text)
+            cur = self.lang.current()
+            if cur and cur["label"] != self._lang_label:
+                self._lang_label = cur["label"]
+                self.call["language_detected"] = cur["label"]
+                self._emit({"type": "language", **cur})
+
+    def _emit(self, payload):
+        task = asyncio.create_task(self.sink.event(payload))
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
 
     def _fail(self, e: Exception):
         reason = f"{type(e).__name__}: {e}"[:500]
         log.error("call %s ticket %s: call failed: %s", self.call["id"], self.ticket["id"], reason, exc_info=e)
-        self.call.setdefault("error", reason)
+        if "error" not in self.call:
+            self.call["error"] = reason
+            self.call["error_explained"] = errors.explain(reason)
 
     def _finish(self):
         if self._cut_deadline is not None:
             self._mark_cut(final=True)  # next turn started and no consumer words ever came
         self.call["ended_at"] = now_iso()
+        try:
+            self.call["recording"] = bool(self.recorder.save(self.call["id"]))
+        except Exception:
+            log.exception("call %s: could not save the recording", self.call["id"])
         self.ctx.save()
         review = commit.create_review(self.call, self.ctx.checklist)
         self.call["review_id"] = review["id"]

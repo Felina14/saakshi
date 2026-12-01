@@ -6,3 +6,5 @@ __pycache__/
 eval/results/*.jsonl
 eval/results/store.json
 datastore_docs.jsonl
+eval/results/audio/
+ui-review/

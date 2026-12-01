@@ -24,6 +24,12 @@ PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8080")
 SUPERVISOR_PASSCODE = os.getenv("SUPERVISOR_PASSCODE", "")
 # Dev-only console helpers (reset a ticket to OPEN). Never enable on the deployed service.
 DEV_TOOLS = os.getenv("DEV_TOOLS", "false").lower() in ("1", "true", "yes")
+# DEV ONLY: replace Gemini Live with a scripted session (app/dev_live.py) to click through the console.
+# Needs DEV_TOOLS too. Scripted calls are flagged and left out of all metrics. Never record the demo with it.
+LIVE_SCRIPTED = os.getenv("LIVE_SCRIPTED", "false").lower() in ("1", "true", "yes")
+# Two-track WAV per call (consumer left, agent right). Empty disables. Cloud Run disk is temporary.
+RECORDINGS_DIR = os.getenv("RECORDINGS_DIR", os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "eval", "results", "audio"))
 # Memory store snapshot so calls and reviews survive a restart. Empty disables it.
 STORE_SNAPSHOT = os.getenv("STORE_SNAPSHOT", os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "eval", "results", "store.json"))

@@ -39,6 +39,7 @@ def build_proposal(call: dict, checklist: dict) -> dict:
         "summary_en": call.get("summary_en", ""),
         "sources": [checklist["source"]],
         "call_error": call.get("error"),
+        "call_error_explained": call.get("error_explained"),
         "clean": (action == "CLOSE" and not call.get("followups") and not call.get("corrections")
                   and not call.get("error")),
     }

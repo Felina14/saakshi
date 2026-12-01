@@ -24,6 +24,14 @@ uvicorn app.main:app --port 8080 --reload
 Set `SUPERVISOR_PASSCODE` in `.env`; the console asks for it (and your name) once per tab before any
 approve, reject or reset. `DEV_TOOLS=true` shows **Reset ticket (dev)**, which puts a ticket back to Open
 so you can test it again. Keep `DEV_TOOLS` off on Cloud Run.
+
+To click through the console before Google Cloud is set up, set `DEV_TOOLS=true` and `LIVE_SCRIPTED=true`.
+A scripted Tamil call stands in for Gemini: it listens to your mic, waits for you to finish, and stops when
+you talk over it. Every screen shows a "Scripted test mode" banner, and these calls are left out of Results.
+Never record the demo video with it.
+
+Each call is saved as a 16 kHz stereo WAV in `eval/results/audio/` (consumer left, agent right) and plays on
+the review card. On Cloud Run that disk is temporary. The agent says the call is recorded.
 Open http://localhost:8080, go to **Test a call**, pick TN-4471, click **Mark resolved and call me**,
 and answer as the consumer. When the call ends it appears in **Review queue**.
 

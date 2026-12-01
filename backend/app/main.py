@@ -14,7 +14,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import commit, config, exotel
+from . import commit, config, exotel, grounding
+from .recording import recording_path
 from .live_session import AudioSink, LiveCall
 from .store import AlreadyDecided, VersionConflict, get_store
 
@@ -31,7 +32,32 @@ async def lifespan(app):
 
 
 app = FastAPI(title="SAAKSHI", lifespan=lifespan)
-FRONTEND = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+FRONTEND = os.path.join(ROOT, "frontend")
+SCENARIOS = os.path.join(ROOT, "eval", "scenarios.json")
+RUNS = os.path.join(ROOT, "eval", "results", "runs.jsonl")
+
+
+def load_scenarios() -> dict:
+    try:
+        with open(SCENARIOS, encoding="utf-8") as f:
+            return {s["id"]: s for s in json.load(f)["scenarios"]}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def labelled_runs() -> dict:
+    """call_id -> scenario id, from calls tagged in the console and from eval/results/runs.jsonl."""
+    out = {c["id"]: c["scenario"] for c in get_store().list_calls() if c.get("scenario")}
+    try:
+        with open(RUNS, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    out.setdefault(r["call_id"], r["scenario"])
+    except (OSError, ValueError, KeyError):
+        pass
+    return out
 
 
 class Resolve(BaseModel):
@@ -57,12 +83,21 @@ class Decision(BaseModel):
 def health():
     return {"ok": True, "model": config.LIVE_MODEL, "store": config.STORE_BACKEND,
             "exotel": config.exotel_configured(), "dev_tools": config.DEV_TOOLS,
+            "live": "scripted" if (config.DEV_TOOLS and config.LIVE_SCRIPTED) else "gemini",
             "grounding": "gemini-enterprise" if config.SEARCH_SERVING_CONFIG else "local"}
 
 
 @app.get("/api/tickets")
 def tickets():
     return sorted(get_store().list_tickets(), key=lambda t: t["opened_at"], reverse=True)
+
+
+@app.get("/api/tickets/{tid}/checklist")
+def ticket_checklist(tid: str):
+    t = get_store().get_ticket(tid)
+    if not t:
+        raise HTTPException(404, "Ticket not found")
+    return grounding.get_checklist(t["type"], t["connection"])
 
 
 @app.post("/api/tickets/{tid}/resolve")
@@ -125,6 +160,26 @@ def dev_reset(tid: str):
         raise HTTPException(404, "Ticket not found")
 
 
+@app.get("/api/scenarios")
+def scenarios():
+    return list(load_scenarios().values())
+
+
+@app.get("/api/calls")
+def calls():
+    keep = ("id", "ticket_id", "channel", "started_at", "ended_at", "scenario", "scripted", "error",
+            "language_used", "language_detected", "review_id")
+    return [{k: c.get(k) for k in keep} for c in sorted(get_store().list_calls(), key=lambda c: c["started_at"])]
+
+
+@app.get("/api/calls/{cid}/audio")
+def call_audio(cid: str):
+    path = recording_path(cid)
+    if not path:
+        raise HTTPException(404, "No recording for this call")
+    return FileResponse(path, media_type="audio/wav")
+
+
 @app.get("/api/calls/{cid}")
 def call(cid: str):
     c = get_store().get_call(cid)
@@ -141,26 +196,44 @@ def percentile(values, p):
 
 
 @app.get("/api/metrics")
-def metrics():
+def metrics(include_scripted: bool = False):
+    """Measured numbers for the Results screen. Scripted dev calls are excluded unless asked for."""
     store = get_store()
-    calls = store.list_calls()
+    calls = [c for c in store.list_calls() if include_scripted or not c.get("scripted")]
+    ids = {c["id"] for c in calls}
     lat = [ms for c in calls for ms in c.get("latency_ms", [])]
     barge = [ms for c in calls for ms in c.get("bargein_ms", [])]
     by_action, by_lang = {}, {}
     for r in store.list_reviews(None):
-        if r["status"] == "SUPERSEDED":
-            continue
-        a = r["proposal"]["action"]
-        by_action[a] = by_action.get(a, 0) + 1
-        c = store.get_call(r["call_id"]) or {}
-        lang = c.get("language_used", "unknown")
+        if r["status"] != "SUPERSEDED" and r["call_id"] in ids:
+            a = r["proposal"]["action"]
+            by_action[a] = by_action.get(a, 0) + 1
+    for c in calls:
+        lang = c.get("language_used") or (store.get_ticket(c["ticket_id"]) or {}).get("language", "unknown")
         by_lang[lang] = by_lang.get(lang, 0) + 1
+    # false confirmations: agent said "confirmed" where the labelled scenario expects something else
+    scen, runs = load_scenarios(), labelled_runs()
+    labelled = {"calls": 0, "items": 0, "false_confirmations": 0, "holdout_calls": 0, "holdout_false_confirmations": 0}
+    for c in calls:
+        s = scen.get(runs.get(c["id"], ""))
+        if not s:
+            continue
+        fc = sum(1 for k, want in s["expected"].items()
+                 if c.get("evidence", {}).get(k, {}).get("outcome") == "confirmed" and want != "confirmed")
+        labelled["calls"] += 1
+        labelled["items"] += len(s["expected"])
+        labelled["false_confirmations"] += fc
+        if s["set"] == "holdout":
+            labelled["holdout_calls"] += 1
+            labelled["holdout_false_confirmations"] += fc
     return {"calls": len(calls), "failed_calls": sum(1 for c in calls if c.get("error")),
+            "includes_scripted": include_scripted, "scripted_calls": sum(1 for c in calls if c.get("scripted")),
             "false_cutoffs": sum(c.get("false_cutoffs", 0) for c in calls),
             "latency_samples": len(lat), "latency_p50_ms": percentile(lat, 50), "latency_p95_ms": percentile(lat, 95),
             "latency_mean_ms": round(statistics.mean(lat)) if lat else None,
             "bargein_samples": len(barge), "bargein_p50_ms": percentile(barge, 50),
-            "bargein_p95_ms": percentile(barge, 95), "outcomes": by_action, "languages": by_lang}
+            "bargein_p95_ms": percentile(barge, 95), "labelled": labelled,
+            "outcomes": by_action, "languages": by_lang}
 
 
 # ---- browser test calls: mic audio as 16 kHz PCM16 binary frames, agent audio back as 24 kHz PCM16
@@ -182,9 +255,9 @@ class BrowserSink(AudioSink):
 
 
 @app.websocket("/ws/browser")
-async def ws_browser(ws: WebSocket, ticket: str):
+async def ws_browser(ws: WebSocket, ticket: str, scenario: str | None = None):
     await ws.accept()
-    live = LiveCall(ticket, "browser", BrowserSink(ws))
+    live = LiveCall(ticket, "browser", BrowserSink(ws), scenario=scenario or None)
     task = asyncio.create_task(live.run())
     try:
         while not task.done():
