@@ -649,7 +649,13 @@ dialog.wide{max-width:620px}
 .login{display:none}
 body.signed-out .login{display:grid;min-height:100vh;place-items:center;padding:32px 16px;background:var(--bg)}
 body.signed-out .side,body.signed-out .app,body.signed-out main,body.signed-out .tabbar,body.signed-out .stage{display:none!important}
-.lg-wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:16px}
+.lg-wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
+.lg-grid{display:flex;flex-direction:column;gap:16px}
+@media (min-width:860px){
+  body.signed-out .login{height:100vh;overflow:hidden;padding:16px 24px}
+  .lg-wrap{max-width:900px}
+  .lg-grid{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:20px}
+}
 .lg-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -12px rgba(16,24,40,.12);padding:28px}
 .lg-card .brand{padding:0 0 22px}
 .lg-card h1{margin:0;font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
@@ -660,13 +666,13 @@ body.signed-out .side,body.signed-out .app,body.signed-out main,body.signed-out 
 .lg-pass{position:relative}
 .lg-pass .inp{padding-right:72px}
 .lg-pass .btn{position:absolute;right:6px;top:5px}
-.lg-err{margin:-4px 0 14px;padding:9px 12px;border-radius:8px;background:var(--disputed-bg);color:var(--disputed);font-size:.86rem}
-.lg-err.info{background:var(--line-2);color:var(--ink-2)}
+.lg-err{align-self:stretch;width:auto;max-width:none;margin:-4px 0 14px;padding:9px 12px;border-radius:8px;background:var(--disputed-bg);color:var(--disputed);font-size:.86rem}
+.lg-err.lg-note{background:var(--line-2);color:var(--ink-2)}
 #lgBtn{width:100%;justify-content:center}
-.lg-demo{padding:22px 28px}
+.lg-demo{padding:24px 28px}
 .lg-demo h2{margin:0;font-size:.95rem;font-weight:600}
 .lg-demo>p{margin:4px 0 14px;color:var(--muted);font-size:.86rem}
-.lg-row{border-top:1px solid var(--line);padding:14px 0 2px;display:grid;gap:10px}
+.lg-row{border-top:1px solid var(--line);padding:14px 0 4px;display:grid;gap:8px}
 .lg-who b{display:block;font-size:.92rem}
 .lg-who span{color:var(--muted);font-size:.84rem}
 .lg-row dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.86rem}
@@ -756,6 +762,7 @@ body{background:var(--bg)}
 <body class="signed-out">
 <div class="login" id="login">
   <div class="lg-wrap">
+   <div class="lg-grid">
     <div class="lg-card">
       <div class="brand" id="lgBrand"></div>
       <h1>Sign in</h1>
@@ -775,6 +782,7 @@ body{background:var(--bg)}
       <p>Two accounts, one per role. Use either to try SAAKSHI.</p>
       <div id="lgRows"></div>
     </div>
+   </div>
     <p class="lg-foot" id="lgFoot">Prototype. Not an official service.</p>
   </div>
 </div>
@@ -1003,7 +1011,7 @@ function showLogin(msg = ""){
     $("#lgEmail").value = l.email; $("#lgPass").value = l.password; $("#loginForm").requestSubmit(); });
   const err = $("#lgErr");
   if (!HEALTH.signin?.api_key) { err.textContent = "Sign-in is not set up on this server (IDP_API_KEY)."; err.hidden = false; $("#lgBtn").disabled = true; }
-  else { err.textContent = msg; err.hidden = !msg; err.classList.toggle("info", /signed out/.test(msg)); }
+  else { err.textContent = msg; err.hidden = !msg; err.classList.toggle("lg-note", /signed out/.test(msg)); }
   setTimeout(() => $("#lgEmail").focus(), 0);
 }
 $("#lgShow").onclick = () => { const i = $("#lgPass"), show = i.type === "password"; i.type = show ? "text" : "password";
@@ -1011,7 +1019,7 @@ $("#lgShow").onclick = () => { const i = $("#lgPass"), show = i.type === "passwo
 $("#loginForm").onsubmit = async e => {
   e.preventDefault();
   const email = $("#lgEmail").value.trim(), pass = $("#lgPass").value, err = $("#lgErr"), btn = $("#lgBtn");
-  err.classList.remove("info");
+  err.classList.remove("lg-note");
   if (!email || !pass) { err.textContent = "Enter your email and password."; err.hidden = false; return; }
   btn.disabled = true; btn.textContent = "Signing in…"; err.hidden = true;
   try { await passwordSignIn(email, pass); await enterApp(); }
