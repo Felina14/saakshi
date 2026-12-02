@@ -1491,7 +1491,7 @@ async function showTicket(t){
           <select class="inp" id="scen"><option value="">None: a free test call</option>${SCEN.filter(s => s.ticket === t.id).map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
         ${!can("l1") ? `<span class="muted small">L1 support starts the call. You will see it in Approvals when it ends.</span>` : ""}
         ${can("l1") && HEALTH.exotel ? `<button class="btn primary lg" id="phone">${I("phone")}${t.status === "UNVERIFIED" ? "Call again" : "Call consumer"}</button>` : ""}
-        ${can("l1") ? `<button class="btn lg ${HEALTH.exotel ? "" : "primary"}" id="start">${I("mic")}${HEALTH.exotel ? "Test in browser" : t.status === "UNVERIFIED" ? "Call again in browser" : "Call consumer in browser"}</button>` : ""}
+        ${can("l1") && (!HEALTH.exotel || HEALTH.dev_tools) ? `<button class="btn lg ${HEALTH.exotel ? "" : "primary"}" id="start">${I("mic")}${HEALTH.exotel ? "Test in browser (dev)" : t.status === "UNVERIFIED" ? "Call again in browser" : "Call consumer in browser"}</button>` : ""}
 
         ${isLive ? `<button class="btn lg" id="watch">${I("eye")}Watch live call</button>` : ""}
       </div></div>`;
