@@ -642,57 +642,51 @@ dialog.wide{max-width:620px}
   .toast{bottom:84px}
 }
 
-/* ===== glass layer: soft colour wash behind, frosted translucent surfaces on top ===== */
+.top .ttl{display:flex;align-items:baseline;gap:12px;min-width:0}
+.top .ttl p{margin:0;color:var(--muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){.top .ttl p{display:none}}
+/* ===== corporate palette: neutral greys, one blue accent, red only for problems ===== */
 :root{
-  --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.80); --glass-soft:rgba(255,255,255,.46);
-  --glass-line:rgba(255,255,255,.75); --glass-edge:rgba(17,24,39,.07);
-  --glass-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 10px 30px -12px rgba(30,27,75,.16), 0 2px 6px -2px rgba(30,27,75,.06);
-  --blur:blur(18px) saturate(165%);
+  --bg:#F5F6F8; --panel:#FFFFFF; --panel-2:#F8F9FB; --side:#FFFFFF;
+  --ink:#101828; --ink-2:#344054; --muted:#667085; --faint:#98A2B3; --line:#E4E7EC; --line-2:#F2F4F7;
+  --brand:#1D4ED8; --brand-2:#2563EB; --brand-soft:#EFF4FF; --brand-ink:#1E40AF; --focus:#2563EB;
+  --confirmed:#1D4ED8; --confirmed-bg:#EFF4FF;
+  --disputed:#B42318; --disputed-bg:#FEF3F2; --urgent:#912018;
+  --unclear:#475467; --unclear-bg:#F2F4F7; --none:#98A2B3; --none-bg:#F2F4F7;
+  --btn:#101828; --btn-ink:#FFFFFF;
+  --shadow:0 1px 2px rgba(16,24,40,.05);
 }
-body{background:
-  radial-gradient(1000px 700px at 10% -10%, rgba(99,102,241,.34), transparent 62%),
-  radial-gradient(900px 640px at 100% 5%, rgba(56,189,248,.28), transparent 62%),
-  radial-gradient(1000px 800px at 65% 115%, rgba(168,85,247,.24), transparent 62%),
-  #EEF0F8;background-attachment:fixed}
-.card,.pane{background:var(--glass);border:1px solid var(--glass-line);outline:1px solid var(--glass-edge);outline-offset:-1px;
-  box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:16px}
-.side{background:rgba(255,255,255,.42);border-right:1px solid var(--glass-line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
-.top{background:rgba(244,245,251,.62);border-bottom:1px solid var(--glass-line)}
+body{background:var(--bg)}
+.card,.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.side{background:var(--side);border-right:1px solid var(--line)}
+.top{background:rgba(245,246,248,.92);border-bottom:1px solid var(--line)}
+.mark{background:var(--brand)}
 .kpis{gap:16px;border:0;border-radius:0;overflow:visible;box-shadow:none}
-.kpi{border:1px solid var(--glass-line);border-radius:16px;box-shadow:var(--glass-shadow);background:var(--glass);position:relative;overflow:hidden}
-.kpi::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
-.kpi[role=button]{transition:transform .15s ease,box-shadow .15s ease}
-.kpi[role=button]:hover{transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 16px 36px -14px rgba(30,27,75,.24)}
-.ci,.nt,.act-card,.pipe,.notice{background:var(--glass-soft);border-color:var(--glass-line)}
-.pipe li{border-color:rgba(17,24,39,.06)}
-.qi:hover{background:rgba(255,255,255,.6)}
-.qi[aria-current=true]{background:rgba(238,240,255,.85);border-color:rgba(99,102,241,.28);box-shadow:0 4px 14px -8px rgba(67,56,202,.35)}
-.pane-list .tools,.ckp .hd,.ph-head{border-color:rgba(17,24,39,.06)}
-.chip{background:rgba(255,255,255,.7);border-color:rgba(17,24,39,.08)}
-.btn{border-color:rgba(17,24,39,.10);background:rgba(255,255,255,.72)}
-.btn:hover{background:rgba(255,255,255,.95)}
-.btn.primary{background:#111327;border-color:#111327;box-shadow:0 6px 16px -8px rgba(17,19,39,.6)}
-.btn.primary:hover{background:#23264a}
-.btn.ghost{background:transparent;border-color:transparent}
-.inp,select.inp,textarea.inp{background:rgba(255,255,255,.75)}
-.stage{background:
-  radial-gradient(900px 600px at 0% 0%, rgba(99,102,241,.22), transparent 60%),
-  radial-gradient(800px 600px at 100% 100%, rgba(56,189,248,.16), transparent 60%), #F2F3FA}
-.stage-top,.stage-end{background:rgba(255,255,255,.6);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-color:var(--glass-line)}
-.stage-end.done{background:rgba(238,240,255,.8)}
-.ph-tr .ln.agent .b{background:rgba(238,240,255,.9)}
-.ph-tr .ln.consumer .b,.ln.consumer .b{background:rgba(255,255,255,.85)}
-.hist .col i{background:linear-gradient(180deg,#5B5BF0,#4338CA)}
-.bar .bt{background:rgba(17,24,39,.06)}
-.bar .bt i{background:linear-gradient(90deg,#4338CA,#6366F1)}
-dialog{background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-line)}
-@media (max-width:900px){
-  .kpis{gap:10px}.kpi{border-left:1px solid var(--glass-line);border-top:1px solid var(--glass-line)}
-  .side{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.94)}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .card,.pane,.kpi,.side{background:rgba(255,255,255,.94)}
-}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.kpi .n,.kpi.good .n,.kpi.bad .n,.kpi.warn .n{color:var(--ink)}
+.kpi.good .s::before{background:var(--brand)}
+.kpi.bad .s::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--disputed);margin-right:6px;vertical-align:1px}
+.kpi[role=button],.kpi[data-go]{transition:border-color .15s ease}
+.kpi[role=button]:hover,.kpi[data-go]:hover{border-color:#C9CED6;background:var(--panel)}
+.nav button:hover,.who:hover{background:var(--line-2)}
+.nav button[aria-current=page]{background:var(--brand-soft);color:var(--brand-ink)}
+.nav .count{background:var(--brand)}
+.qi[aria-current=true]{background:var(--brand-soft);border-color:#C7D7FE}
+.pipe li:nth-child(4):not(.zero){background:var(--brand-soft)}
+.led.warn,.chip.unclear::before,.decide[data-tone=unclear]::before{background:var(--faint)}
+.avatar.dev{background:var(--ink-2)}
+.devbanner{border-color:var(--line);background:var(--panel-2);color:var(--ink-2)}
+.ln.agent .b,.ph-tr .ln.agent .b{background:var(--brand-soft);border-color:#DCE6FD}
+.hist .col i,.cap .sw{background:var(--brand)}
+.hist .col.over i,.cap .sw.over{background:#C9CED6}
+.bar .bt{background:var(--line-2)}
+.bar .bt i{background:var(--brand)}
+.bflash svg,.bflash b{color:#FFFFFF}
+.stage{background:var(--bg)}
+.stage-top,.stage-end{background:var(--panel);border-color:var(--line)}
+.stage-end.done{background:var(--brand-soft)}
+.btn.primary{background:var(--btn);border-color:var(--btn);box-shadow:none}
+.btn.primary:hover{background:#1D2939;opacity:1}
 </style>
 </head>
 <body>
@@ -731,8 +725,8 @@ dialog{background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdr
     <div><b>SAAKSHI</b><span>Closure verification</span></div></div>
   <nav class="nav" id="nav" aria-label="Console">
     <button data-view="dashboard"><script>document.write(I("dash"))</script>Overview</button>
-    <button data-view="queue"><script>document.write(I("inbox"))</script>Review<span class="count" id="navCount"></span></button>
-    <button data-view="tickets"><script>document.write(I("phone"))</script>Complaints</button>
+    <button data-view="tickets"><script>document.write(I("phone"))</script>Complaints<span class="count" id="navCallCount"></span></button>
+    <button data-view="queue"><script>document.write(I("inbox"))</script>Approvals<span class="count" id="navCount"></span></button>
     <button data-view="audit"><script>document.write(I("shield"))</script>Audit trail</button>
   </nav>
   <div class="side-foot">
@@ -743,7 +737,7 @@ dialog{background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdr
 </aside>
 
 <div class="app">
-  <div class="top"><h1 id="title">Overview</h1>
+  <div class="top"><div class="ttl"><h1 id="title">Overview</h1><p id="sub"></p></div>
     <div class="right"><span id="liveNow"></span><button class="btn sm ghost" id="refresh" aria-label="Refresh"><script>document.write(I("refresh"))</script></button></div></div>
   <div class="devbanner" id="devbanner" hidden></div>
   <main id="main" tabindex="-1">
@@ -793,8 +787,9 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const LANG = {ta:"Tamil", te:"Telugu", kn:"Kannada", ml:"Malayalam", hi:"Hindi", mr:"Marathi", bn:"Bengali", gu:"Gujarati",
   pa:"Punjabi", or:"Odia", ur:"Urdu", kok:"Konkani", mai:"Maithili", en:"English"};
 const TYPE = {PHASE_FAULT:"Phase fault", NO_SUPPLY:"No supply", METER_FAULT:"Meter fault", STREET_LIGHT:"Street light"};
-const STATUS = {OPEN:["Registered",""], ASSIGNED:["With crew","brand"], AWAITING_VERIFICATION:["Ready to verify","unclear"],
-  AWAITING_REVIEW:["With supervisor","unclear"], CLOSED:["Closed","confirmed"], REOPENED:["Reopened","disputed"],
+// colour only where someone must act (blue) or something went wrong (red); everything else stays grey
+const STATUS = {OPEN:["Registered",""], ASSIGNED:["With crew",""], AWAITING_VERIFICATION:["Ready to call","brand"],
+  AWAITING_REVIEW:["With supervisor","brand"], CLOSED:["Closed",""], REOPENED:["Reopened","disputed"],
   UNVERIFIED:["Unverified",""], ESCALATED:["Escalated","urgent"]};
 // where a complaint is in its life: 0 registered, 1 with the crew, 2 SAAKSHI calls, 3 supervisor decides, 4 done
 const STAGE = {OPEN:0, ASSIGNED:1, REOPENED:1, AWAITING_VERIFICATION:2, UNVERIFIED:2, AWAITING_REVIEW:3, CLOSED:4, ESCALATED:4};
@@ -889,8 +884,8 @@ function paintSys(){
 /* ---------- navigation */
 const VIEWS = {
   dashboard:{title:"Overview", get sub(){ return (HEALTH.discom?.sections || []).join(", "); }, load:()=>loadDashboard()},
-  queue:{title:"Review", sub:"Every close or reopen waits here for a supervisor. SAAKSHI only proposes.", load:()=>loadQueue()},
-  tickets:{title:"Complaints", get sub(){ return `From ${CSYS()}. Call the consumer once the lineman marks the work done.`; }, load:()=>loadTickets()},
+  queue:{title:"Approvals", sub:"Supervisor: SAAKSHI has called. Listen, then approve or reject each close or reopen.", load:()=>loadQueue()},
+  tickets:{title:"Complaints", get sub(){ return `L1 support: complaints from ${CSYS()}. When the lineman marks one done, call the consumer.`; }, load:()=>loadTickets()},
   audit:{title:"Audit trail", sub:"Every step, who took it and when. Entries are only ever added, never edited.", load:()=>loadAudit()},
 };
 let VIEW = "dashboard";
@@ -898,7 +893,7 @@ function go(name, push = true){
   VIEW = name;
   $$("[data-view]").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
   $$("main>section").forEach(s => s.hidden = s.id !== `v-${name}`);
-  $("#title").textContent = VIEWS[name].title;
+  $("#title").textContent = VIEWS[name].title; $("#sub").textContent = VIEWS[name].sub || "";
   if (push) { const u = new URL(location); u.searchParams.set("view", name); history.replaceState(null, "", u); }
   stopAudio();
   return VIEWS[name].load();
@@ -909,8 +904,9 @@ $("#refresh").onclick = () => { refreshCounts(); VIEWS[VIEW].load(); };
 let REVIEWS = [];
 async function refreshCounts(){
   try {
-    const [rv, lv] = await Promise.all([api("/api/reviews?status=PENDING"), api("/api/live")]);
-    $("#navCount").textContent = rv.length || ""; $("#tabCount").textContent = rv.length || "";
+    const [rv, lv, tk] = await Promise.all([api("/api/reviews?status=PENDING"), api("/api/live"), api("/api/tickets")]);
+    $("#navCount").textContent = rv.length || "";
+    $("#navCallCount").textContent = tk.filter(t => ["AWAITING_VERIFICATION", "UNVERIFIED"].includes(t.status)).length || ""; $("#tabCount").textContent = rv.length || "";
     $("#liveNow").innerHTML = lv.length ? `<button class="btn sm" id="liveBtn"><span class="chip live plain" style="padding:0 8px">${I("phone").replace('class="i"','class="i" style="width:13px;height:13px"')}Live</span>${esc(lv[0].ticket_id)}${lv.length > 1 ? ` +${lv.length - 1}` : ""}</button>` : "";
     if (lv.length) $("#liveBtn").onclick = () => openTicket(lv[0].ticket_id);
   } catch {}
@@ -969,7 +965,7 @@ async function loadDashboard(){
   const sev = r => r.proposal.action === "URGENT_HUMAN" ? 0 : r.proposal.call_error ? 1 : ({CALLBACK_REQUESTED:2, REOPEN_ITEMS:3, MARK_UNVERIFIED:4, CLOSE:5}[r.proposal.action]);
   const attn = [...pend].sort((a, b) => sev(a) - sev(b)).slice(0, 5);
   const recent = rv.filter(r => r.status === "APPROVED" || r.status === "REJECTED").sort((a, b) => (b.decided_at || "").localeCompare(a.decided_at || "")).slice(0, 5);
-  const stages = [["Registered", 0], ["With crew", 1], ["Ready to verify", 2], ["With supervisor", 3], ["Done", 4]].map(([l, n]) => [l, tk.filter(t => (STAGE[t.status] ?? 2) === n).length]);
+  const stages = [["Registered", 0], ["With crew", 1], ["Ready to call", 2], ["With supervisor", 3], ["Done", 4]].map(([l, n]) => [l, tk.filter(t => (STAGE[t.status] ?? 2) === n).length]);
   const langs = Object.entries(m.languages).sort((a, b) => b[1] - a[1]), lmax = Math.max(1, ...langs.map(x => x[1]));
   const rp95 = m.latency_p95_ms, bp95 = m.bargein_p95_ms;
   $("#v-dashboard").innerHTML = `
@@ -996,7 +992,7 @@ async function loadDashboard(){
     <div class="card" style="margin-top:20px"><div class="hd"><h3>Complaints by stage</h3><div class="right"><button class="btn sm ghost" data-go="tickets">Open complaints</button></div></div>
       <div class="bd"><ol class="pipe">${stages.map(([l, n]) => `<li class="${n ? "" : "zero"}"><span class="pn num">${n}</span><span class="pl">${l}</span></li>`).join("")}</ol></div></div>
     <div class="grid2" style="margin-top:20px">
-      <div class="card"><div class="hd"><h3>Needs a decision</h3><div class="right"><button class="btn sm ghost" data-go="queue">Open queue</button></div></div>
+      <div class="card"><div class="hd"><h3>Needs a decision</h3><div class="right"><button class="btn sm ghost" data-go="queue">Open approvals</button></div></div>
         <div class="bd"><div class="attn">${attn.length ? attn.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
           return `<button data-rid="${esc(r.id)}"><span class="ic ${f ? "disputed" : a.tone || "confirmed"}">${I(f ? "x" : a.icon)}</span>
             <span><span class="t">${esc(r.ticket_id)}: ${esc(f ? "Call failed" : a.say(r.proposal))}</span><br><span class="d">${esc(r.ticket.consumer_name)}, ${esc(r.call?.language_detected || lang(r.ticket.language))}</span></span>
@@ -1200,7 +1196,7 @@ async function mountPlayer(c){
 
 /* ================= complaints: registered -> crew -> SAAKSHI call -> supervisor ================= */
 let TICKETS = [], LIVE = [], CALLS = [], current = null, live = null, HOLD = false, TF = "all";
-const TF_GROUPS = [["all","All"],["new","Registered",[0]],["crew","With crew",[1]],["verify","To verify",[2]],["sup","Supervisor",[3]],["done","Done",[4]]];
+const TF_GROUPS = [["all","All"],["new","Registered",[0]],["crew","With crew",[1]],["verify","Ready to call",[2]],["sup","Supervisor",[3]],["done","Done",[4]]];
 async function loadTickets(selectId){
   try { [TICKETS, LIVE, CALLS] = await Promise.all([api("/api/tickets"), api("/api/live"), api("/api/calls")]); } catch (e) { return toast(e.message); }
   const isLive = id => LIVE.some(l => l.ticket_id === id);
@@ -1247,7 +1243,7 @@ async function showTicket(t){
   if (stage === 0) action = `<div class="act-card"><div><b>Registered in ${esc(CSYS())}</b><span>Waiting for the section office to assign a crew. SAAKSHI calls only after the work is marked done.</span></div></div>`;
   else if (stage === 1) action = `<div class="act-card col">
       ${t.status === "REOPENED" && (t.tasks || []).length ? `<div class="nt disputed">${I("alert")}<div><b>Back with the crew after SAAKSHI's call:</b> ${(t.tasks || []).map(x => esc(x.detail || x.label || x.item) + (x.location ? `, at ${esc(x.location)}` : "")).join("; ")}</div></div>` : ""}
-      <div><b>With ${esc(t.lineman || "the crew")}${t.section ? `, ${esc(t.section)} section` : ""}</b><span class="muted small" style="display:block">When the lineman marks the work done in ${esc(CSYS())}, the complaint moves to Ready to verify and you can call the consumer.</span></div>
+      <div><b>With ${esc(t.lineman || "the crew")}${t.section ? `, ${esc(t.section)} section` : ""}</b><span class="muted small" style="display:block">When the lineman marks the work done in ${esc(CSYS())}, the complaint moves to Ready to call and you can call the consumer.</span></div>
       ${simDone ? `<div class="sim"><button class="btn sm ghost" id="simDone">Mark done (as ${esc(CSYS())} would)</button></div>` : ""}</div>`;
   else if (stage === 2) action = `<div class="act-card col">
       <div class="said-by">Lineman marked it done: <b>"${esc(t.officer_note)}"</b>${t.work_done_at ? ` <span class="muted small">${esc(when(t.work_done_at))}</span>` : ""}</div>
@@ -1260,7 +1256,7 @@ async function showTicket(t){
         ${isLive ? `<button class="btn lg" id="watch">${I("eye")}Watch live call</button>` : ""}
       </div></div>`;
   else action = `<div class="act-card"><div><b>${stage === 3 ? "Waiting for a supervisor" : esc(st[0])}</b><span>${stage === 3 ? "SAAKSHI has proposed what to do. Nothing changes until a supervisor decides." : "Decided by the supervisor."}</span></div>
-      ${call?.review_id ? `<button class="btn primary lg" id="openRev">Open in Review</button>` : ""}</div>`;
+      ${call?.review_id ? `<button class="btn primary lg" id="openRev">Open in Approvals</button>` : ""}</div>`;
   let checklist = {items:[]};
   if (stage === 2) { try { checklist = await api(`/api/tickets/${t.id}/checklist`); } catch {} CHECKLIST = checklist; }
   $("#tDetail").innerHTML = `
@@ -1337,7 +1333,7 @@ function openStage(t, watching){
     </div>
     <div class="stage-end" id="stEnd"><span class="endtxt" id="endTxt">Field officer reported: “${esc(t.officer_note || "work done")}”. SAAKSHI is checking it with the consumer.</span>
       <button class="btn lg" id="stClose" hidden>Back to the complaint</button>
-      <button class="btn lg primary" id="toReview" hidden>${I("check")}Open supervisor review</button></div>`;
+      <button class="btn lg primary" id="toReview" hidden>${I("check")}Open in Approvals</button></div>`;
   st.hidden = false; st.dataset.speaking = ""; document.body.classList.add("staged");
   $("#stClose").onclick = () => closeStage(true);
 }
