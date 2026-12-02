@@ -7,12 +7,18 @@ PROJECT=$(gcloud config get-value project)
 REGION=${REGION:-us-central1}
 MIN=${MIN:-0}
 SECRETS="SUPERVISOR_PASSCODE=supervisor-passcode:latest"
+# Non-secret Exotel settings come from backend/.env, so a redeploy keeps them (key and token are secrets)
+EXO=""
+for k in EXOTEL_SID EXOTEL_SUBDOMAIN EXOTEL_CALLER_ID EXOTEL_FLOW_URL EXOTEL_SAMPLE_RATE; do
+  v=$(grep -E "^${k}=" backend/.env 2>/dev/null | head -1 | cut -d= -f2- | sed -E 's/[[:space:]]+#.*$//; s/[[:space:]]*$//')
+  [ -n "$v" ] && EXO="${EXO},${k}=${v}"
+done
 if gcloud secrets describe exotel-api-key >/dev/null 2>&1; then
   SECRETS="${SECRETS},EXOTEL_API_KEY=exotel-api-key:latest,EXOTEL_API_TOKEN=exotel-api-token:latest"
 fi
 gcloud run deploy saakshi --source . --region "$REGION" --allow-unauthenticated \
   --service-account "saakshi-run@${PROJECT}.iam.gserviceaccount.com" \
   --timeout 3600 --session-affinity --min-instances "$MIN" --max-instances 1 --cpu 2 --memory 1Gi \
-  --set-env-vars "GOOGLE_CLOUD_PROJECT=${PROJECT},GOOGLE_CLOUD_LOCATION=${REGION},GOOGLE_GENAI_USE_VERTEXAI=true,GOOGLE_GENAI_USE_ENTERPRISE=true,LIVE_ENGINE=adk,LIVE_SILENCE_MS=300,LIVE_END_SENSITIVITY=high,STORE_BACKEND=firestore,DEV_TOOLS=false,DEMO_SEED=${DEMO_SEED:-true},DEMO_MODE=${DEMO_MODE:-true}" \
+  --set-env-vars "GOOGLE_CLOUD_PROJECT=${PROJECT},GOOGLE_CLOUD_LOCATION=${REGION},GOOGLE_GENAI_USE_VERTEXAI=true,GOOGLE_GENAI_USE_ENTERPRISE=true,LIVE_ENGINE=adk,LIVE_SILENCE_MS=300,LIVE_END_SENSITIVITY=high,STORE_BACKEND=firestore,DEV_TOOLS=false,DEMO_SEED=${DEMO_SEED:-true},DEMO_MODE=${DEMO_MODE:-true}${EXO}" \
   --update-secrets "$SECRETS"
 echo "Set the remaining EXOTEL_* and SEARCH_SERVING_CONFIG with: gcloud run services update saakshi --update-env-vars ..."

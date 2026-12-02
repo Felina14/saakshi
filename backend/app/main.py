@@ -383,15 +383,31 @@ async def ws_browser(ws: WebSocket, ticket: str, scenario: str | None = None):
         await task
 
 
+def _shape(v, depth=0):
+    """Keys and value types of an Exotel message; short strings kept, audio payloads reduced to a length."""
+    if isinstance(v, dict) and depth < 3:
+        return {k: (f"<{len(x)} chars>" if k == "payload" and isinstance(x, str) else _shape(x, depth + 1))
+                for k, x in v.items()}
+    if isinstance(v, str):
+        if sum(c.isdigit() for c in v) >= 8 and len(v) <= 16:
+            return "<number>"  # phone numbers stay out of the logs
+        return v if len(v) <= 40 else f"<{len(v)} chars>"
+    return v
+
+
 @app.websocket("/ws/exotel")
 async def ws_exotel(ws: WebSocket):
     await ws.accept()
     sink = exotel.ExotelSink(ws)
-    live, task = None, None
+    live, task, seen_media = None, None, False
     try:
         while True:
             msg = json.loads(await ws.receive_text())
             ev = msg.get("event")
+            if ev != "media" or not seen_media:
+                # message shape only (never audio), to check field names against a real Exotel call
+                log.info("exotel event %s: %s", ev, _shape(msg))
+                seen_media = seen_media or ev == "media"
             if ev == "start":
                 sink.stream_sid = msg.get("stream_sid") or msg.get("streamSid")
                 tid = exotel.ticket_from_start(msg)
