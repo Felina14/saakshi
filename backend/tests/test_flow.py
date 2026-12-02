@@ -105,6 +105,7 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "LIVE_SCRIPTED", False)
     monkeypatch.setattr(config, "LIVE_ENGINE", "direct")  # the fake Live session below; ADK has its own tests
     monkeypatch.setattr(config, "SUBTITLES", False)       # no network in tests; see test_subtitles
+    monkeypatch.setattr(config, "DEV_TOOLS", True)        # the complaint-system simulator is dev-only
     store.reset_memory_store()
     SESSION.clear()
 
@@ -784,3 +785,37 @@ def test_agent_line_after_barge_in_starts_a_new_line():
     assert agent[0] == "மோட்டார் ஓடுதா?" and agent[1].startswith("மோட்டார் இப்போ ஓடுதா?")
     idx = [e["i"] for e in sink.events if e["type"] == "transcript"]
     assert idx == sorted(idx) and len(set(idx)) == len(live.call["transcript"])
+
+
+def test_complaints_come_from_the_complaint_system_not_saakshi(monkeypatch):
+    from app import config
+    c = TestClient(app)
+    monkeypatch.setattr(config, "DEV_TOOLS", False)
+    monkeypatch.setattr(config, "DEMO_MODE", False)
+    body = {"consumer_name": "A", "language": "ta", "type": "NO_SUPPLY", "address_hint": "Velachery"}
+    assert c.post("/api/tickets", json=body).status_code == 403
+    assert c.post("/api/tickets/TN-4471/assign").status_code == 403
+    assert c.post("/api/tickets/TN-4471/work-done", json={"officer_note": "x"}).status_code == 403
+    monkeypatch.setattr(config, "DEMO_MODE", True)       # demo: show a job arriving as "work done"
+    assert c.post("/api/tickets", json=body).status_code == 403
+    assert c.post("/api/tickets/TN-4471/work-done", json={"officer_note": "Phase restored"}).status_code == 200
+
+
+def test_demo_phone_rings_the_tester(monkeypatch):
+    import asyncio
+    from app import config, exotel
+    sent = {}
+
+    class Resp:
+        def raise_for_status(self): pass
+        def json(self): return {"Call": {"Sid": "s1"}}
+
+    class Client:
+        def __init__(self, **kw): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): pass
+        async def post(self, url, data, auth): sent.update(data); return Resp()
+    monkeypatch.setattr(exotel.httpx, "AsyncClient", Client)
+    monkeypatch.setattr(config, "DEMO_PHONE", "09000000869")
+    asyncio.run(exotel.place_call({"id": "TN-1", "phone": "+91XXXXXXXXXX"}))
+    assert sent["From"] == "09000000869" and sent["CustomField"] == "TN-1"

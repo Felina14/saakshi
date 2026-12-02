@@ -315,6 +315,7 @@ select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid v
 .calls label{display:block;font-size:.78rem;color:var(--muted);font-weight:500;margin-bottom:4px}
 .calls .sc{min-width:280px;flex:1;max-width:520px}
 
+.sim{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
 /* overview: pipeline and language bars */
 .pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .pipe li{padding:14px 14px 12px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
@@ -663,7 +664,7 @@ dialog.wide{max-width:620px}
 
 <div class="app">
   <div class="top"><h1 id="title">Overview</h1>
-    <div class="right"><span id="liveNow"></span><button class="btn primary sm" id="newC" hidden>New complaint</button><button class="btn sm ghost" id="refresh" aria-label="Refresh"><script>document.write(I("refresh"))</script></button></div></div>
+    <div class="right"><span id="liveNow"></span><button class="btn sm ghost" id="refresh" aria-label="Refresh"><script>document.write(I("refresh"))</script></button></div></div>
   <div class="devbanner" id="devbanner" hidden></div>
   <main id="main" tabindex="-1">
     <section id="v-dashboard"></section>
@@ -695,22 +696,6 @@ dialog.wide{max-width:620px}
 <span id="tabCount" hidden></span>
 <section class="stage" id="stage" hidden aria-label="Live verification call"></section>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-<dialog id="newDlg" class="wide">
-  <form method="dialog" id="newForm">
-    <h2>New complaint</h2>
-    <p class="muted small" style="margin:0">Simulated complaint system: in TNPDCL this comes from Minnagam.</p>
-    <div class="fgrid">
-      <div><label for="cName">Consumer name</label><input class="inp" id="cName" name="consumer_name" required></div>
-      <div><label for="cPhone">Phone</label><input class="inp" id="cPhone" name="phone" placeholder="+91" inputmode="tel"></div>
-      <div><label for="cLang">Language</label><select class="inp" id="cLang" name="language"><option value="ta">Tamil</option><option value="te">Telugu</option><option value="kn">Kannada</option><option value="ml">Malayalam</option><option value="hi">Hindi</option><option value="mr">Marathi</option><option value="bn">Bengali</option><option value="gu">Gujarati</option><option value="pa">Punjabi</option><option value="or">Odia</option><option value="ur">Urdu</option><option value="kok">Konkani</option><option value="mai">Maithili</option><option value="en">English</option></select></div>
-      <div><label for="cType">Complaint</label><select class="inp" id="cType" name="type"><option value="NO_SUPPLY">No supply</option><option value="PHASE_FAULT">Phase fault</option><option value="METER_FAULT">Meter fault</option><option value="STREET_LIGHT">Street light</option></select></div>
-      <div><label for="cConn">Connection</label><select class="inp" id="cConn" name="connection"><option value="single_phase">Single phase</option><option value="three_phase">Three phase</option></select></div>
-      <div class="full"><label for="cAddr">Address and area</label><input class="inp" id="cAddr" name="address_hint" required placeholder="12, Taramani Link Road, Velachery"></div>
-      <div class="full"><label for="cDesc">What the consumer said (optional)</label><input class="inp" id="cDesc" name="description" placeholder="Motor not running since morning"></div>
-    </div>
-    <div class="acts"><button class="btn primary" value="ok">Register complaint</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
-  </form>
-</dialog>
 <dialog id="auth">
   <form method="dialog" id="authForm">
     <h2>Supervisor sign-in</h2>
@@ -821,7 +806,7 @@ function paintSys(){
 const VIEWS = {
   dashboard:{title:"Overview", sub:"Velachery, Adyar and Tambaram sections", load:()=>loadDashboard()},
   queue:{title:"Review", sub:"Every close or reopen waits here for a supervisor. SAAKSHI only proposes.", load:()=>loadQueue()},
-  tickets:{title:"Complaints", sub:"", load:()=>loadTickets()},
+  tickets:{title:"Complaints", sub:"From Minnagam. Call the consumer once the lineman marks the work done.", load:()=>loadTickets()},
   audit:{title:"Audit trail", sub:"Every step, who took it and when. Entries are only ever added, never edited.", load:()=>loadAudit()},
 };
 let VIEW = "dashboard";
@@ -829,13 +814,12 @@ function go(name, push = true){
   VIEW = name;
   $$("[data-view]").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
   $$("main>section").forEach(s => s.hidden = s.id !== `v-${name}`);
-  $("#title").textContent = VIEWS[name].title; $("#newC").hidden = name !== "tickets";
+  $("#title").textContent = VIEWS[name].title;
   if (push) { const u = new URL(location); u.searchParams.set("view", name); history.replaceState(null, "", u); }
   stopAudio();
   return VIEWS[name].load();
 }
 $$("[data-view]").forEach(b => b.onclick = () => go(b.dataset.view));
-$("#newC").onclick = () => newComplaint();
 $("#refresh").onclick = () => { refreshCounts(); VIEWS[VIEW].load(); };
 
 let REVIEWS = [];
@@ -1091,7 +1075,7 @@ async function mountPlayer(c){
 
 /* ================= complaints: registered -> crew -> SAAKSHI call -> supervisor ================= */
 let TICKETS = [], LIVE = [], CALLS = [], current = null, live = null, HOLD = false, TF = "all";
-const TF_GROUPS = [["all","All"],["new","New",[0]],["crew","With crew",[1]],["verify","To verify",[2]],["sup","Supervisor",[3]],["done","Done",[4]]];
+const TF_GROUPS = [["all","All"],["new","Registered",[0]],["crew","With crew",[1]],["verify","To verify",[2]],["sup","Supervisor",[3]],["done","Done",[4]]];
 async function loadTickets(selectId){
   try { [TICKETS, LIVE, CALLS] = await Promise.all([api("/api/tickets"), api("/api/live"), api("/api/calls")]); } catch (e) { return toast(e.message); }
   const isLive = id => LIVE.some(l => l.ticket_id === id);
@@ -1133,20 +1117,20 @@ async function showTicket(t){
   const stage = STAGE[t.status] ?? 2, st = STATUS[t.status] || [t.status, ""];
   const isLive = LIVE.some(l => l.ticket_id === t.id);
   let action = "";
-  if (stage === 0) action = `<div class="act-card"><div><b>Assign a crew</b><span>The section and lineman are chosen from the address.</span></div>
-      <button class="btn primary lg" id="assign">Assign crew</button></div><div id="notice"></div>`;
+  const simDone = HEALTH.dev_tools || HEALTH.demo_mode;  // demo only: Minnagam's "work done" arriving
+  if (stage === 0) action = `<div class="act-card"><div><b>Registered in Minnagam</b><span>Waiting for the section office to assign a crew. SAAKSHI calls only after the work is marked done.</span></div></div>`;
   else if (stage === 1) action = `<div class="act-card col">
-      ${t.status === "REOPENED" && (t.tasks || []).length ? `<div class="nt disputed">${I("alert")}<div><b>Reopened by the supervisor:</b> ${(t.tasks || []).map(x => esc(x.detail || x.label || x.item) + (x.location ? `, at ${esc(x.location)}` : "")).join("; ")}</div></div>` : ""}
-      <label for="note"><b>${esc(t.lineman || "Field officer")}: what was done?</b></label>
-      <textarea class="inp" id="note" rows="2" placeholder="What the crew did">${t.status === "REOPENED" ? "" : esc(t.officer_note || "")}</textarea>
-      <div><button class="btn primary lg" id="done">Mark work done</button><span class="muted small" style="margin-left:12px">SAAKSHI then calls the consumer to check.</span></div></div>`;
+      ${t.status === "REOPENED" && (t.tasks || []).length ? `<div class="nt disputed">${I("alert")}<div><b>Back with the crew after SAAKSHI's call:</b> ${(t.tasks || []).map(x => esc(x.detail || x.label || x.item) + (x.location ? `, at ${esc(x.location)}` : "")).join("; ")}</div></div>` : ""}
+      <div><b>With ${esc(t.lineman || "the crew")}${t.section ? `, ${esc(t.section)} section` : ""}</b><span class="muted small" style="display:block">When the lineman marks the work done in Minnagam, the complaint moves to Ready to verify and you can call the consumer.</span></div>
+      ${simDone ? `<div class="sim"><span>Demo:</span><button class="btn sm ghost" id="simDone">Simulate the lineman marking it done</button></div>` : ""}</div>`;
   else if (stage === 2) action = `<div class="act-card col">
-      <div class="said-by">Field officer reported: <b>"${esc(t.officer_note)}"</b></div>
+      <div class="said-by">Lineman marked it done: <b>"${esc(t.officer_note)}"</b>${t.work_done_at ? ` <span class="muted small">${esc(when(t.work_done_at))}</span>` : ""}</div>
       <div class="calls" id="callCtl" style="padding:0">
         ${SCEN.some(s => s.ticket === t.id) && HEALTH.dev_tools ? `<div class="sc" id="scenBox"><label for="scen">Eval scenario (dev)</label>
           <select class="inp" id="scen"><option value="">None: a free test call</option>${SCEN.filter(s => s.ticket === t.id).map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
-        <button class="btn primary lg" id="start">${I("mic")}${t.status === "UNVERIFIED" ? "Call again in browser" : "Call consumer in browser"}</button>
-        <button class="btn lg" id="phone" title="${HEALTH.exotel ? "" : "Exotel is not set up yet"}">${I("phone")}Phone the consumer</button>
+        ${HEALTH.exotel ? `<button class="btn primary lg" id="phone">${I("phone")}${t.status === "UNVERIFIED" ? "Call again" : "Call consumer"}</button>` : ""}
+        <button class="btn lg ${HEALTH.exotel ? "" : "primary"}" id="start">${I("mic")}${HEALTH.exotel ? "Test in browser" : t.status === "UNVERIFIED" ? "Call again in browser" : "Call consumer in browser"}</button>
+        ${HEALTH.exotel && HEALTH.demo_phone ? `<span class="muted small">Demo: calls ring the test phone ending ${esc(HEALTH.demo_phone)}</span>` : ""}
         ${isLive ? `<button class="btn lg" id="watch">${I("eye")}Watch live call</button>` : ""}
       </div></div>`;
   else action = `<div class="act-card"><div><b>${stage === 3 ? "Waiting for a supervisor" : esc(st[0])}</b><span>${stage === 3 ? "SAAKSHI has proposed what to do. Nothing changes until a supervisor decides." : "Decided by the supervisor."}</span></div>
@@ -1164,14 +1148,10 @@ async function showTicket(t){
     </div>`;
   $("#tSplit").classList.add("open");
   $("#tBack").onclick = () => { if (live) return toast("Finish or hang up the current call first."); HOLD = false; $("#tSplit").classList.remove("open"); };
-  if ($("#assign")) $("#assign").onclick = async () => {
-    try { const a = await api(`/api/tickets/${t.id}/assign`, {method:"POST"});
-      toast(`${t.id} assigned to ${a.lineman}, ${a.section} section.`); await loadTickets(t.id);
-      if ($("#notice")) $("#notice").innerHTML = ""; showNotice(a.notice);
-    } catch (e) { toast(e.message); } };
-  if ($("#done")) $("#done").onclick = async () => {
-    try { await api(`/api/tickets/${t.id}/work-done`, {method:"POST", body:JSON.stringify({officer_note:$("#note").value})});
-      toast(`Work reported done on ${t.id}. SAAKSHI can call the consumer now.`); await loadTickets(t.id); } catch (e) { toast(e.message); } };
+  if ($("#simDone")) $("#simDone").onclick = async () => {
+    const note = {NO_SUPPLY:"Supply restored", PHASE_FAULT:"Phase restored", METER_FAULT:"Meter replaced and sealed", STREET_LIGHT:"Street light repaired"}[t.type] || "Work completed";
+    try { await api(`/api/tickets/${t.id}/work-done`, {method:"POST", body:JSON.stringify({officer_note: note})});
+      toast(`${t.id}: the lineman marked it done (simulated). It is ready to verify.`); await loadTickets(t.id); } catch (e) { toast(e.message); } };
   if ($("#start")) $("#start").onclick = () => startCall(t);
   if ($("#phone")) $("#phone").onclick = () => phoneCall(t);
   if ($("#watch")) $("#watch").onclick = () => watchCall(t);
@@ -1179,22 +1159,7 @@ async function showTicket(t){
   if ($("#reset")) $("#reset").onclick = async () => { try { const nt = await supPost(`/api/dev/tickets/${t.id}/reset`, {}); toast(`${t.id} reset.`); HOLD = false; await loadTickets(nt.id); } catch (e) { toast(e.message); } };
   if (narrow()) scrollTo({top:0});
 }
-function showNotice(n){
-  if (!n) return; const box = document.createElement("div"); box.className = "notice";
-  box.innerHTML = `<div class="muted small">Consumer notified (simulated SMS from the complaint system, not sent)</div><div class="bub" lang="${esc(n.language)}">${esc(n.text)}</div>`;
-  $("#tDetail .card").appendChild(box);
-}
 
-function newComplaint(){
-  const d = $("#newDlg"); $("#newForm").reset(); d.returnValue = "";
-  d.onclose = async () => {
-    if (d.returnValue !== "ok") return;
-    const f = new FormData($("#newForm")), body = Object.fromEntries(f.entries());
-    try { const t = await api("/api/tickets", {method:"POST", body:JSON.stringify(body)}); toast(`Complaint ${t.id} registered.`); TF = "all"; HOLD = false; await loadTickets(t.id); }
-    catch (e) { toast(e.message, 7000); }
-  };
-  d.showModal();
-}
 
 function setItem(key, outcome, quote, summary){
   const el = document.getElementById(`ci-${key}`); if (!el) return;

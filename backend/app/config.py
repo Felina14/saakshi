@@ -40,6 +40,7 @@ DEV_TOOLS = os.getenv("DEV_TOOLS", "false").lower() in ("1", "true", "yes")
 SUBTITLES = os.getenv("SUBTITLES", "true").lower() in ("1", "true", "yes")  # English subtitle per transcript line
 SUBTITLE_MODEL = os.getenv("SUBTITLE_MODEL", "gemini-2.5-flash")
 DEMO_SEED = os.getenv("DEMO_SEED", "false").lower() in ("1", "true", "yes")  # start from data/demo/seed.json
+DEMO_PHONE = os.getenv("DEMO_PHONE", "").strip()  # demo: every phone call rings this tester instead
 DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in ("1", "true", "yes")  # hide setup notices on screen
 LIVE_SCRIPTED = os.getenv("LIVE_SCRIPTED", "false").lower() in ("1", "true", "yes")
 # Two-track WAV per call (consumer left, agent right). Empty disables. Cloud Run disk is temporary.

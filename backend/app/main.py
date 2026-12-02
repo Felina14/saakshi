@@ -85,7 +85,8 @@ def health():
             "exotel": config.exotel_configured(), "sms": config.sms_configured(), "dev_tools": config.DEV_TOOLS,
             "live": "scripted" if (config.DEV_TOOLS and config.LIVE_SCRIPTED) else "gemini",
             "grounding": "gemini-enterprise" if config.SEARCH_SERVING_CONFIG else "local",
-            "demo_mode": config.DEMO_MODE, "demo_seed": config.DEMO_SEED}
+            "demo_mode": config.DEMO_MODE, "demo_seed": config.DEMO_SEED,
+            "demo_phone": config.DEMO_PHONE[-4:] if config.DEMO_PHONE else ""}
 
 
 @app.get("/api/tickets")
@@ -129,8 +130,16 @@ def _lifecycle(fn, *a):
 
 
 # ---- simulated complaint system: register, assign, work done (none of these closes or reopens a ticket)
+# In TNPDCL these happen in Minnagam, not in SAAKSHI. Here they only feed the demo: register and assign
+# need DEV_TOOLS (local); "work done" is also open in DEMO_MODE, to show a job arriving for the L1 to call.
+def _simulator(allow_demo: bool = False):
+    if not (config.DEV_TOOLS or (allow_demo and config.DEMO_MODE)):
+        raise HTTPException(403, "Complaints come from the complaint system (Minnagam), not from SAAKSHI.")
+
+
 @app.post("/api/tickets")
 def new_complaint(body: NewComplaint):
+    _simulator()
     try:
         return complaints.register(**body.model_dump())
     except complaints.LifecycleError as e:
@@ -139,11 +148,13 @@ def new_complaint(body: NewComplaint):
 
 @app.post("/api/tickets/{tid}/assign")
 def assign(tid: str):
+    _simulator()
     return _lifecycle(complaints.assign, tid)
 
 
 @app.post("/api/tickets/{tid}/work-done")
 def work_done(tid: str, body: WorkDone):
+    _simulator(allow_demo=True)
     return _lifecycle(complaints.work_done, tid, body.officer_note)
 
 

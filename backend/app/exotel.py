@@ -25,7 +25,8 @@ PENDING: dict[str, str] = {}
 
 async def place_call(ticket: dict) -> dict:
     url = f"https://{config.EXOTEL_SUBDOMAIN}/v1/Accounts/{config.EXOTEL_SID}/Calls/connect.json"
-    data = {"From": ticket["phone"], "CallerId": config.EXOTEL_CALLER_ID,
+    # demo consumers are fictional, so with DEMO_PHONE set every call rings the tester's phone
+    data = {"From": config.DEMO_PHONE or ticket["phone"], "CallerId": config.EXOTEL_CALLER_ID,
             "Url": config.EXOTEL_FLOW_URL, "CustomField": ticket["id"]}
     async with httpx.AsyncClient(timeout=20) as c:
         r = await c.post(url, data=data, auth=(config.EXOTEL_API_KEY, config.EXOTEL_API_TOKEN))
