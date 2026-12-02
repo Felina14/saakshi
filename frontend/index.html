@@ -1542,7 +1542,7 @@ function openStage(t, watching){
         </div>
       </div>
     </div>
-    <div class="stage-end" id="stEnd"><span class="endtxt" id="endTxt">Field officer reported: “${esc(t.officer_note || "work done")}”. SAAKSHI is checking it with the consumer.</span>
+    <div class="stage-end" id="stEnd"><span class="endtxt" id="endTxt">Lineman marked it done: “${esc(t.officer_note || "work done")}”. SAAKSHI is checking it with the consumer.</span>
       <button class="btn lg" id="stClose" hidden>Back to the complaint</button>
       <button class="btn lg primary" id="toReview" hidden>${I("check")}Open in Approvals</button></div>`;
   st.hidden = false; st.dataset.speaking = ""; document.body.classList.add("staged");
@@ -1642,7 +1642,7 @@ function onEvent(m){
   if (m.type === "ended") {
     ended = true; endCall();
     setState("", m.error ? "Call failed" : "Call ended");
-    const st = $("#tStatus"); if (st) { st.textContent = STATUS.AWAITING_REVIEW[0]; st.className = "chip unclear"; }
+    const st = $("#tStatus"); if (st) { st.textContent = STATUS.AWAITING_REVIEW[0]; st.className = "chip brand"; }
     setTimeout(async () => { await loadTickets(); const t = TICKETS.find(x => x.id === current?.id);
       if (t && $(".steps")) { $(".steps").outerHTML = stepper(t, [...CALLS].reverse().find(c => c.ticket_id === t.id)); } }, 300);
     if ($("#stClose")) $("#stClose").hidden = false;
@@ -1650,7 +1650,7 @@ function onEvent(m){
       $("#endTxt").textContent = m.error ? "The call failed. What to do is shown under the checklist." : "Call ended. It is now in the supervisor's queue. Nothing changes on the complaint until a supervisor decides."; }
     if (m.review_id && $("#toReview") && can("supervisor")) { $("#toReview").hidden = false; $("#toReview").onclick = () => { closeStage(false); openReview(m.review_id); }; }
     if (m.error) addExtra("alert", "disputed", `<b>Call failed.</b> ${esc(m.error_explained || m.error)}`);
-    if ($("#stage").hidden) toast(m.error ? "Call failed. What to do is shown under the checklist." : "Call finished. It is now in the review queue for a supervisor.", 6000);
+    if ($("#stage").hidden) toast(m.error ? "Call failed. What to do is shown under the checklist." : "Call finished. It is now waiting for the supervisor in Approvals.", 6000);
   }
 }
 function play(buf){
