@@ -7,6 +7,7 @@ they are isolated in this file so a mismatch is a small fix.
 """
 import base64
 import json
+import re
 
 import httpx
 
@@ -15,6 +16,8 @@ from .audio import resample
 from .live_session import AudioSink
 
 CHUNK_BYTES = 3200  # 100 ms at 16 kHz PCM16; Exotel expects multiples of 320 bytes
+
+TICKET_ID = re.compile(r"TN-\d+")
 
 # Exotel Call Sid -> ticket id, filled when we place the call
 PENDING: dict[str, str] = {}
@@ -96,7 +99,9 @@ class ExotelSink(AudioSink):
 def ticket_from_start(msg: dict) -> str | None:
     start = msg.get("start", {})
     custom = start.get("custom_parameters") or start.get("customParameters") or {}
-    return (custom.get("ticket") or custom.get("CustomField")
+    # Exotel passes the CustomField we set as a key with an empty value: {"TN-4491": ""}
+    as_key = next((k for k, v in custom.items() if not v and TICKET_ID.fullmatch(k)), None)
+    return (custom.get("ticket") or custom.get("CustomField") or as_key
             or PENDING.get(start.get("call_sid") or start.get("callSid", "")))
 
 

@@ -754,3 +754,15 @@ def test_demo_seed_loads_calls_and_recordings(monkeypatch, tmp_path):
     assert recording.recording_path("call-seed1").endswith("demo/audio/call-seed1.wav")
     monkeypatch.setattr(config, "DEMO_SEED", False)
     assert store.MemoryStore(None).get_call("call-seed1") is None
+
+
+def test_exotel_start_finds_the_ticket_as_exotel_really_sends_it():
+    from app import exotel
+    exotel.PENDING.clear()
+    # shape seen on the first real call: our CustomField arrives as a key with an empty value
+    real = {"event": "start", "start": {"call_sid": "abc", "custom_parameters": {"TN-4491": ""},
+                                        "media_format": {"encoding": "base64", "sample_rate": "16000"}}}
+    assert exotel.ticket_from_start(real) == "TN-4491"
+    assert exotel.ticket_from_start({"start": {"custom_parameters": {"ticket": "TN-1"}}}) == "TN-1"
+    exotel.PENDING["xyz"] = "TN-7"
+    assert exotel.ticket_from_start({"start": {"call_sid": "xyz", "custom_parameters": {}}}) == "TN-7"
