@@ -1,0 +1,15 @@
+# What Cloud Build uploads for "gcloud run deploy --source .". Never ship secrets or local state.
+.git/
+.gitignore
+**/.env
+**/.env.*
+!backend/.env.example
+**/.venv/
+**/__pycache__/
+*.pyc
+.DS_Store
+eval/
+ui-review/
+datastore_docs.jsonl
+backend/tests/
+.claude/
