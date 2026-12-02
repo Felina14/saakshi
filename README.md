@@ -45,8 +45,20 @@ cd backend && python ../scripts/seed_firestore.py && cd ..
 printf '%s' 'KEY'   | gcloud secrets create exotel-api-key --data-file=-
 printf '%s' 'TOKEN' | gcloud secrets create exotel-api-token --data-file=-
 printf '%s' 'PASSCODE' | gcloud secrets create supervisor-passcode --data-file=-
-./scripts/deploy.sh
+./scripts/deploy.sh            # MIN=1 ./scripts/deploy.sh keeps one instance warm for the demo day
 ```
+
+The service runs as one instance and scales to zero when idle. Exotel secrets are optional; the deploy
+only wires them in once they exist. Read the supervisor passcode with
+`gcloud secrets versions access latest --secret supervisor-passcode`.
+
+### Demo seed
+
+`DEMO_SEED=true` (on in `deploy.sh`) starts the console mid-day: 12 complaints at every stage and 6
+verification calls. The calls are real Gemini Live calls through the SAAKSHI agent, made by
+`backend/scripts/make_demo_seed.py` with a synthetic consumer voice (macOS `say`, Tamil, Telugu, Hindi
+and English). They are labelled "Test call · synthetic voice" in the console. On Firestore the seed is
+written once, into an empty database. `DEMO_MODE=true` hides the "Not set up" notices on screen.
 
 ## Gemini Enterprise grounding
 

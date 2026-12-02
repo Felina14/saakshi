@@ -13,3 +13,4 @@ ui-review/
 datastore_docs.jsonl
 backend/tests/
 .claude/
+**/.pytest_cache/
