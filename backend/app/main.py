@@ -7,14 +7,13 @@ import statistics
 import logging
 from contextlib import asynccontextmanager
 
-import hmac
 
 from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import audit, commit, complaints, config, discom, exotel, grounding, monitor
+from . import audit, auth, commit, complaints, config, discom, exotel, grounding, monitor
 from .recording import recording_path
 from .live_session import AudioSink, LiveCall
 from .store import AlreadyDecided, VersionConflict, get_store
@@ -65,17 +64,9 @@ class Resolve(BaseModel):
     channel: str = "browser"  # browser | phone
 
 
-def require_supervisor(x_supervisor_passcode: str = Header("")):
-    """Shared supervisor passcode on every endpoint that changes a ticket."""
-    if not config.SUPERVISOR_PASSCODE:
-        raise HTTPException(503, "SUPERVISOR_PASSCODE is not set on the server")
-    if not hmac.compare_digest(x_supervisor_passcode.encode(), config.SUPERVISOR_PASSCODE.encode()):
-        raise HTTPException(401, "Wrong or missing supervisor passcode")
-
-
 class Decision(BaseModel):
     decision: str  # approve | reject
-    supervisor: str
+    supervisor: str = ""  # ignored for signed-in users: the decider is the account (dev scripts may label it)
     note: str = ""
 
 
@@ -87,15 +78,30 @@ def health():
             "grounding": "gemini-enterprise" if config.SEARCH_SERVING_CONFIG else "local",
             "demo_mode": config.DEMO_MODE, "demo_seed": config.DEMO_SEED,
             "demo_phone": config.DEMO_PHONE[-4:] if config.DEMO_PHONE else "",
-            "discom": discom.get()}
+            "discom": discom.get(), "signin": _signin()}
 
 
-@app.get("/api/tickets")
+def _signin() -> dict:
+    """What the sign-in page needs: the public browser key and, when SHOW_LOGINS is on, the two test logins."""
+    logins = []
+    if config.SHOW_LOGINS:
+        pw = {"l1": config.L1_PASSWORD, "supervisor": config.SUPERVISOR_PASSWORD}
+        logins = [{"role": u["role"], "role_label": auth.ROLES[u["role"]], "email": u["email"], "password": pw[u["role"]]}
+                  for u in auth.users().values() if pw.get(u["role"])]
+    return {"api_key": config.IDP_API_KEY, "logins": logins}
+
+
+@app.get("/api/me")
+def me(user: dict = Depends(auth.current_user)):
+    return user
+
+
+@app.get("/api/tickets", dependencies=[Depends(auth.current_user)])
 def tickets():
     return sorted(get_store().list_tickets(), key=lambda t: t["opened_at"], reverse=True)
 
 
-@app.get("/api/tickets/{tid}/checklist")
+@app.get("/api/tickets/{tid}/checklist", dependencies=[Depends(auth.current_user)])
 def ticket_checklist(tid: str):
     t = get_store().get_ticket(tid)
     if not t:
@@ -138,7 +144,7 @@ def _simulator(allow_demo: bool = False):
         raise HTTPException(403, f"Complaints come from the complaint system ({discom.get()['complaint_system']}), not from SAAKSHI.")
 
 
-@app.post("/api/tickets")
+@app.post("/api/tickets", dependencies=[Depends(auth.current_user)])
 def new_complaint(body: NewComplaint):
     _simulator()
     try:
@@ -147,44 +153,46 @@ def new_complaint(body: NewComplaint):
         raise HTTPException(400, str(e))
 
 
-@app.post("/api/tickets/{tid}/assign")
+@app.post("/api/tickets/{tid}/assign", dependencies=[Depends(auth.current_user)])
 def assign(tid: str):
     _simulator()
     return _lifecycle(complaints.assign, tid)
 
 
-@app.post("/api/tickets/{tid}/work-done")
+@app.post("/api/tickets/{tid}/work-done", dependencies=[Depends(auth.require("l1"))])
 def work_done(tid: str, body: WorkDone):
     _simulator(allow_demo=True)
     return _lifecycle(complaints.work_done, tid, body.officer_note)
 
 
 @app.post("/api/tickets/{tid}/call")
-async def start_call(tid: str, body: StartCall):
+async def start_call(tid: str, body: StartCall, user: dict = Depends(auth.require("l1"))):
     """SAAKSHI calls the consumer: in this browser (the tester answers), or on the phone through Exotel."""
     if body.channel == "phone" and not config.exotel_configured():
         raise HTTPException(400, "Exotel is not configured. Use channel=browser or set the EXOTEL_* variables.")
     t = _lifecycle(complaints.ready_to_call, tid)
+    audit.record(tid, "call_requested", "Asked SAAKSHI to call the consumer"
+                 + (" on the phone." if body.channel == "phone" else " (browser test call)."), auth.actor(user))
     if body.channel == "phone":
         return {"ticket": t, **(await exotel.place_call(t))}
     return {"ticket": t, "ws": f"/ws/browser?ticket={tid}"}
 
 
 @app.post("/api/tickets/{tid}/resolve")
-async def resolve(tid: str, body: Resolve):
+async def resolve(tid: str, body: Resolve, user: dict = Depends(auth.require("l1"))):
     """Shortcut for evals: work done, then call."""
     if body.channel == "phone" and not config.exotel_configured():
         raise HTTPException(400, "Exotel is not configured. Use channel=browser or set the EXOTEL_* variables.")
     _lifecycle(complaints.work_done, tid, body.officer_note)
-    return await start_call(tid, StartCall(channel=body.channel))
+    return await start_call(tid, StartCall(channel=body.channel), user)
 
 
-@app.get("/api/crews")
+@app.get("/api/crews", dependencies=[Depends(auth.current_user)])
 def crews():
     return complaints._crews()
 
 
-@app.get("/api/reviews")
+@app.get("/api/reviews", dependencies=[Depends(auth.current_user)])
 def reviews(status: str | None = "PENDING"):
     store = get_store()
     out = []
@@ -196,14 +204,12 @@ def reviews(status: str | None = "PENDING"):
     return out
 
 
-@app.post("/api/reviews/{rid}/decision", dependencies=[Depends(require_supervisor)])
-def decision(rid: str, body: Decision):
+@app.post("/api/reviews/{rid}/decision")
+def decision(rid: str, body: Decision, user: dict = Depends(auth.require("supervisor"))):
     if body.decision not in ("approve", "reject"):
         raise HTTPException(400, "decision must be approve or reject")
-    if not body.supervisor.strip():
-        raise HTTPException(400, "supervisor name is required")
     try:
-        return commit.decide(rid, body.decision, body.supervisor, body.note)
+        return commit.decide(rid, body.decision, auth.actor(user, body.supervisor), body.note)
     except KeyError:
         raise HTTPException(404, "Review not found")
     except (VersionConflict, AlreadyDecided) as e:
@@ -212,11 +218,12 @@ def decision(rid: str, body: Decision):
 
 class Message(BaseModel):
     text: str = ""
-    supervisor: str
+    supervisor: str = ""
 
 
-@app.post("/api/reviews/{rid}/message", dependencies=[Depends(require_supervisor)])
-async def send_message(rid: str, body: Message):
+@app.post("/api/reviews/{rid}/message")
+async def send_message(rid: str, body: Message, user: dict = Depends(auth.require("supervisor"))):
+    who = auth.actor(user, body.supervisor)
     """Send the drafted SMS to the consumer. Only after a decision, only by a supervisor, at most once."""
     store = get_store()
     r = store.get_review(rid)
@@ -239,35 +246,33 @@ async def send_message(rid: str, body: Message):
         log.exception("review %s: SMS failed", rid)
         msg.update({"status": "FAILED", "error": f"{type(e).__name__}: {e}"[:240], "text": text})
         store.update_review(rid, {"message": msg})
-        audit.record(t["id"], "message_failed", "SMS to the consumer failed.", body.supervisor, review_id=rid,
+        audit.record(t["id"], "message_failed", "SMS to the consumer failed.", who, review_id=rid,
                      error=msg["error"])
         raise HTTPException(502, "The SMS provider refused the message. Check the server log.")
-    msg.update({"status": "SENT", "text": text, "sent_at": audit.now_iso(), "sent_by": body.supervisor, "sid": sid})
+    msg.update({"status": "SENT", "text": text, "sent_at": audit.now_iso(), "sent_by": who, "sid": sid})
     r = store.update_review(rid, {"message": msg})
-    audit.record(t["id"], "message_sent", f"SMS sent to the consumer: \"{text}\"", body.supervisor, review_id=rid,
+    audit.record(t["id"], "message_sent", f"SMS sent to the consumer: \"{text}\"", who, review_id=rid,
                  language=msg["language"])
     commit._persist(store)
     return r
 
 
-@app.get("/api/audit")
+@app.get("/api/audit", dependencies=[Depends(auth.current_user)])
 def audit_log(ticket_id: str | None = None):
     return get_store().list_audit(ticket_id or None)
 
 
-@app.get("/api/live")
+@app.get("/api/live", dependencies=[Depends(auth.current_user)])
 def live_calls():
     return monitor.active()
 
 
-@app.post("/api/reviews/bulk-approve-clean", dependencies=[Depends(require_supervisor)])
-def bulk(body: Decision):
-    if not body.supervisor.strip():
-        raise HTTPException(400, "supervisor name is required")
-    return commit.bulk_approve_clean(body.supervisor)
+@app.post("/api/reviews/bulk-approve-clean")
+def bulk(body: Decision, user: dict = Depends(auth.require("supervisor"))):
+    return commit.bulk_approve_clean(auth.actor(user, body.supervisor))
 
 
-@app.post("/api/dev/tickets/{tid}/reset", dependencies=[Depends(require_supervisor)])
+@app.post("/api/dev/tickets/{tid}/reset", dependencies=[Depends(auth.require("supervisor"))])
 def dev_reset(tid: str):
     if not config.DEV_TOOLS:
         raise HTTPException(404, "Not found")
@@ -277,19 +282,19 @@ def dev_reset(tid: str):
         raise HTTPException(404, "Ticket not found")
 
 
-@app.get("/api/scenarios")
+@app.get("/api/scenarios", dependencies=[Depends(auth.current_user)])
 def scenarios():
     return list(load_scenarios().values())
 
 
-@app.get("/api/calls")
+@app.get("/api/calls", dependencies=[Depends(auth.current_user)])
 def calls():
     keep = ("id", "ticket_id", "channel", "started_at", "ended_at", "scenario", "scripted", "error",
             "language_used", "language_detected", "review_id")
     return [{k: c.get(k) for k in keep} for c in sorted(get_store().list_calls(), key=lambda c: c["started_at"])]
 
 
-@app.get("/api/calls/{cid}/audio")
+@app.get("/api/calls/{cid}/audio", dependencies=[Depends(auth.current_user)])
 def call_audio(cid: str):
     path = recording_path(cid)
     if not path:
@@ -297,7 +302,7 @@ def call_audio(cid: str):
     return FileResponse(path, media_type="audio/wav")
 
 
-@app.get("/api/calls/{cid}")
+@app.get("/api/calls/{cid}", dependencies=[Depends(auth.current_user)])
 def call(cid: str):
     c = get_store().get_call(cid)
     if not c:
@@ -312,7 +317,7 @@ def percentile(values, p):
     return s[min(len(s) - 1, int(round(p / 100 * (len(s) - 1))))]
 
 
-@app.get("/api/metrics")
+@app.get("/api/metrics", dependencies=[Depends(auth.current_user)])
 def metrics(include_scripted: bool = False):
     """Measured numbers for the Results screen. Scripted dev calls are excluded unless asked for."""
     store = get_store()
@@ -377,8 +382,12 @@ class BrowserSink(AudioSink):
 
 
 @app.websocket("/ws/browser")
-async def ws_browser(ws: WebSocket, ticket: str, scenario: str | None = None):
+async def ws_browser(ws: WebSocket, ticket: str, scenario: str | None = None,
+                     user: dict | None = Depends(auth.ws_user)):
     await ws.accept()
+    if not user or user["role"] not in ("l1", "dev"):
+        await ws.close(code=4403, reason="Sign in as L1 support to start a call")
+        return
     live = LiveCall(ticket, "browser", BrowserSink(ws), scenario=scenario or None)
     task = asyncio.create_task(live.run())
     try:
@@ -445,9 +454,12 @@ async def ws_exotel(ws: WebSocket):
 
 
 @app.websocket("/ws/watch")
-async def ws_watch(ws: WebSocket, ticket: str):
+async def ws_watch(ws: WebSocket, ticket: str, user: dict | None = Depends(auth.ws_user)):
     """Read-only live view of whatever call is running for this ticket (phone calls included)."""
     await ws.accept()
+    if not user:
+        await ws.close(code=4401, reason="Sign in first")
+        return
     q = monitor.watch(ticket)
     try:
         await ws.send_text(json.dumps({"type": "snapshot", "call": monitor.snapshot(ticket)}, ensure_ascii=False))

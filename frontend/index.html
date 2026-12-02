@@ -645,6 +645,35 @@ dialog.wide{max-width:620px}
 .top .ttl{display:flex;align-items:baseline;gap:12px;min-width:0}
 .top .ttl p{margin:0;color:var(--muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:900px){.top .ttl p{display:none}}
+/* ---------- sign-in page */
+.login{display:none}
+body.signed-out .login{display:grid;min-height:100vh;place-items:center;padding:32px 16px;background:var(--bg)}
+body.signed-out .side,body.signed-out .app,body.signed-out main,body.signed-out .tabbar,body.signed-out .stage{display:none!important}
+.lg-wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:16px}
+.lg-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -12px rgba(16,24,40,.12);padding:28px}
+.lg-card .brand{padding:0 0 22px}
+.lg-card h1{margin:0;font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
+.lg-lede{margin:6px 0 20px;color:var(--muted);font-size:.9rem}
+#loginForm{display:flex;flex-direction:column}
+#loginForm label{font-size:.84rem;font-weight:500;color:var(--ink-2);margin:0 0 6px}
+#loginForm .inp{width:100%;margin-bottom:16px}
+.lg-pass{position:relative}
+.lg-pass .inp{padding-right:72px}
+.lg-pass .btn{position:absolute;right:6px;top:5px}
+.lg-err{margin:-4px 0 14px;padding:9px 12px;border-radius:8px;background:var(--disputed-bg);color:var(--disputed);font-size:.86rem}
+.lg-err.info{background:var(--line-2);color:var(--ink-2)}
+#lgBtn{width:100%;justify-content:center}
+.lg-demo{padding:22px 28px}
+.lg-demo h2{margin:0;font-size:.95rem;font-weight:600}
+.lg-demo>p{margin:4px 0 14px;color:var(--muted);font-size:.86rem}
+.lg-row{border-top:1px solid var(--line);padding:14px 0 2px;display:grid;gap:10px}
+.lg-who b{display:block;font-size:.92rem}
+.lg-who span{color:var(--muted);font-size:.84rem}
+.lg-row dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.86rem}
+.lg-row dt{color:var(--muted)}
+.lg-row dd{margin:0;font-family:var(--mono);color:var(--ink);word-break:break-all;user-select:all}
+.lg-row .btn{justify-self:start}
+.lg-foot{margin:0;text-align:center;color:var(--faint);font-size:.78rem}
 /* ===== corporate palette: neutral greys, one blue accent, red only for problems ===== */
 :root{
   --bg:#F5F6F8; --panel:#FFFFFF; --panel-2:#F8F9FB; --side:#FFFFFF;
@@ -689,7 +718,31 @@ body{background:var(--bg)}
 .btn.primary:hover{background:#1D2939;opacity:1}
 </style>
 </head>
-<body>
+<body class="signed-out">
+<div class="login" id="login">
+  <div class="lg-wrap">
+    <div class="lg-card">
+      <div class="brand" id="lgBrand"></div>
+      <h1>Sign in</h1>
+      <p class="lg-lede">For section office staff. L1 support starts the calls; the supervisor approves every close or reopen.</p>
+      <form id="loginForm" novalidate>
+        <label for="lgEmail">Email</label>
+        <input class="inp" id="lgEmail" type="email" autocomplete="username" required>
+        <label for="lgPass">Password</label>
+        <div class="lg-pass"><input class="inp" id="lgPass" type="password" autocomplete="current-password" required>
+          <button type="button" class="btn ghost sm" id="lgShow" aria-pressed="false">Show</button></div>
+        <p class="lg-err" id="lgErr" role="alert" hidden></p>
+        <button class="btn primary lg" id="lgBtn" type="submit">Sign in</button>
+      </form>
+    </div>
+    <div class="lg-card lg-demo" id="lgDemo" hidden>
+      <h2>Prototype access</h2>
+      <p>Two accounts, one per role. Use either to try SAAKSHI.</p>
+      <div id="lgRows"></div>
+    </div>
+    <p class="lg-foot" id="lgFoot">Prototype. Not an official service.</p>
+  </div>
+</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
@@ -771,15 +824,6 @@ body{background:var(--bg)}
 <section class="stage" id="stage" hidden aria-label="Live verification call"></section>
 <div class="tip" id="tip" hidden role="tooltip"></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-<dialog id="auth">
-  <form method="dialog" id="authForm">
-    <h2>Supervisor sign-in</h2>
-    <p class="muted small" style="margin:0">Needed to approve, reject, send messages or reset. Kept in this tab only, never saved.</p>
-    <label for="supName">Your name and post</label><input class="inp" id="supName" required autocomplete="name" placeholder="AE Velachery">
-    <label for="supPass">Supervisor passcode</label><input class="inp" id="supPass" type="password" required autocomplete="current-password">
-    <div class="acts"><button class="btn primary" value="ok">Sign in</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
-  </form>
-</dialog>
 
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -828,8 +872,8 @@ function toast(t, ms = 5000){const el=$("#toast");el.textContent=t;el.hidden=fal
 
 /* errors in plain words: what happened, and what to do */
 function plain(status, detail){
-  if (status === 401) return "Wrong or missing supervisor passcode. Sign in again; ask the section office if you do not have it.";
-  if (status === 503 && /PASSCODE/.test(detail||"")) return "The server has no supervisor passcode set. Add SUPERVISOR_PASSCODE to backend/.env and restart the server.";
+  if (status === 401) return "Your session ended. Sign in again.";
+  if (status === 403) return detail || "Your account cannot do this.";
   if (status === 409 && /changed since/.test(detail||"")) return "This ticket changed after the call, so the decision was not applied. Reload the queue and review the latest call.";
   if (status === 409 && /already sent/.test(detail||"")) return "This message was already sent.";
   if (status === 409) return "This review was already decided. Reload the queue.";
@@ -841,36 +885,118 @@ function plain(status, detail){
 }
 async function api(path, opts = {}){
   let r;
-  try { r = await fetch(path, {...opts, headers:{"Content-Type":"application/json", ...(opts.headers||{})}}); }
+  const t = await token();
+  try { r = await fetch(path, {...opts, headers:{"Content-Type":"application/json", ...(t ? {Authorization:`Bearer ${t}`} : {}), ...(opts.headers||{})}}); }
   catch { throw new Error("Cannot reach the SAAKSHI server. Check it is running, then reload this page."); }
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { SUP = null; paintWho(); }
+  if (r.status === 401 && ME) { signOut("Your session ended. Sign in again."); }
   if (!r.ok) throw new Error(plain(r.status, j.detail));
   return j;
 }
 
-/* supervisor name and passcode: asked once, kept in memory for this tab only */
-let SUP = null, HEALTH = {}, SCEN = [], INCL = false;
+/* ---------- sign-in: Google Cloud Identity Platform (email + password). The server checks the token and the role. */
+let ME = null, HEALTH = {}, SCEN = [], INCL = false;
 // the distributor this deployment serves (data/discoms/<id>.json, via /api/health)
 const ORG = () => HEALTH.discom?.short_name || "the electricity board";
 const CSYS = () => HEALTH.discom?.complaint_system || "the complaint system";
-function signIn(){
-  if (SUP) return Promise.resolve(SUP);
-  const d = $("#auth"); d.returnValue = ""; $("#supPass").value = "";
-  return new Promise(res => { d.onclose = () => {
-    if (d.returnValue === "ok" && $("#supName").value.trim() && $("#supPass").value) { SUP = {name:$("#supName").value.trim(), pass:$("#supPass").value}; paintWho(); res(SUP); }
-    else res(null); }; d.showModal(); });
+const ROLE_TABS = {l1:["dashboard","tickets","audit"], supervisor:["dashboard","queue","tickets","audit"]};
+const ROLE_HOME = {l1:"tickets", supervisor:"queue"};
+const can = r => ME && (ME.role === r || ME.role === "dev");
+const SESSION_KEY = "saakshi.session";
+let TOKEN = "", TOKEN_EXP = 0, REFRESH = "";
+const tq = () => `token=${encodeURIComponent(TOKEN)}`;
+function saveSession(){ try { REFRESH ? localStorage.setItem(SESSION_KEY, REFRESH) : localStorage.removeItem(SESSION_KEY); } catch {} }
+function loadSession(){ try { return localStorage.getItem(SESSION_KEY) || ""; } catch { return ""; } }
+const IDP_ERR = {INVALID_LOGIN_CREDENTIALS:"That email and password do not match. Check both and try again.",
+  INVALID_PASSWORD:"That email and password do not match. Check both and try again.",
+  EMAIL_NOT_FOUND:"That email and password do not match. Check both and try again.",
+  INVALID_EMAIL:"Enter a valid email address.", USER_DISABLED:"This account is switched off. Ask your section office admin.",
+  TOO_MANY_ATTEMPTS_TRY_LATER:"Too many attempts. Wait a few minutes, then try again."};
+async function idp(url, body, form = false){
+  let r;
+  try { r = await fetch(url, {method:"POST", headers:{"Content-Type": form ? "application/x-www-form-urlencoded" : "application/json"},
+    body: form ? new URLSearchParams(body) : JSON.stringify(body)}); }
+  catch { throw new Error("Cannot reach the sign-in service. Check your connection and try again."); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const code = (j.error?.message || "").split(" ")[0]; throw new Error(IDP_ERR[code] || "Sign-in failed. Try again."); }
+  return j;
+}
+async function passwordSignIn(email, password){
+  const j = await idp(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${HEALTH.signin.api_key}`,
+    {email, password, returnSecureToken:true});
+  TOKEN = j.idToken; REFRESH = j.refreshToken; TOKEN_EXP = Date.now() + (+j.expiresIn || 3600) * 1000; saveSession();
+}
+async function token(){
+  if (TOKEN && Date.now() < TOKEN_EXP - 120000) return TOKEN;
+  if (!REFRESH || !HEALTH.signin?.api_key) return "";
+  try {
+    const j = await idp(`https://securetoken.googleapis.com/v1/token?key=${HEALTH.signin.api_key}`,
+      {grant_type:"refresh_token", refresh_token:REFRESH}, true);
+    TOKEN = j.id_token; REFRESH = j.refresh_token; TOKEN_EXP = Date.now() + (+j.expires_in || 3600) * 1000; saveSession();
+  } catch { TOKEN = ""; }
+  return TOKEN;
 }
 async function supPost(path, body){
-  const s = await signIn(); if (!s) throw new Error("Sign-in cancelled. Nothing was changed.");
-  return api(path, {method:"POST", headers:{"X-Supervisor-Passcode":s.pass}, body:JSON.stringify({supervisor:s.name, ...body})});
+  if (!can("supervisor")) throw new Error("Only the supervisor can do this. Nothing was changed.");
+  return api(path, {method:"POST", body:JSON.stringify(body)});
 }
 function paintWho(){
-  $("#whoName").textContent = SUP ? SUP.name : "Not signed in";
-  $("#whoSub").textContent = SUP ? "Supervisor" : "Sign in to decide";
-  $("#whoAv").innerHTML = SUP ? esc(initials(SUP.name)) : I("user");
+  $("#whoName").textContent = ME ? ME.name : "";
+  $("#whoSub").textContent = ME ? `${ME.role_label} · Sign out` : "";
+  $("#whoAv").innerHTML = ME ? esc(initials(ME.name)) : I("user");
+  $$("[data-view]").forEach(b => b.hidden = !!ME && !(ROLE_TABS[ME.role] || Object.keys(VIEWS)).includes(b.dataset.view));
 }
-$("#whoBtn").onclick = () => { if (SUP) { SUP = null; paintWho(); toast("Signed out."); } else signIn(); };
+function signOut(msg){
+  TOKEN = ""; REFRESH = ""; TOKEN_EXP = 0; ME = null; saveSession(); stopAudio?.();
+  closeStage?.(false);
+  showLogin(msg);
+}
+$("#whoBtn").onclick = () => signOut("You are signed out.");
+
+function showLogin(msg = ""){
+  document.body.classList.add("signed-out");
+  $("#lgBrand").innerHTML = $(".side .brand").innerHTML;
+  if (HEALTH.discom) $("#lgFoot").textContent = `Prototype for ${HEALTH.discom.short_name}, ${HEALTH.discom.state}. Not an official service.`;
+  const logins = HEALTH.signin?.logins || [];
+  $("#lgDemo").hidden = !logins.length;
+  const does = {l1:"Starts the calls to consumers.", supervisor:"Approves or rejects every close or reopen."};
+  $("#lgRows").innerHTML = logins.map((l, k) => `<div class="lg-row">
+      <div class="lg-who"><b>${esc(l.role_label)}</b><span>${esc(does[l.role] || "")}</span></div>
+      <dl><dt>Email</dt><dd>${esc(l.email)}</dd><dt>Password</dt><dd>${esc(l.password)}</dd></dl>
+      <button type="button" class="btn" data-k="${k}">Sign in as ${esc(l.role_label)}</button></div>`).join("");
+  $$("#lgRows [data-k]").forEach(b => b.onclick = () => { const l = logins[+b.dataset.k];
+    $("#lgEmail").value = l.email; $("#lgPass").value = l.password; $("#loginForm").requestSubmit(); });
+  const err = $("#lgErr");
+  if (!HEALTH.signin?.api_key) { err.textContent = "Sign-in is not set up on this server (IDP_API_KEY)."; err.hidden = false; $("#lgBtn").disabled = true; }
+  else { err.textContent = msg; err.hidden = !msg; err.classList.toggle("info", /signed out/.test(msg)); }
+  setTimeout(() => $("#lgEmail").focus(), 0);
+}
+$("#lgShow").onclick = () => { const i = $("#lgPass"), show = i.type === "password"; i.type = show ? "text" : "password";
+  $("#lgShow").textContent = show ? "Hide" : "Show"; $("#lgShow").setAttribute("aria-pressed", show); };
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("#lgEmail").value.trim(), pass = $("#lgPass").value, err = $("#lgErr"), btn = $("#lgBtn");
+  err.classList.remove("info");
+  if (!email || !pass) { err.textContent = "Enter your email and password."; err.hidden = false; return; }
+  btn.disabled = true; btn.textContent = "Signing in…"; err.hidden = true;
+  try { await passwordSignIn(email, pass); await enterApp(); }
+  catch (x) { err.textContent = x.message; err.hidden = false; TOKEN = ""; REFRESH = ""; saveSession(); }
+  finally { btn.disabled = false; btn.textContent = "Sign in"; }
+};
+async function enterApp(){
+  ME = await api("/api/me");
+  SCEN = await api("/api/scenarios").catch(() => []);
+  document.body.classList.remove("signed-out");
+  $("#lgPass").value = "";
+  if (HEALTH.discom) $("#proto").textContent = `Prototype for ${HEALTH.discom.short_name}, ${HEALTH.discom.state}. Not an official service.`;
+  paintSys(); paintWho(); refreshCounts();
+  const p = new URLSearchParams(location.search);
+  const old = {review:"queue", calls:"tickets", metrics:"dashboard"}[p.get("tab")];
+  const v = p.get("view") || old;
+  INCL = p.has("include_scripted");
+  const tabs = ROLE_TABS[ME.role] || Object.keys(VIEWS);
+  return go(tabs.includes(v) ? v : ROLE_HOME[ME.role] || "dashboard", false);
+}
 
 function paintSys(){
   // setup notices are for whoever runs the system, not for the recorded demo (DEMO_MODE=true hides them)
@@ -890,6 +1016,7 @@ const VIEWS = {
 };
 let VIEW = "dashboard";
 function go(name, push = true){
+  if (ME && !(ROLE_TABS[ME.role] || Object.keys(VIEWS)).includes(name)) name = ROLE_HOME[ME.role] || "dashboard";
   VIEW = name;
   $$("[data-view]").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
   $$("main>section").forEach(s => s.hidden = s.id !== `v-${name}`);
@@ -1078,7 +1205,7 @@ function showReview(r){
         <div class="pctl" style="margin:0 0 12px"><button class="play" id="pp" aria-label="Play">${I("play","")}</button><span class="ptime"><span id="pcur">0:00</span> <span>/ <span id="pdur">0:00</span></span></span></div>
         <div class="wave" id="wave"><span class="lab" style="top:8px">Consumer</span><span class="lab" style="bottom:8px">SAAKSHI</span><canvas id="wcv"></canvas><div class="ph" id="ph"></div><div class="loading" id="wload">Loading the recording</div></div>
         <div class="marks" id="marks"></div>
-        <audio id="player" preload="auto" src="/api/calls/${esc(c.id)}/audio"></audio></div></div>` : ""}
+        <audio id="player" preload="auto" src="/api/calls/${esc(c.id)}/audio?${tq()}"></audio></div></div>` : ""}
     <div class="card"><div class="hd"><h3>What the consumer said</h3></div><div class="bd"><div class="cl">${cl}</div>${notes ? `<div class="notes">${notes}</div>` : ""}</div></div>
     <div class="more">
       ${tr ? `<details class="card" id="trBox"><summary>Transcript</summary><div class="bd"><div class="tr" id="rtr">${tr}</div></div></details>` : ""}
@@ -1099,7 +1226,7 @@ function timeline(log){
 async function decide(r, d){
   try {
     const out = await supPost(`/api/reviews/${r.id}/decision`, {decision:d});
-    toast(d === "approve" ? `${r.ticket_id}: ${ACTION[r.proposal.action].say(r.proposal).toLowerCase()}. Approved by ${SUP.name}. A message to the consumer is drafted below.` : `${r.ticket_id}: rejected. The ticket stays open.`, 6000);
+    toast(d === "approve" ? `${r.ticket_id}: ${ACTION[r.proposal.action].say(r.proposal).toLowerCase()}. Approved by ${ME.name}. A message to the consumer is drafted below.` : `${r.ticket_id}: rejected. The ticket stays open.`, 6000);
     Q.seg = "DECIDED"; await loadQueue(out.id); refreshCounts();
   } catch (e) { toast(e.message); }
 }
@@ -1143,7 +1270,7 @@ async function mountPlayer(c){
   const A = AUDIO = {el, raf:0, peaks:null, dur:0};
   let buf;
   try {
-    const ab = await (await fetch(`/api/calls/${c.id}/audio`)).arrayBuffer();
+    const ab = await (await fetch(`/api/calls/${c.id}/audio?${tq()}`)).arrayBuffer();
     buf = await new OfflineAudioContext(2, 16000, 16000).decodeAudioData(ab);
   } catch { $("#wload").textContent = "Could not load the recording."; return; }
   if (AUDIO !== A) return;
@@ -1250,13 +1377,14 @@ async function showTicket(t){
       <div class="calls" id="callCtl" style="padding:0">
         ${SCEN.some(s => s.ticket === t.id) && HEALTH.dev_tools ? `<div class="sc" id="scenBox"><label for="scen">Eval scenario (dev)</label>
           <select class="inp" id="scen"><option value="">None: a free test call</option>${SCEN.filter(s => s.ticket === t.id).map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
-        ${HEALTH.exotel ? `<button class="btn primary lg" id="phone">${I("phone")}${t.status === "UNVERIFIED" ? "Call again" : "Call consumer"}</button>` : ""}
-        <button class="btn lg ${HEALTH.exotel ? "" : "primary"}" id="start">${I("mic")}${HEALTH.exotel ? "Test in browser" : t.status === "UNVERIFIED" ? "Call again in browser" : "Call consumer in browser"}</button>
+        ${!can("l1") ? `<span class="muted small">L1 support starts the call. You will see it in Approvals when it ends.</span>` : ""}
+        ${can("l1") && HEALTH.exotel ? `<button class="btn primary lg" id="phone">${I("phone")}${t.status === "UNVERIFIED" ? "Call again" : "Call consumer"}</button>` : ""}
+        ${can("l1") ? `<button class="btn lg ${HEALTH.exotel ? "" : "primary"}" id="start">${I("mic")}${HEALTH.exotel ? "Test in browser" : t.status === "UNVERIFIED" ? "Call again in browser" : "Call consumer in browser"}</button>` : ""}
 
         ${isLive ? `<button class="btn lg" id="watch">${I("eye")}Watch live call</button>` : ""}
       </div></div>`;
   else action = `<div class="act-card"><div><b>${stage === 3 ? "Waiting for a supervisor" : esc(st[0])}</b><span>${stage === 3 ? "SAAKSHI has proposed what to do. Nothing changes until a supervisor decides." : "Decided by the supervisor."}</span></div>
-      ${call?.review_id ? `<button class="btn primary lg" id="openRev">Open in Approvals</button>` : ""}</div>`;
+      ${call?.review_id && can("supervisor") ? `<button class="btn primary lg" id="openRev">Open in Approvals</button>` : ""}</div>`;
   let checklist = {items:[]};
   if (stage === 2) { try { checklist = await api(`/api/tickets/${t.id}/checklist`); } catch {} CHECKLIST = checklist; }
   $("#tDetail").innerHTML = `
@@ -1373,7 +1501,7 @@ async function startCall(t){
   const src = actx.createMediaStreamSource(micStream); node = new AudioWorkletNode(actx, "down"); src.connect(node);
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const scen = $("#scen")?.value || "";
-  ws = new WebSocket(`${proto}://${location.host}/ws/browser?ticket=${encodeURIComponent(t.id)}${scen ? `&scenario=${encodeURIComponent(scen)}` : ""}`);
+  ws = new WebSocket(`${proto}://${location.host}/ws/browser?${tq()}&ticket=${encodeURIComponent(t.id)}${scen ? `&scenario=${encodeURIComponent(scen)}` : ""}`);
   ws.binaryType = "arraybuffer";
   node.port.onmessage = e => { if (ws.readyState === 1) ws.send(e.data); };
   ws.onmessage = e => { if (typeof e.data !== "string") return play(e.data); onEvent(JSON.parse(e.data)); };
@@ -1393,7 +1521,7 @@ async function phoneCall(t){
 function watchCall(t){
   live = t; ended = false; HOLD = true;
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  ws = new WebSocket(`${proto}://${location.host}/ws/watch?ticket=${encodeURIComponent(t.id)}`);
+  ws = new WebSocket(`${proto}://${location.host}/ws/watch?${tq()}&ticket=${encodeURIComponent(t.id)}`);
   ws.onmessage = e => { const m = JSON.parse(e.data);
     if (m.type === "snapshot") { if (m.call) { setState("live", m.call.channel === "phone" ? "On a phone call" : "On a call");
         (m.call.transcript || []).forEach((x, i) => { onEvent({type:"transcript", role:x.role, text:x.text, line:x.text, i}); if (x.en) onEvent({type:"subtitle", i, en:x.en}); });
@@ -1437,7 +1565,7 @@ function onEvent(m){
     if ($("#stClose")) $("#stClose").hidden = false;
     if ($("#stEnd")) { $("#stEnd").classList.toggle("done", !m.error);
       $("#endTxt").textContent = m.error ? "The call failed. What to do is shown under the checklist." : "Call ended. It is now in the supervisor's queue. Nothing changes on the complaint until a supervisor decides."; }
-    if (m.review_id && $("#toReview")) { $("#toReview").hidden = false; $("#toReview").onclick = () => { closeStage(false); openReview(m.review_id); }; }
+    if (m.review_id && $("#toReview") && can("supervisor")) { $("#toReview").hidden = false; $("#toReview").onclick = () => { closeStage(false); openReview(m.review_id); }; }
     if (m.error) addExtra("alert", "disputed", `<b>Call failed.</b> ${esc(m.error_explained || m.error)}`);
     if ($("#stage").hidden) toast(m.error ? "Call failed. What to do is shown under the checklist." : "Call finished. It is now in the review queue for a supervisor.", 6000);
   }
@@ -1487,16 +1615,12 @@ async function loadAudit(){
 }
 
 /* ---------- start */
-Promise.all([api("/api/health").then(h => HEALTH = h).catch(() => {}), api("/api/scenarios").then(s => SCEN = s).catch(() => {})]).then(() => {
-  if (HEALTH.discom) $("#proto").textContent = `Prototype for ${HEALTH.discom.short_name}, ${HEALTH.discom.state}. Not an official service.`;
-  paintSys(); paintWho(); refreshCounts();
-  const p = new URLSearchParams(location.search);
-  const old = {review:"queue", calls:"tickets", metrics:"dashboard"}[p.get("tab")];
-  const v = p.get("view") || old;
-  INCL = p.has("include_scripted");
-  go(VIEWS[v] ? v : "dashboard", false);
+fetch("/api/health").then(r => r.json()).then(h => HEALTH = h).catch(() => {}).then(async () => {
+  REFRESH = loadSession();
+  if (REFRESH && await token()) { try { return await enterApp(); } catch {} }
+  showLogin();
 });
-setInterval(refreshCounts, 15000);
+setInterval(() => { if (ME) { token(); refreshCounts(); } }, 15000);
 
 </script>
 </body>

@@ -21,8 +21,12 @@ gcloud auth application-default login
 # in backend/.env set GOOGLE_CLOUD_PROJECT, keep LOCATION=us-central1, STORE_BACKEND=memory
 uvicorn app.main:app --port 8080 --reload
 ```
-Set `SUPERVISOR_PASSCODE` in `.env`; the console asks for it (and your name) once per tab before any
-approve, reject or reset. `DEV_TOOLS=true` shows **Reset ticket (dev)**, which puts a ticket back to Open
+The console opens on a sign-in page (Google Cloud Identity Platform, email and password, self sign-up
+off). Two accounts, listed with their roles in `backend/data/users.json`: **L1 support** starts calls,
+**Supervisor** approves or rejects. The server checks the ID token and the role on every request; decisions
+and the audit trail carry the signed-in account. Put `IDP_API_KEY`, `L1_PASSWORD` and `SUPERVISOR_PASSWORD`
+in `.env`; `SHOW_LOGINS=true` prints both logins on the sign-in page (prototype access). Local scripts
+(seed builder, evals) use `SUPERVISOR_PASSCODE` instead, and only while `DEV_TOOLS=true`. `DEV_TOOLS=true` shows **Reset ticket (dev)**, which puts a ticket back to Open
 so you can test it again. Keep `DEV_TOOLS` off on Cloud Run.
 
 To click through the console before Google Cloud is set up, set `DEV_TOOLS=true` and `LIVE_SCRIPTED=true`.
@@ -49,8 +53,9 @@ printf '%s' 'PASSCODE' | gcloud secrets create supervisor-passcode --data-file=-
 ```
 
 The service runs as one instance and scales to zero when idle. Exotel secrets are optional; the deploy
-only wires them in once they exist. Read the supervisor passcode with
-`gcloud secrets versions access latest --secret supervisor-passcode`.
+only wires them in once they exist. The sign-in passwords live in the `l1-password` and
+`supervisor-password` secrets; the browser sign-in key (`IDP_API_KEY`, public by design, restricted to the
+sign-in APIs and our sites) is read from `backend/.env`.
 
 ### Demo seed
 

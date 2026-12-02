@@ -1,0 +1,7 @@
+{
+  "about": "Who may sign in to the console, and with which role. l1 starts calls; supervisor approves or rejects. Accounts live in Identity Platform; passwords are never stored here.",
+  "users": [
+    {"email": "l1.support@saakshi.test", "name": "L1 support desk", "role": "l1"},
+    {"email": "supervisor@saakshi.test", "name": "Section supervisor", "role": "supervisor"}
+  ]
+}

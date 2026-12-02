@@ -106,6 +106,10 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "LIVE_ENGINE", "direct")  # the fake Live session below; ADK has its own tests
     monkeypatch.setattr(config, "SUBTITLES", False)       # no network in tests; see test_subtitles
     monkeypatch.setattr(config, "DEV_TOOLS", True)        # the complaint-system simulator is dev-only
+    # signed in as a developer account (both roles); test_signin_and_roles checks the real sign-in path
+    from app import auth
+    app.dependency_overrides[auth.current_user] = lambda: auth.DEV
+    app.dependency_overrides[auth.ws_user] = lambda: auth.DEV
     store.reset_memory_store()
     SESSION.clear()
 
@@ -463,20 +467,56 @@ def test_bulk_close_skips_stale_ticket_and_continues():
     assert s.get_ticket("TN-4478")["status"] == "CLOSED" and s.get_ticket("TN-4468")["status"] == "AWAITING_REVIEW"
 
 
-def test_decisions_need_the_supervisor_passcode(monkeypatch):
-    from app import commit, config, grounding
+def test_signin_and_roles(monkeypatch):
+    """No account, no access. L1 support starts calls; only the supervisor decides, and the decision
+    is recorded under the signed-in account, whatever name the request carries."""
+    from app import auth, commit, config, grounding
+    app.dependency_overrides.clear()
+    auth._cache.clear()
+    accounts = {"tok-l1": "l1.support@saakshi.test", "tok-sup": "supervisor@saakshi.test", "tok-out": "x@example.com"}
+    def fake_verify(token):
+        if token not in accounts:
+            raise ValueError("bad token")
+        return {"email": accounts[token], "exp": 9e9}
+    monkeypatch.setattr(auth, "verify_token", fake_verify)
     review = commit.create_review(live_session.new_call("TN-4460", "browser"),
                                   grounding.get_checklist("NO_SUPPLY", "single_phase"))
     c = TestClient(app)
-    body = {"decision": "approve", "supervisor": "AE"}
-    for path in (f"/api/reviews/{review['id']}/decision", "/api/reviews/bulk-approve-clean"):
-        assert c.post(path, json=body).status_code == 401
-        assert c.post(path, json=body, headers={"X-Supervisor-Passcode": "guess"}).status_code == 401
-    assert c.post(f"/api/reviews/{review['id']}/decision", json={**body, "supervisor": " "}, headers=AUTH).status_code == 400
+    hdr = lambda t: {"Authorization": f"Bearer {t}"}
+    dec = f"/api/reviews/{review['id']}/decision"
+    body = {"decision": "approve", "supervisor": "Somebody else"}
+    assert c.get("/api/health").status_code == 200                       # the sign-in page needs it
+    assert c.get("/api/tickets").status_code == 401
+    assert c.get("/api/tickets", headers=hdr("forged")).status_code == 401
+    assert c.get("/api/tickets", headers=hdr("tok-out")).status_code == 403  # valid Google account, not on the list
+    assert c.get("/api/me", headers=hdr("tok-l1")).json()["role"] == "l1"
+    assert c.post(dec, json=body, headers=hdr("tok-l1")).status_code == 403  # L1 cannot decide
+    assert c.post("/api/tickets/TN-4460/call", json={"channel": "browser"}, headers=hdr("tok-sup")).status_code == 403
     assert store.get_store().get_review(review["id"])["status"] == "PENDING"
-    monkeypatch.setattr(config, "SUPERVISOR_PASSCODE", "")
-    assert c.post(f"/api/reviews/{review['id']}/decision", json=body, headers=AUTH).status_code == 503
 
+
+def test_supervisor_decision_is_recorded_under_the_account(monkeypatch):
+    from app import auth, commit, grounding
+    app.dependency_overrides.clear()
+    auth._cache.clear()
+    monkeypatch.setattr(auth, "verify_token", lambda t: {"email": "supervisor@saakshi.test", "exp": 9e9})
+    review = commit.create_review(live_session.new_call("TN-4460", "browser"),
+                                  grounding.get_checklist("NO_SUPPLY", "single_phase"))
+    r = TestClient(app).post(f"/api/reviews/{review['id']}/decision",
+                             json={"decision": "approve", "supervisor": "Somebody else"},
+                             headers={"Authorization": "Bearer tok-sup"})
+    assert r.status_code == 200, r.text
+    assert store.get_store().get_review(review["id"])["decided_by"] == "Section supervisor"
+
+
+def test_dev_passcode_only_with_dev_tools(monkeypatch):
+    from app import auth, config
+    app.dependency_overrides.clear()
+    c = TestClient(app)
+    assert c.get("/api/tickets", headers={"X-Supervisor-Passcode": "test-pass"}).status_code == 200
+    assert c.get("/api/tickets", headers={"X-Supervisor-Passcode": "guess"}).status_code == 401
+    monkeypatch.setattr(config, "DEV_TOOLS", False)
+    assert c.get("/api/tickets", headers={"X-Supervisor-Passcode": "test-pass"}).status_code == 401
 
 def test_stale_ticket_cannot_be_committed():
     from app import commit, grounding
@@ -585,7 +625,7 @@ def test_audit_trail_records_every_step_and_is_append_only():
     c.post(f"/api/reviews/{rid}/decision", json={"decision": "approve", "supervisor": "AE Velachery"}, headers=AUTH)
     log = c.get("/api/audit", params={"ticket_id": "TN-4471"}).json()
     kinds = [e["kind"] for e in log]
-    assert kinds[:2] == ["resolved", "call_started"]
+    assert kinds[:3] == ["resolved", "call_requested", "call_started"]
     for k in ("answer", "correction", "followup", "call_ended", "proposed", "approved", "message_drafted"):
         assert k in kinds, k
     assert kinds.index("proposed") < kinds.index("approved") < kinds.index("message_drafted")
@@ -608,7 +648,6 @@ def test_message_to_consumer_is_drafted_after_decision_and_sent_only_by_supervis
     r = c.post(f"/api/reviews/{rid}/decision", json={"decision": "approve", "supervisor": "AE"}, headers=AUTH).json()
     msg = r["message"]
     assert msg["status"] == "DRAFTED" and msg["language"] == "ta" and "TN-4471" in msg["text"]
-    assert c.post(f"/api/reviews/{rid}/message", json=body).status_code == 401  # passcode needed
     assert c.post(f"/api/reviews/{rid}/message", json=body, headers=AUTH).status_code == 400  # SMS not set up
     sent = []
     async def fake_sms(to, text):
@@ -683,7 +722,7 @@ def test_complaint_lifecycle_register_assign_work_done_then_saakshi_calls():
     call = c.post(f"/api/tickets/{tid}/call", json={"channel": "browser"}).json()
     assert call["ws"] == f"/ws/browser?ticket={tid}"
     kinds = [e["kind"] for e in c.get("/api/audit", params={"ticket_id": tid}).json()]
-    assert kinds == ["registered", "assigned", "notified", "resolved"]
+    assert kinds == ["registered", "assigned", "notified", "resolved", "call_requested"]
     # none of these steps closed or reopened anything
     assert store.get_store().crm_log == []
 

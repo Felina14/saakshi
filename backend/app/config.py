@@ -32,7 +32,12 @@ EXOTEL_DLT_ENTITY_ID = os.getenv("EXOTEL_DLT_ENTITY_ID", "")
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8080")
 
 # Shared passcode a supervisor must enter before approving, rejecting or bulk-closing.
-SUPERVISOR_PASSCODE = os.getenv("SUPERVISOR_PASSCODE", "")
+SUPERVISOR_PASSCODE = os.getenv("SUPERVISOR_PASSCODE", "")  # dev scripts only (with DEV_TOOLS); people sign in
+# Console sign-in (Google Cloud Identity Platform). The browser key is public by design and restricted to the
+# sign-in APIs and our sites. SHOW_LOGINS puts the two test logins on the sign-in page (prototype access).
+IDP_API_KEY = os.getenv("IDP_API_KEY", "")
+L1_PASSWORD = os.getenv("L1_PASSWORD", "")
+SUPERVISOR_PASSWORD = os.getenv("SUPERVISOR_PASSWORD", "")
 # Dev-only console helpers (reset a ticket to OPEN). Never enable on the deployed service.
 DEV_TOOLS = os.getenv("DEV_TOOLS", "false").lower() in ("1", "true", "yes")
 # DEV ONLY: replace Gemini Live with a scripted session (app/dev_live.py) to click through the console.
@@ -43,6 +48,7 @@ DISCOM = os.getenv("DISCOM", "tnpdcl").strip().lower()  # data/discoms/<id>.json
 DEMO_SEED = os.getenv("DEMO_SEED", "false").lower() in ("1", "true", "yes")  # start from data/demo/seed.json
 DEMO_PHONE = os.getenv("DEMO_PHONE", "").strip()  # demo: every phone call rings this tester instead
 DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in ("1", "true", "yes")  # hide setup notices on screen
+SHOW_LOGINS = os.getenv("SHOW_LOGINS", "false").lower() in ("1", "true", "yes")
 LIVE_SCRIPTED = os.getenv("LIVE_SCRIPTED", "false").lower() in ("1", "true", "yes")
 # Two-track WAV per call (consumer left, agent right). Empty disables. Cloud Run disk is temporary.
 RECORDINGS_DIR = os.getenv("RECORDINGS_DIR", os.path.join(
