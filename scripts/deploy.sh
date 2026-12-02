@@ -9,7 +9,7 @@ MIN=${MIN:-0}
 SECRETS="SUPERVISOR_PASSCODE=supervisor-passcode:latest"
 # Non-secret Exotel settings come from backend/.env, so a redeploy keeps them (key and token are secrets)
 EXO=""
-for k in EXOTEL_SID EXOTEL_SUBDOMAIN EXOTEL_CALLER_ID EXOTEL_FLOW_URL EXOTEL_SAMPLE_RATE; do
+for k in EXOTEL_SID EXOTEL_SUBDOMAIN EXOTEL_CALLER_ID EXOTEL_FLOW_URL EXOTEL_SAMPLE_RATE DEMO_PHONE; do
   v=$(grep -E "^${k}=" backend/.env 2>/dev/null | head -1 | cut -d= -f2- | sed -E 's/[[:space:]]+#.*$//; s/[[:space:]]*$//')
   [ -n "$v" ] && EXO="${EXO},${k}=${v}"
 done
