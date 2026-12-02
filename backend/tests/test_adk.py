@@ -73,6 +73,7 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "RECORDINGS_DIR", str(tmp_path / "audio"))
     monkeypatch.setattr(config, "LIVE_SCRIPTED", False)
     monkeypatch.setattr(config, "LIVE_ENGINE", "adk")
+    monkeypatch.setattr(config, "SUBTITLES", False)
     store.reset_memory_store()
     SCRIPT.clear()
 

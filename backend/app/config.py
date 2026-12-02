@@ -37,6 +37,8 @@ SUPERVISOR_PASSCODE = os.getenv("SUPERVISOR_PASSCODE", "")
 DEV_TOOLS = os.getenv("DEV_TOOLS", "false").lower() in ("1", "true", "yes")
 # DEV ONLY: replace Gemini Live with a scripted session (app/dev_live.py) to click through the console.
 # Needs DEV_TOOLS too. Scripted calls are flagged and left out of all metrics. Never record the demo with it.
+SUBTITLES = os.getenv("SUBTITLES", "true").lower() in ("1", "true", "yes")  # English subtitle per transcript line
+SUBTITLE_MODEL = os.getenv("SUBTITLE_MODEL", "gemini-2.5-flash")
 LIVE_SCRIPTED = os.getenv("LIVE_SCRIPTED", "false").lower() in ("1", "true", "yes")
 # Two-track WAV per call (consumer left, agent right). Empty disables. Cloud Run disk is temporary.
 RECORDINGS_DIR = os.getenv("RECORDINGS_DIR", os.path.join(

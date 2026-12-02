@@ -315,6 +315,64 @@ select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid v
 .calls label{display:block;font-size:.78rem;color:var(--muted);font-weight:500;margin-bottom:4px}
 .calls .sc{min-width:280px;flex:1;max-width:520px}
 
+/* live call stage: the call takes the whole screen */
+body.staged{overflow:hidden}
+body.staged .toast{bottom:96px}
+.stage{position:fixed;inset:0;z-index:40;background:var(--panel-2);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.stage-top{display:flex;align-items:center;gap:22px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.stage-top .cwho{flex:1;min-width:240px}
+.stage-top .cwho b{font-size:1.15rem;letter-spacing:-.01em}
+.stage-top .cwho b .id{font-family:var(--mono);font-weight:600;color:var(--brand-ink)}
+.stage-top .cwho>span{display:block;color:var(--muted);font-size:.84rem}
+.meters{display:flex;gap:30px;flex-wrap:wrap}
+.meter .k{display:block;font-size:.74rem;color:var(--muted);font-weight:500}
+.meter .v{font-family:var(--mono);font-weight:600;font-size:1.18rem;font-variant-numeric:tabular-nums}
+.meter .v.lang{font-family:var(--font)}
+.bflash{height:0;overflow:hidden;background:var(--btn);color:var(--btn-ink);display:flex;align-items:center;gap:12px;padding:0 28px;font-weight:700;font-size:1.08rem;transition:height .18s ease-out}
+.bflash svg{width:20px;height:20px;color:#FCD34D}
+.bflash b{font-family:var(--mono);color:#FCD34D}
+.bflash.show{height:54px}
+.stage-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;padding:20px 28px;min-height:0}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:var(--shadow)}
+.ph-head{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line-2)}
+.ph-head .party{display:flex;align-items:center;gap:12px;min-width:0}
+.ph-head .party.c{margin-left:auto;flex-direction:row-reverse;text-align:right}
+.ph-head .party b{display:block;font-size:.98rem}
+.ph-head .party span{display:block;font-size:.8rem;color:var(--muted);font-family:var(--mono)}
+.ph-head .wire{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px);min-width:30px;position:relative}
+.ph-head .wire i{position:absolute;inset:-9px 0 auto;text-align:center;font-style:normal;font-size:.74rem;color:var(--brand-ink);font-weight:600;white-space:nowrap}
+.av{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.02rem;position:relative}
+.av.a{background:var(--brand);color:#fff}
+.av.c{background:var(--brand-soft);color:var(--brand-ink)}
+.stage[data-speaking=agent] .av.a::after,.stage[data-speaking=consumer] .av.c::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--brand-2);animation:pulse 1s infinite}
+.ph-tr{flex:1;overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.ph-tr .ln{max-width:86%}
+.ph-tr .ln .b{font-size:1.1rem;padding:11px 15px}
+.ph-tr .ln .sub{font-size:.86rem;color:var(--muted);margin:5px 6px 0;line-height:1.45}
+.ph-tr .ln .sub::before{content:"EN";font:600 .66rem var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:7px;vertical-align:1px}
+.ph-tr .empty{margin:auto;color:var(--muted);text-align:center}
+.ckp .hd{display:flex;justify-content:space-between;align-items:baseline;padding:16px 22px;border-bottom:1px solid var(--line-2)}
+.ckp .hd h3{margin:0}
+.ckp .hd span{font-family:var(--mono);font-size:.86rem;color:var(--muted)}
+.ckp .bd{overflow:auto;padding:16px 22px;flex:1}
+.ckp .ci .r1 b{font-size:1.02rem}
+.ckp .guard{display:flex;gap:8px;align-items:flex-start;margin-top:16px;font-size:.82rem;color:var(--muted)}
+.ckp .guard svg{width:15px;height:15px;flex:none;margin-top:3px}
+.stage-end{display:flex;gap:12px;align-items:center;padding:14px 28px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap}
+.stage-end .endtxt{flex:1;min-width:220px;color:var(--muted);font-size:.92rem}
+.stage-end.done{background:var(--brand-soft)}
+.stage-end.done .endtxt{color:var(--brand-ink);font-weight:600}
+@media (max-width:900px){
+  .stage{display:block;overflow:auto}
+  .stage-top{padding:12px 16px;gap:12px}.meters{gap:16px;width:100%}.meter .v{font-size:1rem}
+  .bflash{padding:0 16px;font-size:.95rem}
+  .stage-body{grid-template-columns:minmax(0,1fr);padding:14px 16px}
+  .ph-tr{max-height:62vh;padding:16px 14px}.ph-head{padding:12px 14px}.ph-head .wire{display:none}
+  .ph-head .party.a span,.ph-head .party span{display:none}.av{width:38px;height:38px;font-size:.9rem}
+  .ckp .hd,.ckp .bd{padding-left:14px;padding-right:14px}.ph-tr .ln{max-width:94%}
+  .stage-end{position:sticky;bottom:0;padding:12px 16px}
+}
+
 /* audit page */
 .atools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line-2)}
 .atools select{width:auto;min-width:180px}
@@ -556,6 +614,7 @@ dialog.wide{max-width:620px}
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
   <symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
   <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
   <symbol id="i-off" viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="22" x2="2" y1="2" y2="22"/></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
@@ -616,6 +675,7 @@ dialog.wide{max-width:620px}
   </main>
 </div>
 <span id="tabCount" hidden></span>
+<section class="stage" id="stage" hidden aria-label="Live verification call"></section>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <dialog id="newDlg" class="wide">
   <form method="dialog" id="newForm">
@@ -1051,13 +1111,11 @@ async function showTicket(t){
         <button class="btn primary lg" id="start">${I("mic")}${t.status === "UNVERIFIED" ? "Call again in browser" : "Call consumer in browser"}</button>
         <button class="btn lg" id="phone" title="${HEALTH.exotel ? "" : "Exotel is not set up yet"}">${I("phone")}Phone the consumer</button>
         ${isLive ? `<button class="btn lg" id="watch">${I("eye")}Watch live call</button>` : ""}
-        <button class="btn lg disputed" id="hang" hidden>${I("off")}Hang up</button>
-        <button class="btn lg primary" id="toReview" hidden>Review this call</button>
       </div></div>`;
   else action = `<div class="act-card"><div><b>${stage === 3 ? "Waiting for a supervisor" : esc(st[0])}</b><span>${stage === 3 ? "SAAKSHI has proposed what to do. Nothing changes until a supervisor decides." : "Decided by the supervisor."}</span></div>
       ${call?.review_id ? `<button class="btn primary lg" id="openRev">Open in Review</button>` : ""}</div>`;
   let checklist = {items:[]};
-  if (stage === 2) { try { checklist = await api(`/api/tickets/${t.id}/checklist`); } catch {} }
+  if (stage === 2) { try { checklist = await api(`/api/tickets/${t.id}/checklist`); } catch {} CHECKLIST = checklist; }
   $("#tDetail").innerHTML = `
     <div class="card">
       <div class="dhead" style="padding-bottom:4px"><button class="btn sm back" id="tBack">${I("back")}Complaints</button>
@@ -1066,20 +1124,7 @@ async function showTicket(t){
         <div class="right"><span class="chip ${st[1]}" id="tStatus">${esc(st[0])}</span>${HEALTH.dev_tools ? `<button class="btn sm ghost" id="reset" title="Dev only: back to the seed state">${I("reset")}Reset</button>` : ""}</div></div>
       <div style="padding:6px 24px 8px">${stepper(t, call)}</div>
       <div style="padding:0 24px 22px">${action}</div>
-    </div>
-    ${stage === 2 ? `<div class="card livebar" id="livebar" hidden>
-      <div class="state" id="state"><span class="dot"></span><span id="stateText">Connecting</span></div>
-      <div><span class="k">Call time</span><span class="v" id="clock">0:00</span></div>
-      <div><span class="k">Language heard</span><span class="v" id="langHeard">Listening</span></div>
-      <span class="flag" id="flag" role="status"></span>
-    </div>
-    <div class="two">
-      <div class="card"><div class="hd"><h3>Checklist</h3></div><div class="bd"><div class="cl" id="check">${checklist.items.map(i => `
-        <div class="ci" id="ci-${esc(i.key)}" data-o=""><div class="r1"><b>${esc(i.label)}</b><span class="chip">Waiting</span></div>
-        <span class="en">${esc(i.question_hint)}</span></div>`).join("")}</div>
-        <div class="notes" id="liveExtras"></div></div></div>
-      <div class="card"><div class="hd"><h3>Live transcript</h3></div><div class="bd"><div class="tr" id="liveTr"><div class="empty" id="trEmpty">The transcript appears here during the call.</div></div></div></div>
-    </div>` : ""}`;
+    </div>`;
   $("#tSplit").classList.add("open");
   $("#tBack").onclick = () => { if (live) return toast("Finish or hang up the current call first."); HOLD = false; $("#tSplit").classList.remove("open"); };
   if ($("#assign")) $("#assign").onclick = async () => {
@@ -1121,14 +1166,65 @@ function setItem(key, outcome, quote, summary){
   el.querySelectorAll(".said,.en").forEach(x => x.remove());
   el.insertAdjacentHTML("beforeend", `${quote ? `<q class="said" lang="${esc(current.language)}">${esc(quote)}</q>` : ""}<span class="en">${esc(summary || "")}</span>`);
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  const all = $$("#check .ci"), done = all.filter(x => x.dataset.o).length; if ($("#ckCount")) $("#ckCount").textContent = `${done} of ${all.length}`;
 }
-function addExtra(icon, cls, html){ const d = document.createElement("div"); d.className = `nt ${cls}`; d.innerHTML = `${I(icon)}<div>${html}</div>`; $("#liveExtras").appendChild(d); }
-function flag(text){ const f = $("#flag"); f.innerHTML = `${I("zap")}${esc(text)}`; f.classList.add("show"); clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove("show"), 3500); }
-function setState(kind, text){ $("#state").className = `state ${kind}`; $("#stateText").textContent = text; }
+function addExtra(icon, cls, html){ if (!$("#liveExtras")) return; const d = document.createElement("div"); d.className = `nt ${cls}`; d.innerHTML = `${I(icon)}<div>${html}</div>`; $("#liveExtras").appendChild(d); }
+function flag(html){ const f = $("#flag"); if (!f) return; f.innerHTML = `${I("zap")}<span>${html}</span>`; f.classList.add("show"); clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove("show"), 3500); }
+function setState(kind, text){ if (!$("#state")) return; $("#state").className = `state ${kind}`; $("#stateText").textContent = text; }
+let CHECKLIST = {items:[]}, speakTimer;
+function openStage(t, watching){
+  const st = $("#stage"), items = CHECKLIST.items || [];
+  st.innerHTML = `
+    <div class="stage-top">
+      <div class="state connecting" id="state"><span class="dot"></span><span id="stateText">Connecting</span></div>
+      <div class="cwho"><b><span class="id">${esc(t.id)}</span> · ${esc(TYPE[t.type] || t.type)}</b>
+        <span>${esc(t.address_hint || "")}${t.lineman ? ` · work by ${esc(t.lineman)}` : ""}</span></div>
+      <div class="meters">
+        <div class="meter"><span class="k">Call time</span><span class="v" id="clock">0:00</span></div>
+        <div class="meter"><span class="k">Language heard</span><span class="v lang" id="langHeard">Listening</span></div>
+        <div class="meter"><span class="k">Last reply</span><span class="v" id="lastReply">–</span></div>
+        <div class="meter"><span class="k">Interruptions</span><span class="v" id="bargeN">0</span></div>
+      </div>
+      <button class="btn lg disputed" id="hang" ${watching ? "hidden" : ""}>${I("off")}Hang up</button>
+    </div>
+    <div class="bflash" id="flag" role="status" aria-live="assertive"></div>
+    <div class="stage-body">
+      <div class="pane">
+        <div class="ph-head">
+          <div class="party"><div class="av a">S</div><div><b>SAAKSHI</b><span>AI verification agent</span></div></div>
+          <div class="wire"><i id="speaking">${watching ? "phone call" : "browser call"}</i></div>
+          <div class="party c"><div class="av c">${esc(initials(t.consumer_name))}</div><div><b>${esc(t.consumer_name)}</b><span>${/\d{4}$/.test(String(t.phone || "").replace(/\s/g, "")) ? `•••• ${esc(String(t.phone).replace(/\s/g, "").slice(-4))}` : esc(lang(t.language))}</span></div></div>
+        </div>
+        <div class="ph-tr" id="liveTr"><div class="empty">SAAKSHI speaks first. The conversation appears here, with an English line under each one.</div></div>
+      </div>
+      <div class="pane ckp">
+        <div class="hd"><h3>What SAAKSHI must check</h3><span id="ckCount">0 of ${items.length}</span></div>
+        <div class="bd"><div class="cl" id="check">${items.map(i => `
+          <div class="ci" id="ci-${esc(i.key)}" data-o=""><div class="r1"><b>${esc(i.label)}</b><span class="chip">Waiting</span></div>
+          <span class="en">${esc(i.question_hint)}</span></div>`).join("")}</div>
+          <div class="notes" id="liveExtras"></div>
+          <div class="guard">${I("lock")}<span>SAAKSHI only records what the consumer says. It cannot close or reopen this complaint; a supervisor decides.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-end" id="stEnd"><span class="endtxt" id="endTxt">Field officer reported: “${esc(t.officer_note || "work done")}”. SAAKSHI is checking it with the consumer.</span>
+      <button class="btn lg" id="stClose" hidden>Back to the complaint</button>
+      <button class="btn lg primary" id="toReview" hidden>${I("check")}Open supervisor review</button></div>`;
+  st.hidden = false; st.dataset.speaking = ""; document.body.classList.add("staged");
+  $("#stClose").onclick = () => closeStage(true);
+}
+function closeStage(reopen){
+  $("#stage").hidden = true; $("#stage").innerHTML = ""; document.body.classList.remove("staged"); HOLD = false;
+  if (reopen && current) openTicket(current.id);
+}
+function speaking(role){
+  const st = $("#stage"); if (!st || st.hidden) return;
+  st.dataset.speaking = role; $("#speaking").textContent = role === "agent" ? "SAAKSHI speaking" : "Consumer speaking";
+  clearTimeout(speakTimer); speakTimer = setTimeout(() => { st.dataset.speaking = ""; if ($("#speaking")) $("#speaking").textContent = "listening"; }, 1800);
+}
 function inCallUi(watching){
-  $("#livebar").hidden = false; ["#scenBox", "#start", "#phone", "#reset", "#watch"].forEach(s => { if ($(s)) $(s).hidden = true; });
-  $("#hang").hidden = !!watching;
-  $("#liveTr").innerHTML = ""; setState("connecting", watching ? "Joining the call" : "Connecting");
+  openStage(current, watching);
+  setState("connecting", watching ? "Joining the call" : "Connecting");
   const t0 = Date.now(); clearInterval(clockTimer); clockTimer = setInterval(() => { if ($("#clock")) $("#clock").textContent = mmss((Date.now() - t0) / 1000); }, 500);
 }
 
@@ -1176,7 +1272,7 @@ function watchCall(t){
   ws = new WebSocket(`${proto}://${location.host}/ws/watch?ticket=${encodeURIComponent(t.id)}`);
   ws.onmessage = e => { const m = JSON.parse(e.data);
     if (m.type === "snapshot") { if (m.call) { setState("live", m.call.channel === "phone" ? "On a phone call" : "On a call");
-        (m.call.transcript || []).forEach(x => onEvent({type:"transcript", role:x.role, text:x.text}));
+        (m.call.transcript || []).forEach((x, i) => { onEvent({type:"transcript", role:x.role, text:x.text, line:x.text}); if (x.en) onEvent({type:"subtitle", i, en:x.en}); });
         Object.entries(m.call.evidence || {}).forEach(([k, e]) => setItem(k, e.outcome, e.consumer_said, e.summary_en));
         if (m.call.language_detected) $("#langHeard").textContent = m.call.language_detected; }
       else setState("connecting", "Ringing the consumer"); return; }
@@ -1189,19 +1285,24 @@ function onEvent(m){
   if (m.type === "status") setState(m.state === "live" ? "live" : "connecting", m.state === "live" ? (m.scripted ? "On a scripted test call" : m.channel === "phone" ? "On a phone call" : "On a call with SAAKSHI") : "Connecting to Gemini");
   if (m.type === "clear") stopPlayback();
   if (m.type === "transcript") {
-    const tr = $("#liveTr"), last = tr.lastElementChild;
+    const tr = $("#liveTr"); if (!tr) return; tr.querySelector(".empty")?.remove(); speaking(m.role);
+    const last = tr.lastElementChild;
     if (last && last.dataset.role === m.role) last.querySelector(".b").textContent = m.line ?? (last.querySelector(".b").textContent + m.text);
-    else { const p = document.createElement("div"); p.dataset.role = m.role; p.className = `ln ${m.role}`;
+    else { const p = document.createElement("div"); p.dataset.role = m.role; p.dataset.i = tr.querySelectorAll(".ln").length; p.className = `ln ${m.role}`;
       p.innerHTML = `<div class="w">${m.role === "agent" ? "SAAKSHI" : "Consumer"}</div><div class="b" lang="${esc(current.language)}"></div>`;
       p.querySelector(".b").textContent = m.line ?? m.text; tr.append(p); }
     tr.scrollTop = tr.scrollHeight;
   }
+  if (m.type === "subtitle") { const ln = $(`#liveTr .ln[data-i="${m.i}"]`);
+    if (ln) { ln.querySelector(".sub")?.remove(); const d = document.createElement("div"); d.className = "sub"; d.lang = "en"; d.textContent = m.en; ln.append(d); } }
+  if (m.type === "reply" && $("#lastReply")) $("#lastReply").textContent = `${m.ms} ms`;
   if (m.type === "evidence") setItem(m.item_key, m.outcome, m.consumer_said, m.summary_en);
   if (m.type === "correction") addExtra("edit", "unclear", `<b>Consumer corrected ${esc(m.field)}:</b> ${m.old ? `${esc(m.old)} to ` : ""}<b>${esc(m.new)}</b>`);
   if (m.type === "followup") addExtra("check", "", `<b>Follow-up drafted:</b> ${esc(m.description)}${m.location_hint ? `, at ${esc(m.location_hint)}` : ""}`);
   if (m.type === "handoff") addExtra(m.urgent ? "alert" : "phone", m.urgent ? "disputed" : "unclear", `<b>${m.urgent ? "Danger reported, escalating to staff" : "Consumer asked for a person"}:</b> ${esc(m.reason)}`);
-  if (m.type === "language") $("#langHeard").textContent = m.label;
-  if (m.type === "bargein") flag(m.ms != null ? `Interrupted: agent stopped in ${m.ms} ms` : "Interrupted: agent stopped");
+  if (m.type === "language" && $("#langHeard")) $("#langHeard").textContent = m.label;
+  if (m.type === "bargein") { if ($("#bargeN")) $("#bargeN").textContent = +$("#bargeN").textContent + 1;
+    flag(m.ms != null ? `Consumer interrupted · SAAKSHI stopped in <b>${m.ms} ms</b>` : "Consumer interrupted · SAAKSHI stopped"); }
   if (m.type === "submitted") setState("live", "Wrapping up");
   if (m.type === "ended") {
     ended = true; endCall();
@@ -1209,13 +1310,16 @@ function onEvent(m){
     const st = $("#tStatus"); if (st) { st.textContent = STATUS.AWAITING_REVIEW[0]; st.className = "chip unclear"; }
     setTimeout(async () => { await loadTickets(); const t = TICKETS.find(x => x.id === current?.id);
       if (t && $(".steps")) { $(".steps").outerHTML = stepper(t, [...CALLS].reverse().find(c => c.ticket_id === t.id)); } }, 300);
-    if (m.review_id && $("#toReview")) { $("#toReview").hidden = false; $("#toReview").onclick = () => openReview(m.review_id); }
+    if ($("#stClose")) $("#stClose").hidden = false;
+    if ($("#stEnd")) { $("#stEnd").classList.toggle("done", !m.error);
+      $("#endTxt").textContent = m.error ? "The call failed. What to do is shown under the checklist." : "Call ended. It is now in the supervisor's queue. Nothing changes on the complaint until a supervisor decides."; }
+    if (m.review_id && $("#toReview")) { $("#toReview").hidden = false; $("#toReview").onclick = () => { closeStage(false); openReview(m.review_id); }; }
     if (m.error) addExtra("alert", "disputed", `<b>Call failed.</b> ${esc(m.error_explained || m.error)}`);
-    toast(m.error ? "Call failed. What to do is shown under the checklist." : "Call finished. It is now in the review queue for a supervisor.", 6000);
+    if ($("#stage").hidden) toast(m.error ? "Call failed. What to do is shown under the checklist." : "Call finished. It is now in the review queue for a supervisor.", 6000);
   }
 }
 function play(buf){
-  if (!actx) return;
+  if (!actx) return; speaking("agent");
   const pcm = new Int16Array(buf), f = new Float32Array(pcm.length); for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 32768;
   const b = actx.createBuffer(1, f.length, 24000); b.copyToChannel(f, 0); const s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination);
   playHead = Math.max(playHead, actx.currentTime); s.start(playHead); playHead += b.duration; sources.push(s); s.onended = () => sources = sources.filter(x => x !== s);

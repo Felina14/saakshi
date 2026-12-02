@@ -104,6 +104,7 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "RECORDINGS_DIR", str(tmp_path / "audio"))
     monkeypatch.setattr(config, "LIVE_SCRIPTED", False)
     monkeypatch.setattr(config, "LIVE_ENGINE", "direct")  # the fake Live session below; ADK has its own tests
+    monkeypatch.setattr(config, "SUBTITLES", False)       # no network in tests; see test_subtitles
     store.reset_memory_store()
     SESSION.clear()
 
@@ -712,3 +713,22 @@ def test_transcript_artefacts_are_removed():
     assert clean_line("ok { pause } .") == "ok."
     assert _tidy("Restore the missing phase. ") == "Restore the missing phase"
     assert _tidy(True) is True
+
+
+def test_finished_lines_get_english_subtitles(monkeypatch):
+    from app import config, subtitles
+    monkeypatch.setattr(config, "SUBTITLES", True)
+    seen = []
+
+    async def fake(text):
+        seen.append(text); return f"EN: {text}"
+    monkeypatch.setattr(subtitles, "to_english", fake)
+    c = TestClient(app)
+    c.post("/api/tickets/TN-4471/resolve", json={"channel": "browser"})
+    live, sink = run_call(SCRIPT)
+    tr = live.call["transcript"]
+    assert all(t.get("en", "").startswith("EN: ") for t in tr)        # every Tamil line, the last one too
+    assert len(seen) == len(tr)                                       # each line translated once
+    assert [e for e in sink.events if e["type"] == "subtitle"][0]["i"] == 0
+    assert c.get(f"/api/calls/{live.call['id']}").json()["transcript"][0]["en"].startswith("EN: ")
+    assert subtitles.needs_translation("மோட்டார் ஓடல") and not subtitles.needs_translation("Yes, it works")

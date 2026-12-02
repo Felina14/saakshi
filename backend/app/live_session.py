@@ -23,7 +23,7 @@ import uuid
 from google import genai
 from google.genai import types
 
-from . import adk_live, audit, commit, config, dev_live, errors, live_config, monitor, prompt
+from . import adk_live, audit, commit, config, dev_live, errors, live_config, monitor, prompt, subtitles
 from .audio import SpeechDetector
 from .langdetect import LanguageTracker
 from .recording import CallRecorder
@@ -119,6 +119,9 @@ class LiveCall:
         self._turn_plays_at = None     # where the current agent turn starts in the recording
         self._labels = {i["key"]: i["label"] for i in self.call["checklist"]["items"]}
         self.adk_model = None          # tests pass a fake ADK model here
+        self.translate = subtitles.to_english  # tests swap in a fake
+        self._subtitled: set = set()
+        self._subs: set = set()
 
     # ---------- caller audio in
     async def push_audio(self, pcm16k: bytes):
@@ -180,6 +183,7 @@ class LiveCall:
                 await self.sink.finish()
             except Exception:
                 log.exception("call %s: sink finish failed", self.call["id"])
+            await self._finish_subtitles()  # stored on the call, so they reach the review
             self._finish()
             if self._tasks:  # let queued transcript events reach the caller before "ended"
                 await asyncio.gather(*self._tasks, return_exceptions=True)
@@ -369,6 +373,8 @@ class LiveCall:
             tr[-1]["raw"] = tr[-1].get("raw", tr[-1]["text"]) + text  # transcription arrives in fragments
             tr[-1]["text"] = clean_line(tr[-1]["raw"])
         else:
+            if tr:
+                self._subtitle(len(tr) - 1)  # the other side spoke: the previous line is finished
             # where the line starts in the recording, so the console can play from it
             if role == "agent":
                 at = self._turn_plays_at if self._turn_plays_at is not None else self.clock()
@@ -390,6 +396,29 @@ class LiveCall:
         """To the caller's own connection (browser test call) and to any console watching this ticket."""
         monitor.publish(self.ticket["id"], payload)
         await self.sink.event(payload)
+
+    def _subtitle(self, i):
+        tr = self.call["transcript"]
+        if not (config.SUBTITLES and self.translate) or i in self._subtitled:
+            return
+        self._subtitled.add(i)
+        if not subtitles.needs_translation(tr[i]["text"]):
+            return
+
+        async def go():
+            en = await self.translate(tr[i]["text"])
+            if en:
+                tr[i]["en"] = en
+                await self._event({"type": "subtitle", "i": i, "role": tr[i]["role"], "en": en})
+        task = asyncio.create_task(go())
+        self._subs.add(task)
+        task.add_done_callback(self._subs.discard)
+
+    async def _finish_subtitles(self):
+        if self.call.get("transcript"):
+            self._subtitle(len(self.call["transcript"]) - 1)
+        if self._subs:
+            await asyncio.wait(list(self._subs), timeout=6)
 
     def _emit(self, payload):
         task = asyncio.create_task(self._event(payload))
