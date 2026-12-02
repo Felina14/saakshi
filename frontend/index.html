@@ -699,6 +699,16 @@ body.signed-out .side,body.signed-out .app,body.signed-out main,body.signed-out 
 .cs-tr summary{padding:10px 12px;cursor:pointer;font-weight:600;font-size:.92rem}
 .cs-tr .tr{padding:0 12px 12px;max-height:420px;overflow:auto}
 .cs-earlier{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+/* ---------- complaints that need this person: pinned on top, blue edge, action tag */
+.qgroup{display:flex;align-items:center;gap:8px;padding:10px 14px 6px;font-size:.74rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.qgroup b{min-width:20px;padding:0 6px;border-radius:6px;background:var(--brand);color:#fff;font-size:.72rem;text-align:center;line-height:18px;letter-spacing:0}
+.qi.todo{position:relative;background:var(--panel);border-color:#C7D7FE;box-shadow:0 1px 2px rgba(16,24,40,.05);margin-bottom:8px}
+.qi.todo::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+.qi.todo:hover{background:var(--brand-soft)}
+.qi.todo[aria-current=true]{background:var(--brand-soft);border-color:var(--brand)}
+.todo-tag{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--brand);color:#fff;font-size:.76rem;font-weight:600}
+.todo-tag svg{width:12px;height:12px}
+.qi .r4{display:block;margin-top:6px;font-size:.78rem;color:var(--muted)}
 /* ===== corporate palette: neutral greys, one blue accent, red only for problems ===== */
 :root{
   --bg:#F5F6F8; --panel:#FFFFFF; --panel-2:#F8F9FB; --side:#FFFFFF;
@@ -1036,7 +1046,8 @@ function paintSys(){
 const VIEWS = {
   dashboard:{title:"Overview", get sub(){ return (HEALTH.discom?.sections || []).join(", "); }, load:()=>loadDashboard()},
   queue:{title:"Approvals", sub:"Supervisor: SAAKSHI has called. Listen, then approve or reject each close or reopen.", load:()=>loadQueue()},
-  tickets:{title:"Complaints", get sub(){ return `L1 support: complaints from ${CSYS()}. When the lineman marks one done, call the consumer.`; }, load:()=>loadTickets()},
+  tickets:{title:"Complaints", get sub(){ return can("l1") ? `Complaints from ${CSYS()}. When the lineman marks one done, call the consumer.`
+    : `Complaints from ${CSYS()}. Those waiting for your decision are on top.`; }, load:()=>loadTickets()},
   audit:{title:"Audit trail", sub:"Every step, who took it and when. Entries are only ever added, never edited.", load:()=>loadAudit()},
 };
 let VIEW = "dashboard";
@@ -1058,7 +1069,7 @@ async function refreshCounts(){
   try {
     const [rv, lv, tk] = await Promise.all([api("/api/reviews?status=PENDING"), api("/api/live"), api("/api/tickets")]);
     $("#navCount").textContent = rv.length || "";
-    $("#navCallCount").textContent = tk.filter(t => ["AWAITING_VERIFICATION", "UNVERIFIED"].includes(t.status)).length || ""; $("#tabCount").textContent = rv.length || "";
+    $("#navCallCount").textContent = can("l1") ? tk.filter(t => TODO.l1.has(t)).length || "" : ""; $("#tabCount").textContent = rv.length || "";
     $("#liveNow").innerHTML = lv.length ? `<button class="btn sm" id="liveBtn"><span class="chip live plain" style="padding:0 8px">${I("phone").replace('class="i"','class="i" style="width:13px;height:13px"')}Live</span>${esc(lv[0].ticket_id)}${lv.length > 1 ? ` +${lv.length - 1}` : ""}</button>` : "";
     if (lv.length) $("#liveBtn").onclick = () => openTicket(lv[0].ticket_id);
   } catch {}
@@ -1404,6 +1415,17 @@ async function mountCallSummary(t){
 
 /* ================= complaints: registered -> crew -> SAAKSHI call -> supervisor ================= */
 let TICKETS = [], LIVE = [], CALLS = [], current = null, live = null, HOLD = false, TF = "all";
+// per role: which complaints need this person now (pinned and highlighted in the list)
+const TODO = {
+  l1: {has: t => ["AWAITING_VERIFICATION", "UNVERIFIED"].includes(t.status), icon:"phone", always:true,
+       tag: t => t.status === "UNVERIFIED" ? "Call again" : "Call now", title:"To call", none:"Nothing to call right now",
+       when: t => t.status === "UNVERIFIED" ? lastCall(t) && `Last call ${when(lastCall(t).started_at)}` : t.work_done_at && `Work done ${when(t.work_done_at)}`},
+  supervisor: {has: t => t.status === "AWAITING_REVIEW", icon:"check", always:true,
+       tag: () => "Decide", title:"Waiting for your decision", none:"Nothing waiting for you",
+       when: t => lastCall(t) && `Called ${when(lastCall(t).started_at)}`},
+};
+TODO.dev = TODO.l1;
+const lastCall = t => [...CALLS].reverse().find(c => c.ticket_id === t.id);
 const TF_GROUPS = [["all","All"],["new","Registered",[0]],["crew","With crew",[1]],["verify","Ready to call",[2]],["sup","Supervisor",[3]],["done","Done",[4]]];
 async function loadTickets(selectId){
   try { [TICKETS, LIVE, CALLS] = await Promise.all([api("/api/tickets"), api("/api/live"), api("/api/calls")]); } catch (e) { return toast(e.message); }
@@ -1411,12 +1433,21 @@ async function loadTickets(selectId){
   const inG = (t, k) => { const g = TF_GROUPS.find(x => x[0] === k); return !g[2] || g[2].includes(STAGE[t.status] ?? 2); };
   $("#tFilters").innerHTML = TF_GROUPS.map(([k, l]) => `<button data-f="${k}" aria-pressed="${TF === k}">${l}</button>`).join("");
   $$("#tFilters button[data-f]").forEach(b => b.onclick = () => { TF = b.dataset.f; loadTickets(); });
-  const list = TICKETS.filter(t => inG(t, TF));
-  $("#tList").innerHTML = list.map(t => { const st = STATUS[t.status] || [t.status, ""];
-    return `<button class="qi" data-tid="${esc(t.id)}" ${current?.id === t.id ? 'aria-current="true"' : ""}>
-      <span class="r1"><span class="id">${esc(t.id)}</span>${isLive(t.id) ? '<span class="chip live">Live</span>' : ""}<time>${esc(TYPE[t.type]||t.type)}</time></span>
-      <div class="nm">${esc(t.consumer_name)}</div>
-      <span class="r3"><span class="chip ${st[1]}">${esc(st[0])}</span><span>${esc(lang(t.language))}</span></span></button>`; }).join("") || '<div class="empty">No complaints here.</div>';
+  // what this person must act on goes first, highlighted: L1 calls, the supervisor decides
+  const todo = TODO[ME?.role] || TODO.dev;
+  const all = TICKETS.filter(t => inG(t, TF));
+  const mine = all.filter(t => todo.has(t)).sort((a, b) => (a.work_done_at || a.opened_at || "").localeCompare(b.work_done_at || b.opened_at || ""));
+  const rest = all.filter(t => !todo.has(t));
+  const list = [...mine, ...rest];
+  const row = t => { const st = STATUS[t.status] || [t.status, ""], m = todo.has(t);
+    return `<button class="qi ${m ? "todo" : ""}" data-tid="${esc(t.id)}" ${current?.id === t.id ? 'aria-current="true"' : ""}>
+      <span class="r1"><span class="id">${esc(t.id)}</span>${isLive(t.id) ? '<span class="chip live">Live</span>' : ""}${m ? `<span class="todo-tag">${I(todo.icon)}${esc(todo.tag(t))}</span>` : `<time>${esc(TYPE[t.type]||t.type)}</time>`}</span>
+      <div class="nm">${esc(t.consumer_name)}${m ? ` <span class="muted">· ${esc(TYPE[t.type]||t.type)}</span>` : ""}</div>
+      <span class="r3"><span class="chip ${st[1]}">${esc(st[0])}</span><span>${esc(lang(t.language))}</span></span>${m && todo.when(t) ? `<span class="r4">${esc(todo.when(t))}</span>` : ""}</button>`; };
+  const head = (txt, n) => `<div class="qgroup"><span>${esc(txt)}</span>${n != null ? `<b>${n}</b>` : ""}</div>`;
+  const showHeads = mine.length && rest.length || (TF === "all" && todo.always);
+  $("#tList").innerHTML = (showHeads ? head(mine.length ? todo.title : todo.none, mine.length || null) : "") + mine.map(row).join("")
+    + (showHeads && rest.length ? head("Other complaints") : "") + rest.map(row).join("") || '<div class="empty">No complaints here.</div>';
   $$("#tList .qi").forEach(b => b.onclick = () => { if (live) return toast("Finish or hang up the current call first."); HOLD = false; showTicket(TICKETS.find(t => t.id === b.dataset.tid)); });
   if (live || HOLD) return;  // keep the call on screen
   const pick = TICKETS.find(t => t.id === (selectId || current?.id)) || (!narrow() && list[0]);
