@@ -352,6 +352,8 @@ def metrics(include_scripted: bool = False):
             "latency_mean_ms": round(statistics.mean(lat)) if lat else None,
             "bargein_samples": len(barge), "bargein_p50_ms": percentile(barge, 50),
             "bargein_p95_ms": percentile(barge, 95), "labelled": labelled,
+            "latency_all_ms": sorted(lat), "bargein_all_ms": sorted(barge),
+            "phone_calls": sum(1 for c in calls if c.get("channel") == "phone"),
             "outcomes": by_action, "languages": by_lang, "by_day": dict(sorted(by_day.items()))}
 
 

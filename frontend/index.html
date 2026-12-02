@@ -316,6 +316,34 @@ select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid v
 .calls .sc{min-width:280px;flex:1;max-width:520px}
 
 .sim{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+/* charts */
+.g-chart{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.hist .plot{position:relative;height:190px;margin:26px 0 0 28px;border-bottom:1px solid var(--line)}
+.hist .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line-2)}
+.hist .gl i{position:absolute;left:-28px;top:-9px;width:22px;text-align:right;font:500 .7rem var(--mono);color:var(--faint);font-style:normal}
+.hist .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2px}
+.hist .col{flex:1;height:100%;display:flex;align-items:flex-end;cursor:default}
+.hist .col i{display:block;width:100%;background:var(--brand);border-radius:4px 4px 0 0;transition:opacity .15s}
+.hist .col.over i{background:color-mix(in srgb,var(--brand) 45%,var(--panel))}
+.hist .col:hover i{opacity:.75}
+.tgt{position:absolute;top:-22px;bottom:0;border-left:2px dashed var(--ink-2);pointer-events:none}
+.tgt b{position:absolute;top:0;left:6px;white-space:nowrap;font:600 .72rem var(--font);color:var(--ink-2);background:var(--panel);padding:0 4px}
+.cap{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:.82rem;color:var(--muted)}
+.cap .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--brand);margin-right:6px;vertical-align:-1px}
+.cap .sw.over{background:color-mix(in srgb,var(--brand) 45%,var(--panel))}
+.cap .num{margin-left:auto}
+.cap b{color:var(--ink);font-weight:600}
+.xax{position:relative;height:22px;margin-left:28px}
+.xax span{position:absolute;top:6px;transform:translateX(-50%);font:500 .72rem var(--mono);color:var(--muted)}
+.sub-h{margin:24px 0 10px;font-size:.86rem;font-weight:600;color:var(--ink-2)}
+.strip .track{position:relative;height:34px;margin:22px 8px 0 28px;border-bottom:1px solid var(--line)}
+.strip .dot{position:absolute;bottom:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 2px var(--panel);cursor:default}
+.strip .tgt{top:-18px}
+.strip .xax{margin:0 8px 0 28px}
+.tip{position:absolute;z-index:60;background:var(--btn);color:var(--btn-ink);font:500 .8rem var(--font);padding:6px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(15,23,42,.2)}
+@media (max-width:1100px){.g-chart{grid-template-columns:1fr}}
+@media (max-width:900px){.hist .plot{height:150px}.cap .num{margin-left:0}}
+
 /* overview: pipeline and language bars */
 .pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .pipe li{padding:14px 14px 12px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
@@ -695,6 +723,7 @@ dialog.wide{max-width:620px}
 </div>
 <span id="tabCount" hidden></span>
 <section class="stage" id="stage" hidden aria-label="Live verification call"></section>
+<div class="tip" id="tip" hidden role="tooltip"></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <dialog id="auth">
   <form method="dialog" id="authForm">
@@ -799,7 +828,7 @@ function paintSys(){
   $("#sys").innerHTML = missing.length ? `<span class="led warn"></span>Not set up: ${missing.join(", ")}` : "";
   const b = $("#devbanner");
   b.hidden = HEALTH.live !== "scripted";
-  b.innerHTML = `${I("alert")}Scripted test mode. Not Gemini, and the timings are made up. Don't record the demo in this mode.`;
+  b.innerHTML = `${I("alert")}Scripted test mode. Not Gemini, and the timings are made up. Don't record in this mode.`;
 }
 
 /* ---------- navigation */
@@ -833,17 +862,51 @@ async function refreshCounts(){
 }
 
 /* ================= dashboard ================= */
+// ---- charts: plain HTML, one series each, brand ink; hover shows the value
+function histogram(values, {bin = 250, max = 3500, target = 1500, p50, p95} = {}){
+  if (!values.length) return '<div class="empty"><b>No calls yet</b>Reply times appear after the first call.</div>';
+  const n = Math.ceil(max / bin), bins = Array.from({length: n}, () => 0);
+  values.forEach(v => bins[Math.min(n - 1, Math.floor(v / bin))]++);
+  const step = Math.max(1, Math.ceil(Math.max(...bins) / 2)), top = step * 2, pct = v => `${(v / max) * 100}%`;
+  const within = values.filter(v => v <= target).length;
+  return `<div class="hist" role="img" aria-label="Reply time per turn: median ${p50} ms, 95th percentile ${p95} ms, ${within} of ${values.length} turns within the ${target} ms target">
+    <div class="plot">
+      ${[1, 2].map(k => `<span class="gl" style="bottom:${k / 2 * 100}%"><i>${step * k}</i></span>`).join("")}
+      <div class="cols">${bins.map((c, k) => `<span class="col ${k * bin >= target ? "over" : ""}" data-tip="${(k * bin / 1000).toFixed(2)}–${k === n - 1 ? "+" : ((k + 1) * bin / 1000).toFixed(2) + " s"}: ${c} ${c === 1 ? "turn" : "turns"}"><i style="height:${c ? c / top * 100 : 0}%"></i></span>`).join("")}</div>
+      <span class="tgt" style="left:${pct(target)}"><b>Target ${target / 1000} s</b></span>
+    </div>
+    <div class="xax">${[0, 500, 1000, 1500, 2000, 2500, 3000].map(v => `<span style="left:${pct(v)}">${v / 1000} s</span>`).join("")}</div>
+    <div class="cap"><span><i class="sw"></i>Within target</span><span><i class="sw over"></i>Slower than target</span>
+      <span class="num">Median <b>${p50} ms</b> · p95 <b>${p95} ms</b> · ${within} of ${values.length} turns within 1.5 s</span></div>
+  </div>`;
+}
+function strip(values, {max = 1500, target = 1000} = {}){
+  if (!values.length) return '<p class="muted small" style="margin:0">No interruptions measured yet. Talk over SAAKSHI on a call to measure it.</p>';
+  const pct = v => `${Math.min(100, v / max * 100)}%`;
+  return `<div class="strip" role="img" aria-label="SAAKSHI stop time when interrupted: ${values.join(", ")} ms, target under ${target} ms">
+    <div class="track">${values.map(v => `<span class="dot" style="left:${pct(v)}" data-tip="Stopped in ${v} ms"></span>`).join("")}
+      <span class="tgt" style="left:${pct(target)}"><b>Target ${target / 1000} s</b></span></div>
+    <div class="xax">${[0, 500, 1000, 1500].map(v => `<span style="left:${pct(v)}">${v / 1000} s</span>`).join("")}</div></div>`;
+}
+function percentileOf(v, p){ const a = [...v].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.max(0, Math.ceil(p / 100 * a.length) - 1))]; }
+function wireTips(root){
+  const tip = $("#tip");
+  root.querySelectorAll("[data-tip]").forEach(el => {
+    el.onmouseenter = () => { tip.textContent = el.dataset.tip; tip.hidden = false; const r = el.getBoundingClientRect();
+      tip.style.left = `${Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - tip.offsetWidth / 2))}px`; tip.style.top = `${r.top - tip.offsetHeight - 8 + scrollY}px`; };
+    el.onmouseleave = () => tip.hidden = true;
+  });
+}
+
 async function loadDashboard(){
   let m, rv, tk;
   try { [m, rv, tk] = await Promise.all([api(`/api/metrics${INCL ? "?include_scripted=true" : ""}`), api("/api/reviews?status=all"), api("/api/tickets")]); }
   catch (e) { return toast(e.message); }
-  // same calls as the measured numbers: scripted test calls only when asked for
   rv = rv.filter(r => r.status !== "SUPERSEDED" && (INCL || !r.call?.scripted));
   const pend = rv.filter(r => r.status === "PENDING"), L = m.labelled;
-  // a verification is a call after the crew said "done": SAAKSHI either found it fixed or not
+  // a verification is a call after the lineman said "done": SAAKSHI found it fixed or not
   const verif = rv.filter(r => ["CLOSE", "REOPEN_ITEMS"].includes(r.proposal.action) && r.status !== "REJECTED");
   const caught = verif.filter(r => r.proposal.action === "REOPEN_ITEMS");
-  const tests = rv.filter(r => r.call?.test_call).length;
   const kpi = (label, n, sub, opts = {}) => `<div class="card kpi ${opts.cls||""}" ${opts.go ? `data-go="${opts.go}" tabindex="0" role="button"` : ""}>
       <span class="l">${label}</span>
       ${n == null ? '<span class="n none">Not measured yet</span>' : `<span class="n num">${n}${opts.unit ? `<small>${opts.unit}</small>` : ""}</span>`}
@@ -851,24 +914,32 @@ async function loadDashboard(){
   const sev = r => r.proposal.action === "URGENT_HUMAN" ? 0 : r.proposal.call_error ? 1 : ({CALLBACK_REQUESTED:2, REOPEN_ITEMS:3, MARK_UNVERIFIED:4, CLOSE:5}[r.proposal.action]);
   const attn = [...pend].sort((a, b) => sev(a) - sev(b)).slice(0, 5);
   const recent = rv.filter(r => r.status === "APPROVED" || r.status === "REJECTED").sort((a, b) => (b.decided_at || "").localeCompare(a.decided_at || "")).slice(0, 5);
-  const stages = [["Registered", 0], ["With crew", 1], ["Ready for SAAKSHI", 2], ["With supervisor", 3], ["Done", 4]].map(([l, n]) => [l, tk.filter(t => (STAGE[t.status] ?? 2) === n).length]);
+  const stages = [["Registered", 0], ["With crew", 1], ["Ready to verify", 2], ["With supervisor", 3], ["Done", 4]].map(([l, n]) => [l, tk.filter(t => (STAGE[t.status] ?? 2) === n).length]);
   const langs = Object.entries(m.languages).sort((a, b) => b[1] - a[1]), lmax = Math.max(1, ...langs.map(x => x[1]));
+  const rp95 = m.latency_p95_ms, bp95 = m.bargein_p95_ms;
   $("#v-dashboard").innerHTML = `
     ${HEALTH.live === "scripted" ? `<div style="display:flex;justify-content:flex-end;margin:0 0 14px"><div class="seg" id="inclSeg"><button aria-pressed="${!INCL}" data-i="0">Real calls only</button><button aria-pressed="${INCL}" data-i="1">Include scripted (dev)</button></div></div>` : ""}
     <div class="kpis">
-      ${kpi("Caught before closing", verif.length ? `${caught.length}<small>of ${verif.length}</small>` : null, verif.length ? "jobs reported done that the consumer said were not fixed" : "No verification calls yet", {cls: caught.length ? "bad" : "", go:"queue"})}
+      ${kpi("Caught before closing", verif.length ? `${caught.length}<small>of ${verif.length}</small>` : null, verif.length ? `jobs marked done that the consumer said were not fixed (${Math.round(caught.length / verif.length * 100)}%)` : "No verification calls yet", {cls: caught.length ? "bad" : "", go:"queue"})}
       ${kpi("Waiting for a supervisor", pend.length, pend.length ? "Nothing closes or reopens until they decide" : "Nothing to decide", {go:"queue", cls: pend.length ? "warn" : ""})}
-      ${kpi("Barge-in stop, p95", m.bargein_p95_ms, m.bargein_samples ? `across ${plural(m.bargein_samples, "interruption", "interruptions")}` : "Talk over the agent on a call", {unit:"ms", cls: m.bargein_p95_ms != null && m.bargein_p95_ms < 1000 ? "good" : ""})}
-      ${kpi("False confirmations, held-out", L.holdout_calls ? L.holdout_false_confirmations : null, L.holdout_calls ? `in ${plural(L.holdout_calls, "held-out call", "held-out calls")}` : "Held-out calls not run yet", {cls: L.holdout_calls ? (L.holdout_false_confirmations ? "bad" : "good") : ""})}
+      ${kpi("Reply time, p95", rp95, rp95 != null ? `target 1.5 s · median ${m.latency_p50_ms} ms · ${m.latency_samples} turns` : "Measured on every call", {unit:"ms", cls: rp95 == null ? "" : rp95 <= 1500 ? "good" : "warn"})}
+      ${kpi("Barge-in stop, p95", bp95, bp95 != null ? `target under 1 s · ${plural(m.bargein_samples, "interruption", "interruptions")}` : "Talk over SAAKSHI on a call", {unit:"ms", cls: bp95 == null ? "" : bp95 < 1000 ? "good" : "bad"})}
     </div>
-    <div class="grid2" style="margin-top:20px">
-      <div class="card"><div class="hd"><h3>Complaints by stage</h3><div class="right"><button class="btn sm ghost" data-go="tickets">Open complaints</button></div></div>
-        <div class="bd"><ol class="pipe">${stages.map(([l, n]) => `<li class="${n ? "" : "zero"}"><span class="pn num">${n}</span><span class="pl">${l}</span></li>`).join("")}</ol>
-        <div class="kv"><span>Reply time, p50 / p95</span><b class="num">${m.latency_p50_ms != null ? `${m.latency_p50_ms} / ${m.latency_p95_ms} ms` : "Not measured yet"}</b>
-          <span>Verification calls</span><b class="num">${m.calls}${m.failed_calls ? ` (${m.failed_calls} failed)` : ""}</b></div></div></div>
-      <div class="card"><div class="hd"><h3>Calls by language</h3></div>
-        <div class="bd">${langs.length ? `<div class="bars">${langs.map(([c, n]) => `<div class="bar"><span class="bl">${esc(lang(c))}</span><span class="bt"><i style="width:${Math.round(n / lmax * 100)}%"></i></span><span class="bn num">${n}</span></div>`).join("")}</div>` : '<div class="empty"><b>No calls yet</b>Calls appear here by the language the consumer spoke.</div>'}</div></div>
+    <div class="grid2 g-chart" style="margin-top:20px">
+      <div class="card"><div class="hd"><h3>Reply time per turn</h3><span class="muted small">end of the consumer's speech to SAAKSHI's first word</span></div>
+        <div class="bd">${histogram(m.latency_all_ms || [], {p50: m.latency_p50_ms, p95: m.latency_p95_ms})}
+          <h4 class="sub-h">SAAKSHI's stop time when the consumer talks over it</h4>${strip(m.bargein_all_ms || [])}</div></div>
+      <div class="card"><div class="hd"><h3>Calls</h3></div>
+        <div class="bd"><div class="kv">
+          <span>Verification calls</span><b class="num">${m.calls}</b>
+          <span>Over the phone (Exotel)</span><b class="num">${m.phone_calls ?? 0}</b>
+          <span>Failed calls</span><b class="num">${m.failed_calls}</b>
+          <span>False confirmations, held-out set</span><b class="num">${L.holdout_calls ? `${L.holdout_false_confirmations} in ${L.holdout_calls}` : "Not run yet"}</b></div>
+          <h4 class="sub-h">By language</h4>
+          ${langs.length ? `<div class="bars">${langs.map(([c, n]) => `<div class="bar" data-tip="${esc(lang(c))}: ${n} ${n === 1 ? "call" : "calls"}"><span class="bl">${esc(lang(c))}</span><span class="bt"><i style="width:${Math.round(n / lmax * 100)}%"></i></span><span class="bn num">${n}</span></div>`).join("")}</div>` : '<p class="muted small">No calls yet.</p>'}</div></div>
     </div>
+    <div class="card" style="margin-top:20px"><div class="hd"><h3>Complaints by stage</h3><div class="right"><button class="btn sm ghost" data-go="tickets">Open complaints</button></div></div>
+      <div class="bd"><ol class="pipe">${stages.map(([l, n]) => `<li class="${n ? "" : "zero"}"><span class="pn num">${n}</span><span class="pl">${l}</span></li>`).join("")}</ol></div></div>
     <div class="grid2" style="margin-top:20px">
       <div class="card"><div class="hd"><h3>Needs a decision</h3><div class="right"><button class="btn sm ghost" data-go="queue">Open queue</button></div></div>
         <div class="bd"><div class="attn">${attn.length ? attn.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
@@ -882,12 +953,11 @@ async function loadDashboard(){
             <span><span class="t">${esc(r.ticket_id)}: ${esc(what)}</span><br><span class="d">${esc(r.decided_by || "")}, ${esc(r.ticket.consumer_name)}</span></span>
             <time class="muted small">${esc(ago(r.decided_at))}</time></button>`; }).join("") : '<div class="empty"><b>No decisions yet</b>Approved and rejected calls appear here.</div>'}</div></div></div>
     </div>
-    <p class="foot">Timings are measured at the server, from the end of speech or the start of an interruption; the phone network adds a little on top.
-      ${tests ? `${plural(tests, "call is a test call", "calls are test calls")}: real Gemini calls where a synthetic voice played the consumer.` : ""}
-      ${INCL ? "Scripted test calls are included: these are not real measurements." : ""}</p>`;
+    <p class="foot">Times are measured at the server; the phone network adds a little on top.${INCL ? " Scripted test calls are included: these are not real measurements." : ""}</p>`;
   $$("#v-dashboard [data-go]").forEach(b => { b.onclick = () => go(b.dataset.go); b.onkeydown = e => { if (e.key === "Enter") go(b.dataset.go); }; });
   $$("#v-dashboard [data-rid]").forEach(b => b.onclick = () => openReview(b.dataset.rid));
   $$("#inclSeg button").forEach(b => b.onclick = () => { INCL = b.dataset.i === "1"; loadDashboard(); });
+  wireTips($("#v-dashboard"));
 }
 
 /* ================= review queue ================= */
@@ -948,7 +1018,7 @@ function showReview(r){
       <button class="btn sm back" id="qBack">${I("back")}Queue</button>
       <div style="flex:1;min-width:240px"><h2>${esc(r.ticket_id)} <span>${esc(t.consumer_name)}</span></h2>
         <p class="officer">Officer reported: <b>"${esc(t.officer_note)}"</b></p></div>
-      <div class="right">${c.scripted ? '<span class="chip unclear">Scripted</span>' : ""}${c.test_call ? `<span class="chip plain" title="${esc(c.voice || "")}">Test call · synthetic voice</span>` : ""}<span class="chip plain">${esc(c.language_detected || lang(code))}</span><span class="chip ${st[1]}">${esc(st[0])}</span></div>
+      <div class="right">${c.scripted ? '<span class="chip unclear">Scripted</span>' : ""}${c.test_call ? `<span class="chip plain" title="Test call: ${esc(c.voice || "")}">Test call</span>` : ""}<span class="chip plain">${esc(c.language_detected || lang(code))}</span><span class="chip ${st[1]}">${esc(st[0])}</span></div>
     </div>
     ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}</div></div>` : ""}
     ${bar}
@@ -1117,12 +1187,13 @@ async function showTicket(t){
   const stage = STAGE[t.status] ?? 2, st = STATUS[t.status] || [t.status, ""];
   const isLive = LIVE.some(l => l.ticket_id === t.id);
   let action = "";
-  const simDone = HEALTH.dev_tools || HEALTH.demo_mode;  // demo only: Minnagam's "work done" arriving
+  // Minnagam's "work done" arriving, for recording the walkthrough only: hidden unless the page has ?sim=1
+  const simDone = (HEALTH.dev_tools || HEALTH.demo_mode) && new URLSearchParams(location.search).has("sim");
   if (stage === 0) action = `<div class="act-card"><div><b>Registered in Minnagam</b><span>Waiting for the section office to assign a crew. SAAKSHI calls only after the work is marked done.</span></div></div>`;
   else if (stage === 1) action = `<div class="act-card col">
       ${t.status === "REOPENED" && (t.tasks || []).length ? `<div class="nt disputed">${I("alert")}<div><b>Back with the crew after SAAKSHI's call:</b> ${(t.tasks || []).map(x => esc(x.detail || x.label || x.item) + (x.location ? `, at ${esc(x.location)}` : "")).join("; ")}</div></div>` : ""}
       <div><b>With ${esc(t.lineman || "the crew")}${t.section ? `, ${esc(t.section)} section` : ""}</b><span class="muted small" style="display:block">When the lineman marks the work done in Minnagam, the complaint moves to Ready to verify and you can call the consumer.</span></div>
-      ${simDone ? `<div class="sim"><span>Demo:</span><button class="btn sm ghost" id="simDone">Simulate the lineman marking it done</button></div>` : ""}</div>`;
+      ${simDone ? `<div class="sim"><button class="btn sm ghost" id="simDone">Mark done (as Minnagam would)</button></div>` : ""}</div>`;
   else if (stage === 2) action = `<div class="act-card col">
       <div class="said-by">Lineman marked it done: <b>"${esc(t.officer_note)}"</b>${t.work_done_at ? ` <span class="muted small">${esc(when(t.work_done_at))}</span>` : ""}</div>
       <div class="calls" id="callCtl" style="padding:0">
@@ -1130,7 +1201,7 @@ async function showTicket(t){
           <select class="inp" id="scen"><option value="">None: a free test call</option>${SCEN.filter(s => s.ticket === t.id).map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.set)}): ${esc(s.consumer_script)}</option>`).join("")}</select></div>` : ""}
         ${HEALTH.exotel ? `<button class="btn primary lg" id="phone">${I("phone")}${t.status === "UNVERIFIED" ? "Call again" : "Call consumer"}</button>` : ""}
         <button class="btn lg ${HEALTH.exotel ? "" : "primary"}" id="start">${I("mic")}${HEALTH.exotel ? "Test in browser" : t.status === "UNVERIFIED" ? "Call again in browser" : "Call consumer in browser"}</button>
-        ${HEALTH.exotel && HEALTH.demo_phone ? `<span class="muted small">Demo: calls ring the test phone ending ${esc(HEALTH.demo_phone)}</span>` : ""}
+
         ${isLive ? `<button class="btn lg" id="watch">${I("eye")}Watch live call</button>` : ""}
       </div></div>`;
   else action = `<div class="act-card"><div><b>${stage === 3 ? "Waiting for a supervisor" : esc(st[0])}</b><span>${stage === 3 ? "SAAKSHI has proposed what to do. Nothing changes until a supervisor decides." : "Decided by the supervisor."}</span></div>

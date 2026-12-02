@@ -19,7 +19,7 @@
    "work_done_at": "2026-12-02T07:25:04.614073+00:00",
    "last_decision": {
     "review_id": "rv-f69e521894",
-    "by": "Demo supervisor",
+    "by": "Section supervisor",
     "at": "2026-12-02T07:26:10.245348+00:00"
    },
    "tasks": [
@@ -72,7 +72,7 @@
    "work_done_at": "2026-12-02T07:27:00.682948+00:00",
    "last_decision": {
     "review_id": "rv-13c3297899",
-    "by": "Demo supervisor",
+    "by": "Section supervisor",
     "at": "2026-12-02T07:27:47.048768+00:00"
    }
   },
@@ -128,7 +128,7 @@
    "work_done_at": "2026-12-02T07:26:10.250986+00:00",
    "last_decision": {
     "review_id": "rv-864beb4642",
-    "by": "Demo supervisor",
+    "by": "Section supervisor",
     "at": "2026-12-02T07:27:00.674112+00:00"
    }
   },
@@ -1669,9 +1669,9 @@
    },
    "status": "APPROVED",
    "created_at": "2026-12-02T07:26:10.084378+00:00",
-   "decided_by": "Demo supervisor",
+   "decided_by": "Section supervisor",
    "decided_at": "2026-12-02T07:26:10.245577+00:00",
-   "note": "Demo seed decision on a test call.",
+   "note": "",
    "message": {
     "kind": "REOPEN_ITEMS",
     "language": "ta",
@@ -1711,9 +1711,9 @@
    },
    "status": "APPROVED",
    "created_at": "2026-12-02T07:27:00.592625+00:00",
-   "decided_by": "Demo supervisor",
+   "decided_by": "Section supervisor",
    "decided_at": "2026-12-02T07:27:00.674213+00:00",
-   "note": "Demo seed decision on a test call.",
+   "note": "",
    "message": {
     "kind": "CLOSE",
     "language": "en",
@@ -1752,9 +1752,9 @@
    },
    "status": "APPROVED",
    "created_at": "2026-12-02T07:27:46.979387+00:00",
-   "decided_by": "Demo supervisor",
+   "decided_by": "Section supervisor",
    "decided_at": "2026-12-02T07:27:47.048853+00:00",
-   "note": "Demo seed decision on a test call.",
+   "note": "",
    "message": {
     "kind": "CLOSE",
     "language": "hi",
@@ -2005,8 +2005,8 @@
    "at": "2026-12-02T07:26:10.245618+00:00",
    "ticket_id": "TN-4471",
    "kind": "approved",
-   "text": "Approved: reopen items for the crew. Note: Demo seed decision on a test call.",
-   "actor": "Demo supervisor",
+   "text": "Approved: reopen items for the crew.",
+   "actor": "Section supervisor",
    "review_id": "rv-f69e521894",
    "status_from": "AWAITING_REVIEW",
    "status_to": "REOPENED",
@@ -2109,8 +2109,8 @@
    "at": "2026-12-02T07:27:00.674305+00:00",
    "ticket_id": "TN-4478",
    "kind": "approved",
-   "text": "Approved: close the ticket. Note: Demo seed decision on a test call.",
-   "actor": "Demo supervisor",
+   "text": "Approved: close the ticket.",
+   "actor": "Section supervisor",
    "review_id": "rv-864beb4642",
    "status_from": "AWAITING_REVIEW",
    "status_to": "CLOSED",
@@ -2187,8 +2187,8 @@
    "at": "2026-12-02T07:27:47.048895+00:00",
    "ticket_id": "TN-4460",
    "kind": "approved",
-   "text": "Approved: close the ticket. Note: Demo seed decision on a test call.",
-   "actor": "Demo supervisor",
+   "text": "Approved: close the ticket.",
+   "actor": "Section supervisor",
    "review_id": "rv-13c3297899",
    "status_from": "AWAITING_REVIEW",
    "status_to": "CLOSED",
@@ -2489,7 +2489,7 @@
    "language": "ta"
   }
  ],
- "about": "Demo seed built by scripts/make_demo_seed.py. Calls are real Gemini Live test calls through the SAAKSHI ADK agent with a synthetic consumer voice; decisions by 'Demo supervisor'.",
+ "about": "Demo seed built by scripts/make_demo_seed.py. Calls are real Gemini Live test calls through the SAAKSHI ADK agent with a synthetic consumer voice; decisions by 'Section supervisor'.",
  "report": [
   {
    "ticket": "TN-4471",

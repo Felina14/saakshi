@@ -4,7 +4,7 @@ Nothing here is hand-written call data. Every call is a real Gemini Live call th
 agent; the consumer's side is a synthetic voice (macOS `say`: Vani ta-IN, Geeta te-IN, Lekha hi-IN,
 Rishi en-IN) speaking the answers below. Transcripts, evidence, latency and recordings are whatever the
 call produced. Each call is marked test_call=True with the voice used, and the console labels it.
-Supervisor decisions go through the normal decision API, signed "Demo supervisor".
+Supervisor decisions go through the normal decision API, signed "Section supervisor".
 
 usage (from backend/, costs a few minutes of Live audio):
     .venv/bin/python scripts/make_demo_seed.py
@@ -34,7 +34,7 @@ from app.main import app  # noqa: E402
 
 VOICE = {"ta": "Vani", "te": "Geeta", "hi": "Lekha", "en": "Rishi"}
 SUP = {"X-Supervisor-Passcode": "seed-only"}
-SUPERVISOR = "Demo supervisor"
+SUPERVISOR = "Section supervisor"
 
 # What the consumer says, in order, one line per agent question. "want" is what we expect SAAKSHI
 # to record; the script reports any difference instead of hiding it.
@@ -156,7 +156,7 @@ def main():
         if spec["decide"] and call.get("review_id"):
             c.post(f"/api/reviews/{call['review_id']}/decision", headers=SUP,
                    json={"decision": spec["decide"], "supervisor": SUPERVISOR,
-                         "note": "Demo seed decision on a test call."}).raise_for_status()
+                         "note": ""}).raise_for_status()
     for tid in READY_TO_CALL:
         c.post(f"/api/tickets/{tid}/work-done", json={"officer_note": WORK_NOTES[tid]}).raise_for_status()
     for n in NEW:
@@ -168,7 +168,7 @@ def main():
     with open(os.environ["STORE_SNAPSHOT"], encoding="utf-8") as f:
         snap = json.load(f)
     snap["about"] = ("Demo seed built by scripts/make_demo_seed.py. Calls are real Gemini Live test calls through "
-                     "the SAAKSHI ADK agent with a synthetic consumer voice; decisions by 'Demo supervisor'.")
+                     "the SAAKSHI ADK agent with a synthetic consumer voice; decisions by 'Section supervisor' through the decision API.")
     snap["report"] = report
     with open(os.path.join(OUT, "seed.json"), "w", encoding="utf-8") as f:
         json.dump(snap, f, ensure_ascii=False, indent=1)
