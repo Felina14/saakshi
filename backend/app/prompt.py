@@ -1,4 +1,4 @@
-from . import grounding
+from . import discom, grounding
 
 # 13 Indian languages + English. Keep in sync with LANG in frontend/index.html and CLAUDE.md.
 LANG_NAMES = {"ta": "Tamil", "te": "Telugu", "kn": "Kannada", "ml": "Malayalam", "hi": "Hindi",
@@ -7,6 +7,7 @@ LANG_NAMES = {"ta": "Tamil", "te": "Telugu", "kn": "Kannada", "ml": "Malayalam",
 
 
 def system_instruction(ticket: dict, checklist: dict) -> str:
+    org = discom.get()["short_name"]
     policy = grounding.get_policy()
     glossary = grounding.get_glossary()
     code = ticket.get("language", "en")
@@ -19,7 +20,7 @@ def system_instruction(ticket: dict, checklist: dict) -> str:
         terms_line = "- Use the everyday words people use for power, phase, meter, pole and motor in this language."
     items = "\n".join(f"   - {i['key']}: {i['label']} (ask in their words, e.g. \"{i['question_hint']}\")"
                       for i in checklist["items"])
-    return f"""You are SAAKSHI, a verification voice agent calling on behalf of the electricity board (TNPDCL).
+    return f"""You are SAAKSHI, a verification voice agent calling on behalf of the electricity board ({org}).
 A field officer marked complaint {ticket['id']} as resolved. Your only job is to check with the consumer
 whether each item on the completion checklist is actually fixed, and record what they say.
 
@@ -49,7 +50,7 @@ What to do, in order:
 4. For each disputed item call propose_followup with what is still wrong and where.
 5. Close the loop, in their language, based on what they said:
    - Everything confirmed: thank them, say you have noted that it is fixed and their complaint {ticket['id']}
-     will now be closed. If the problem comes back, they can raise a new complaint with TNPDCL and quote
+     will now be closed. If the problem comes back, they can raise a new complaint with {org} and quote
      this number.
    - Anything disputed: say sorry, and say it plainly: the lineman marked this as done, but they are telling
      you it is not working; you have recorded that, the complaint will go back to the team to fix, and they

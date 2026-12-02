@@ -12,9 +12,9 @@ import hmac
 from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from . import audit, commit, complaints, config, exotel, grounding, monitor
+from . import audit, commit, complaints, config, discom, exotel, grounding, monitor
 from .recording import recording_path
 from .live_session import AudioSink, LiveCall
 from .store import AlreadyDecided, VersionConflict, get_store
@@ -86,7 +86,8 @@ def health():
             "live": "scripted" if (config.DEV_TOOLS and config.LIVE_SCRIPTED) else "gemini",
             "grounding": "gemini-enterprise" if config.SEARCH_SERVING_CONFIG else "local",
             "demo_mode": config.DEMO_MODE, "demo_seed": config.DEMO_SEED,
-            "demo_phone": config.DEMO_PHONE[-4:] if config.DEMO_PHONE else ""}
+            "demo_phone": config.DEMO_PHONE[-4:] if config.DEMO_PHONE else "",
+            "discom": discom.get()}
 
 
 @app.get("/api/tickets")
@@ -105,7 +106,7 @@ def ticket_checklist(tid: str):
 class NewComplaint(BaseModel):
     consumer_name: str
     phone: str = ""
-    language: str = "ta"
+    language: str = Field(default_factory=lambda: discom.get()["default_language"])
     type: str
     connection: str = "single_phase"
     address_hint: str
@@ -134,7 +135,7 @@ def _lifecycle(fn, *a):
 # need DEV_TOOLS (local); "work done" is also open in DEMO_MODE, to show a job arriving for the L1 to call.
 def _simulator(allow_demo: bool = False):
     if not (config.DEV_TOOLS or (allow_demo and config.DEMO_MODE)):
-        raise HTTPException(403, "Complaints come from the complaint system (Minnagam), not from SAAKSHI.")
+        raise HTTPException(403, f"Complaints come from the complaint system ({discom.get()['complaint_system']}), not from SAAKSHI.")
 
 
 @app.post("/api/tickets")

@@ -60,6 +60,12 @@ verification calls. The calls are real Gemini Live calls through the SAAKSHI age
 and English). They are labelled "Test call · synthetic voice" in the console. On Firestore the seed is
 written once, into an empty database. `DEMO_MODE=true` hides the "Not set up" notices on screen.
 
+## Another distributor
+
+SAAKSHI is piloted for TNPDCL, but nothing in the agent is specific to it. The distributor's name, complaint
+system, default and main languages and sections live in `backend/data/discoms/<id>.json`. Add a file and set
+`DISCOM=<id>`; the agent's prompt, the SMS sender and the console follow it.
+
 ## Gemini Enterprise grounding
 
 `python scripts/datastore_docs.py` writes the checklist, policy and glossary as JSONL. Import it into a

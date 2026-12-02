@@ -4,48 +4,49 @@ Drafted only after a supervisor's decision, never by the agent, and sent only wh
 clicks Send. Templates exist for Tamil, Hindi and English; other languages get the English text
 with a note, so the supervisor can edit it before sending. Never promise a time.
 """
+from . import discom
 from .store import now_iso
 
 TEXT = {
     "en": {
-        "CLOSE": "TNPDCL: Thank you. Your complaint {id} is now closed, based on what you told us on the call. "
+        "CLOSE": "{org}: Thank you. Your complaint {id} is now closed, based on what you told us on the call. "
                  "If the problem comes back, raise a new complaint and quote {id}.",
-        "REOPEN_ITEMS": "TNPDCL: Your complaint {id} has been reopened. A crew will come back to fix what is "
+        "REOPEN_ITEMS": "{org}: Your complaint {id} has been reopened. A crew will come back to fix what is "
                         "still wrong{detail}.",
-        "CALLBACK_REQUESTED": "TNPDCL: You asked to speak to a person about complaint {id}. "
+        "CALLBACK_REQUESTED": "{org}: You asked to speak to a person about complaint {id}. "
                               "A staff member will call you back.",
-        "URGENT_HUMAN": "TNPDCL: Our staff have been alerted about the danger you reported (complaint {id}). "
+        "URGENT_HUMAN": "{org}: Our staff have been alerted about the danger you reported (complaint {id}). "
                         "Please stay away from the wire or pole.",
-        "MARK_UNVERIFIED": "TNPDCL: We could not finish checking complaint {id}. It stays on record and our "
+        "MARK_UNVERIFIED": "{org}: We could not finish checking complaint {id}. It stays on record and our "
                            "staff will follow up.",
-        "REJECTED": "TNPDCL: Your complaint {id} is still open. Our staff are reviewing it.",
+        "REJECTED": "{org}: Your complaint {id} is still open. Our staff are reviewing it.",
     },
     "ta": {
-        "CLOSE": "TNPDCL: நன்றி. அழைப்பில் நீங்கள் சொன்னதன் அடிப்படையில் உங்கள் புகார் {id} முடிக்கப்பட்டது. "
+        "CLOSE": "{org}: நன்றி. அழைப்பில் நீங்கள் சொன்னதன் அடிப்படையில் உங்கள் புகார் {id} முடிக்கப்பட்டது. "
                  "பிரச்சனை மீண்டும் வந்தால், {id} எண்ணைக் குறிப்பிட்டு புதிய புகார் அளிக்கவும்.",
-        "REOPEN_ITEMS": "TNPDCL: உங்கள் புகார் {id} மீண்டும் திறக்கப்பட்டது. மீதமுள்ள வேலையைச் சரிசெய்ய "
+        "REOPEN_ITEMS": "{org}: உங்கள் புகார் {id} மீண்டும் திறக்கப்பட்டது. மீதமுள்ள வேலையைச் சரிசெய்ய "
                         "எங்கள் பணியாளர்கள் மீண்டும் வருவார்கள்.",
-        "CALLBACK_REQUESTED": "TNPDCL: புகார் {id} பற்றி ஒரு அலுவலரிடம் பேச விரும்பினீர்கள். "
+        "CALLBACK_REQUESTED": "{org}: புகார் {id} பற்றி ஒரு அலுவலரிடம் பேச விரும்பினீர்கள். "
                               "எங்கள் பணியாளர் உங்களைத் திரும்ப அழைப்பார்.",
-        "URGENT_HUMAN": "TNPDCL: நீங்கள் தெரிவித்த ஆபத்து பற்றி (புகார் {id}) எங்கள் பணியாளர்களுக்குத் "
+        "URGENT_HUMAN": "{org}: நீங்கள் தெரிவித்த ஆபத்து பற்றி (புகார் {id}) எங்கள் பணியாளர்களுக்குத் "
                         "தகவல் தரப்பட்டுள்ளது. கம்பி அல்லது கம்பத்தின் அருகே செல்ல வேண்டாம்.",
-        "MARK_UNVERIFIED": "TNPDCL: புகார் {id} பற்றிய சரிபார்ப்பை முடிக்க முடியவில்லை. உங்கள் புகார் "
+        "MARK_UNVERIFIED": "{org}: புகார் {id} பற்றிய சரிபார்ப்பை முடிக்க முடியவில்லை. உங்கள் புகார் "
                            "பதிவில் உள்ளது; எங்கள் பணியாளர்கள் தொடர்புகொள்வார்கள்.",
-        "REJECTED": "TNPDCL: உங்கள் புகார் {id} இன்னும் திறந்த நிலையில் உள்ளது. எங்கள் பணியாளர்கள் "
+        "REJECTED": "{org}: உங்கள் புகார் {id} இன்னும் திறந்த நிலையில் உள்ளது. எங்கள் பணியாளர்கள் "
                     "அதைப் பரிசீலித்து வருகின்றனர்.",
     },
     "hi": {
-        "CLOSE": "TNPDCL: धन्यवाद। कॉल पर आपने जो बताया, उसके आधार पर आपकी शिकायत {id} बंद कर दी गई है। "
+        "CLOSE": "{org}: धन्यवाद। कॉल पर आपने जो बताया, उसके आधार पर आपकी शिकायत {id} बंद कर दी गई है। "
                  "समस्या फिर आए तो {id} बताकर नई शिकायत दर्ज करें।",
-        "REOPEN_ITEMS": "TNPDCL: आपकी शिकायत {id} फिर से खोली गई है। बचा हुआ काम ठीक करने के लिए हमारी टीम "
+        "REOPEN_ITEMS": "{org}: आपकी शिकायत {id} फिर से खोली गई है। बचा हुआ काम ठीक करने के लिए हमारी टीम "
                         "दोबारा आएगी।",
-        "CALLBACK_REQUESTED": "TNPDCL: आपने शिकायत {id} के बारे में किसी कर्मचारी से बात करनी चाही थी। "
+        "CALLBACK_REQUESTED": "{org}: आपने शिकायत {id} के बारे में किसी कर्मचारी से बात करनी चाही थी। "
                               "हमारे कर्मचारी आपको वापस कॉल करेंगे।",
-        "URGENT_HUMAN": "TNPDCL: आपने जो खतरा बताया (शिकायत {id}), उसकी सूचना हमारे कर्मचारियों को दे दी "
+        "URGENT_HUMAN": "{org}: आपने जो खतरा बताया (शिकायत {id}), उसकी सूचना हमारे कर्मचारियों को दे दी "
                         "गई है। कृपया तार या खंभे से दूर रहें।",
-        "MARK_UNVERIFIED": "TNPDCL: शिकायत {id} की जाँच पूरी नहीं हो सकी। आपकी शिकायत दर्ज है; हमारे "
+        "MARK_UNVERIFIED": "{org}: शिकायत {id} की जाँच पूरी नहीं हो सकी। आपकी शिकायत दर्ज है; हमारे "
                            "कर्मचारी संपर्क करेंगे।",
-        "REJECTED": "TNPDCL: आपकी शिकायत {id} अभी खुली है। हमारे कर्मचारी इसकी समीक्षा कर रहे हैं।",
+        "REJECTED": "{org}: आपकी शिकायत {id} अभी खुली है। हमारे कर्मचारी इसकी समीक्षा कर रहे हैं।",
     },
 }
 
@@ -62,16 +63,16 @@ def draft(review: dict, ticket: dict, decision: str) -> dict:
     return {"kind": kind, "language": code, "wanted_language": want,
             "note": "" if code == want else f"No template for this language yet, so the draft is in English. "
                                             "Edit it before sending if needed.",
-            "text": TEXT[code][kind].format(id=ticket["id"], detail=detail),
+            "text": TEXT[code][kind].format(id=ticket["id"], detail=detail, org=discom.get()["short_name"]),
             "to": ticket.get("phone", ""), "status": "DRAFTED", "drafted_at": now_iso()}
 
 
 REGISTERED = {
-    "en": "TNPDCL: Complaint {id} is registered and assigned to the {section} section. We will call you to check "
+    "en": "{org}: Complaint {id} is registered and assigned to the {section} section. We will call you to check "
           "the work once it is done.",
-    "ta": "TNPDCL: உங்கள் புகார் {id} பதிவு செய்யப்பட்டு {section} பிரிவுக்கு ஒதுக்கப்பட்டது. வேலை முடிந்ததும் "
+    "ta": "{org}: உங்கள் புகார் {id} பதிவு செய்யப்பட்டு {section} பிரிவுக்கு ஒதுக்கப்பட்டது. வேலை முடிந்ததும் "
           "சரிபார்க்க உங்களை அழைப்போம்.",
-    "hi": "TNPDCL: आपकी शिकायत {id} दर्ज हो गई है और {section} सेक्शन को सौंपी गई है। काम पूरा होने पर जाँच के लिए "
+    "hi": "{org}: आपकी शिकायत {id} दर्ज हो गई है और {section} सेक्शन को सौंपी गई है। काम पूरा होने पर जाँच के लिए "
           "हम आपको कॉल करेंगे।",
 }
 
@@ -80,5 +81,6 @@ def registered(ticket: dict) -> dict:
     """Notice shown when the simulated complaint system assigns a complaint. Never sent."""
     want = ticket.get("language", "en")
     code = want if want in REGISTERED else "en"
-    return {"language": code, "text": REGISTERED[code].format(id=ticket["id"], section=ticket.get("section", "")),
+    return {"language": code, "text": REGISTERED[code].format(id=ticket["id"], section=ticket.get("section", ""),
+                                                                org=discom.get()["short_name"]),
             "simulated": True}

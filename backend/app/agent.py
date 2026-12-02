@@ -20,7 +20,7 @@ from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.tools import FunctionTool, ToolContext
 from google.genai import types
 
-from . import config, live_config, prompt
+from . import config, discom, live_config, prompt
 
 CALLS: dict = {}  # call id -> LiveCall running it
 
@@ -142,7 +142,7 @@ class LiveGemini(Gemini):
 def build_agent(model=None) -> LlmAgent:
     return LlmAgent(
         name="saakshi",
-        description="Phones a TNPDCL consumer before a complaint closes, checks each checklist item in their "
+        description=f"Phones a {discom.get()['short_name']} consumer before a complaint closes, checks each checklist item in their "
                     "language and records evidence for a supervisor. Cannot close or reopen tickets.",
         model=model or LiveGemini(model=config.LIVE_MODEL),
         instruction=_instruction,

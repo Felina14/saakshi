@@ -39,6 +39,7 @@ DEV_TOOLS = os.getenv("DEV_TOOLS", "false").lower() in ("1", "true", "yes")
 # Needs DEV_TOOLS too. Scripted calls are flagged and left out of all metrics. Never record the demo with it.
 SUBTITLES = os.getenv("SUBTITLES", "true").lower() in ("1", "true", "yes")  # English subtitle per transcript line
 SUBTITLE_MODEL = os.getenv("SUBTITLE_MODEL", "gemini-2.5-flash")
+DISCOM = os.getenv("DISCOM", "tnpdcl").strip().lower()  # data/discoms/<id>.json
 DEMO_SEED = os.getenv("DEMO_SEED", "false").lower() in ("1", "true", "yes")  # start from data/demo/seed.json
 DEMO_PHONE = os.getenv("DEMO_PHONE", "").strip()  # demo: every phone call rings this tester instead
 DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in ("1", "true", "yes")  # hide setup notices on screen

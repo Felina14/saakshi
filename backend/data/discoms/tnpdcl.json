@@ -1,0 +1,10 @@
+{
+  "id": "tnpdcl",
+  "short_name": "TNPDCL",
+  "full_name": "Tamil Nadu Power Distribution Corporation Limited",
+  "state": "Tamil Nadu",
+  "complaint_system": "Minnagam",
+  "default_language": "ta",
+  "languages": ["ta", "te", "kn", "ur", "ml", "hi", "en"],
+  "sections": ["Velachery", "Adyar", "Tambaram"]
+}

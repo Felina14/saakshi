@@ -737,7 +737,7 @@ dialog{background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdr
   </nav>
   <div class="side-foot">
     <div class="setup" id="sys"></div>
-    <div class="proto">Prototype for TNPDCL. Not an official service.</div>
+    <div class="proto" id="proto">Prototype. Not an official service.</div>
     <button class="who" id="whoBtn"><span class="avatar" id="whoAv"><script>document.write(I("user"))</script></span><span><span id="whoName">Not signed in</span><small id="whoSub">Sign in to decide</small></span></button>
   </div>
 </aside>
@@ -856,6 +856,9 @@ async function api(path, opts = {}){
 
 /* supervisor name and passcode: asked once, kept in memory for this tab only */
 let SUP = null, HEALTH = {}, SCEN = [], INCL = false;
+// the distributor this deployment serves (data/discoms/<id>.json, via /api/health)
+const ORG = () => HEALTH.discom?.short_name || "the electricity board";
+const CSYS = () => HEALTH.discom?.complaint_system || "the complaint system";
 function signIn(){
   if (SUP) return Promise.resolve(SUP);
   const d = $("#auth"); d.returnValue = ""; $("#supPass").value = "";
@@ -885,9 +888,9 @@ function paintSys(){
 
 /* ---------- navigation */
 const VIEWS = {
-  dashboard:{title:"Overview", sub:"Velachery, Adyar and Tambaram sections", load:()=>loadDashboard()},
+  dashboard:{title:"Overview", get sub(){ return (HEALTH.discom?.sections || []).join(", "); }, load:()=>loadDashboard()},
   queue:{title:"Review", sub:"Every close or reopen waits here for a supervisor. SAAKSHI only proposes.", load:()=>loadQueue()},
-  tickets:{title:"Complaints", sub:"From Minnagam. Call the consumer once the lineman marks the work done.", load:()=>loadTickets()},
+  tickets:{title:"Complaints", get sub(){ return `From ${CSYS()}. Call the consumer once the lineman marks the work done.`; }, load:()=>loadTickets()},
   audit:{title:"Audit trail", sub:"Every step, who took it and when. Entries are only ever added, never edited.", load:()=>loadAudit()},
 };
 let VIEW = "dashboard";
@@ -1125,7 +1128,7 @@ function messageCard(r){
       <div class="meta"><button class="btn primary" id="sendMsg" ${HEALTH.sms ? "" : "disabled"}>${I("send")}Send SMS to ${esc(m.to)}</button>
         <span>${HEALTH.sms ? `<span id="msgLen">${m.text.length}</span> characters` : "SMS is not set up yet. The draft is saved."}</span></div>`}
     </div>
-    <div class="phone"><div class="from">TNPDCL</div><div class="bub" id="msgPrev" lang="${esc(m.language)}">${esc(m.text)}</div></div></div></div>`;
+    <div class="phone"><div class="from">${esc(ORG())}</div><div class="bub" id="msgPrev" lang="${esc(m.language)}">${esc(m.text)}</div></div></div></div>`;
 }
 function wireMessage(r){
   const ta = $("#msgText"); if (!ta) return;
@@ -1241,11 +1244,11 @@ async function showTicket(t){
   let action = "";
   // Minnagam's "work done" arriving, for recording the walkthrough only: hidden unless the page has ?sim=1
   const simDone = (HEALTH.dev_tools || HEALTH.demo_mode) && new URLSearchParams(location.search).has("sim");
-  if (stage === 0) action = `<div class="act-card"><div><b>Registered in Minnagam</b><span>Waiting for the section office to assign a crew. SAAKSHI calls only after the work is marked done.</span></div></div>`;
+  if (stage === 0) action = `<div class="act-card"><div><b>Registered in ${esc(CSYS())}</b><span>Waiting for the section office to assign a crew. SAAKSHI calls only after the work is marked done.</span></div></div>`;
   else if (stage === 1) action = `<div class="act-card col">
       ${t.status === "REOPENED" && (t.tasks || []).length ? `<div class="nt disputed">${I("alert")}<div><b>Back with the crew after SAAKSHI's call:</b> ${(t.tasks || []).map(x => esc(x.detail || x.label || x.item) + (x.location ? `, at ${esc(x.location)}` : "")).join("; ")}</div></div>` : ""}
-      <div><b>With ${esc(t.lineman || "the crew")}${t.section ? `, ${esc(t.section)} section` : ""}</b><span class="muted small" style="display:block">When the lineman marks the work done in Minnagam, the complaint moves to Ready to verify and you can call the consumer.</span></div>
-      ${simDone ? `<div class="sim"><button class="btn sm ghost" id="simDone">Mark done (as Minnagam would)</button></div>` : ""}</div>`;
+      <div><b>With ${esc(t.lineman || "the crew")}${t.section ? `, ${esc(t.section)} section` : ""}</b><span class="muted small" style="display:block">When the lineman marks the work done in ${esc(CSYS())}, the complaint moves to Ready to verify and you can call the consumer.</span></div>
+      ${simDone ? `<div class="sim"><button class="btn sm ghost" id="simDone">Mark done (as ${esc(CSYS())} would)</button></div>` : ""}</div>`;
   else if (stage === 2) action = `<div class="act-card col">
       <div class="said-by">Lineman marked it done: <b>"${esc(t.officer_note)}"</b>${t.work_done_at ? ` <span class="muted small">${esc(when(t.work_done_at))}</span>` : ""}</div>
       <div class="calls" id="callCtl" style="padding:0">
@@ -1489,6 +1492,7 @@ async function loadAudit(){
 
 /* ---------- start */
 Promise.all([api("/api/health").then(h => HEALTH = h).catch(() => {}), api("/api/scenarios").then(s => SCEN = s).catch(() => {})]).then(() => {
+  if (HEALTH.discom) $("#proto").textContent = `Prototype for ${HEALTH.discom.short_name}, ${HEALTH.discom.state}. Not an official service.`;
   paintSys(); paintWho(); refreshCounts();
   const p = new URLSearchParams(location.search);
   const old = {review:"queue", calls:"tickets", metrics:"dashboard"}[p.get("tab")];
