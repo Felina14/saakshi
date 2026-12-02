@@ -703,3 +703,12 @@ def test_unverified_call_can_be_called_again():
     r = TestClient(app).post("/api/tickets/TN-4471/call", json={"channel": "browser"})
     assert r.status_code == 200 and s.get_ticket("TN-4471")["status"] == "AWAITING_VERIFICATION"
     assert "call_again" in [e["kind"] for e in s.list_audit("TN-4471")]
+
+
+def test_transcript_artefacts_are_removed():
+    from app.live_session import clean_line, _tidy
+    assert clean_line("Yes, it works <no speech> {pause} fine..") == "Yes, it works fine."
+    assert clean_line("<no speech>வணக்கம்") == "வணக்கம்"
+    assert clean_line("ok { pause } .") == "ok."
+    assert _tidy("Restore the missing phase. ") == "Restore the missing phase"
+    assert _tidy(True) is True

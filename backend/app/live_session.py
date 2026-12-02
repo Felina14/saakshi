@@ -16,6 +16,7 @@ not included. Say so when quoting the numbers.
 """
 import asyncio
 import logging
+import re
 import time
 import uuid
 
@@ -30,6 +31,22 @@ from .store import get_store, now_iso
 from .tools import DECLARATIONS, CallContext
 
 log = logging.getLogger("saakshi.live")
+
+
+_NOISE = re.compile(r"<\s*no[\s_-]*speech\s*>|\{\s*pause\s*\}|<\s*noise\s*>", re.I)
+
+
+def clean_line(text: str) -> str:
+    """Drop transcription artefacts (<no speech>, {pause}) and the doubled spaces or stops they leave."""
+    t = _NOISE.sub(" ", text)
+    t = re.sub(r"\s+([.,?!।])", r"\1", t)
+    t = re.sub(r"([.?!।])\1+", r"\1", t)
+    return re.sub(r"\s{2,}", " ", t).lstrip()
+
+
+def _tidy(v):
+    """Tool text joins into sentences later ("..., at the pole."), so drop a trailing stop."""
+    return v.strip().rstrip(".;, ") if isinstance(v, str) else v
 
 
 class AudioSink:
@@ -221,6 +238,7 @@ class LiveCall:
 
     async def run_tool(self, name: str, args: dict) -> dict:
         """Run one agent tool for this call. Used by the direct path below and by the ADK agent."""
+        args = {k: _tidy(v) for k, v in args.items()}
         result = self.ctx.run(name, args)
         await self._event({"type": "tool", "name": name, "args": args, "result": result})
         await self._tool_event(name, args, result)
@@ -348,15 +366,18 @@ class LiveCall:
     def _transcript(self, role, text):
         tr = self.call.setdefault("transcript", [])
         if tr and tr[-1]["role"] == role:
-            tr[-1]["text"] += text  # transcription arrives in fragments
+            tr[-1]["raw"] = tr[-1].get("raw", tr[-1]["text"]) + text  # transcription arrives in fragments
+            tr[-1]["text"] = clean_line(tr[-1]["raw"])
         else:
             # where the line starts in the recording, so the console can play from it
             if role == "agent":
                 at = self._turn_plays_at if self._turn_plays_at is not None else self.clock()
             else:
                 at = self.vad.speech_started_at if self.vad.speech_started_at is not None else self.clock()
-            tr.append({"role": role, "text": text, "t": now_iso(), "s": round(max(0.0, at - self.recorder.t0), 2)})
-        self._emit({"type": "transcript", "role": role, "text": text})
+            tr.append({"role": role, "raw": text, "text": clean_line(text), "t": now_iso(),
+                       "s": round(max(0.0, at - self.recorder.t0), 2)})
+        # "line" is the whole cleaned line so far; the console shows it instead of joining fragments
+        self._emit({"type": "transcript", "role": role, "text": text, "line": tr[-1]["text"]})
         if role == "consumer":
             self.lang.add(text)
             cur = self.lang.current()

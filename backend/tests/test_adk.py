@@ -146,3 +146,14 @@ def test_adk_failure_is_shown_as_a_failed_call():
     asyncio.run(asyncio.wait_for(live.run(), 20))
     c = store.get_store().get_call(live.call["id"])
     assert "not found" in c["error"] and "LIVE_MODEL" in c["error_explained"]
+
+
+def test_record_tools_do_not_block_the_agent():
+    from google.genai import types
+    from app import agent
+    decl = {t.name: t._get_declaration() for t in agent.TOOLS}
+    by = {t.name: t for t in agent.TOOLS}
+    assert by["record_evidence"].response_scheduling == types.FunctionResponseScheduling.WHEN_IDLE
+    assert by["record_correction"].behavior == types.Behavior.NON_BLOCKING
+    assert by["get_checklist"].behavior is None and by["submit_for_review"].behavior is None
+    assert decl["record_evidence"].name == "record_evidence"

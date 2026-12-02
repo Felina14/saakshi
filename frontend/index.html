@@ -1190,10 +1190,10 @@ function onEvent(m){
   if (m.type === "clear") stopPlayback();
   if (m.type === "transcript") {
     const tr = $("#liveTr"), last = tr.lastElementChild;
-    if (last && last.dataset.role === m.role) last.querySelector(".b").textContent += m.text;
+    if (last && last.dataset.role === m.role) last.querySelector(".b").textContent = m.line ?? (last.querySelector(".b").textContent + m.text);
     else { const p = document.createElement("div"); p.dataset.role = m.role; p.className = `ln ${m.role}`;
       p.innerHTML = `<div class="w">${m.role === "agent" ? "SAAKSHI" : "Consumer"}</div><div class="b" lang="${esc(current.language)}"></div>`;
-      p.querySelector(".b").textContent = m.text; tr.append(p); }
+      p.querySelector(".b").textContent = m.line ?? m.text; tr.append(p); }
     tr.scrollTop = tr.scrollHeight;
   }
   if (m.type === "evidence") setItem(m.item_key, m.outcome, m.consumer_said, m.summary_en);
