@@ -674,6 +674,31 @@ body.signed-out .side,body.signed-out .app,body.signed-out main,body.signed-out 
 .lg-row dd{margin:0;font-family:var(--mono);color:var(--ink);word-break:break-all;user-select:all}
 .lg-row .btn{justify-self:start}
 .lg-foot{margin:0;text-align:center;color:var(--faint);font-size:.78rem}
+/* ---------- read-only call summary on a complaint */
+#tCalls:empty{display:none}
+#tCalls{margin-top:16px}
+.cs .hd{flex-wrap:wrap;gap:6px 12px}
+.cs .bd{display:flex;flex-direction:column;gap:14px}
+.cs .card.rec{box-shadow:none;margin:0}
+.cs-prop{border-left:3px solid var(--faint);padding:2px 0 2px 14px}
+.cs-prop[data-tone=disputed]{border-left-color:var(--disputed)}
+.cs-prop[data-tone=confirmed],.cs-prop[data-tone=primary]{border-left-color:var(--brand)}
+.cs-prop .k{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.cs-prop .what{font-weight:600;font-size:1.02rem;margin-top:2px}
+.cs-prop .why{color:var(--muted);font-size:.88rem}
+.cs-dec{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--line-2);font-size:.9rem;color:var(--ink-2)}
+.cs-dec svg{width:16px;height:16px;margin-top:3px;color:var(--muted)}
+.cs-dec.ok{background:var(--brand-soft)}.cs-dec.ok svg{color:var(--brand)}
+.cs-dec.no{background:var(--disputed-bg)}.cs-dec.no svg{color:var(--disputed)}
+.cs-sms{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.cs-sms .k{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted)}
+.cs-sms .k svg{width:14px;height:14px}
+.cs-sms p{margin:6px 0 0;font-size:.92rem}
+.cs-h{margin:4px 0 0;font-size:.92rem;font-weight:600}
+.cs-tr{border:1px solid var(--line);border-radius:8px}
+.cs-tr summary{padding:10px 12px;cursor:pointer;font-weight:600;font-size:.92rem}
+.cs-tr .tr{padding:0 12px 12px;max-height:420px;overflow:auto}
+.cs-earlier{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
 /* ===== corporate palette: neutral greys, one blue accent, red only for problems ===== */
 :root{
   --bg:#F5F6F8; --panel:#FFFFFF; --panel-2:#F8F9FB; --side:#FFFFFF;
@@ -1171,11 +1196,11 @@ async function loadQueue(selectId){
 }
 async function openReview(id){ Q.filter = "all"; await go("queue"); await loadQueue(id); }
 
-function showReview(r){
-  stopAudio();
-  const c = r.call || {}, ev = c.evidence || {}, p = r.proposal, a = ACTION[p.action], t = r.ticket, code = c.language_used || t.language;
+/* one call, read-only: what the consumer said per item, notes, recording, transcript.
+   Used by Approvals (with the decision bar) and by the complaint view (without it). */
+function evidenceHTML(c, p = {}, code = "en"){
+  const ev = c.evidence || {};
   const items = c.checklist?.items || Object.keys(p.items || ev).map(k => ({key:k, label:k}));
-  const decided = r.status !== "PENDING", st = STATUS[t.status] || [t.status, ""];
   const cl = items.map(it => { const e = ev[it.key] || {}, o = e.outcome || "not asked";
     return `<div class="ci" data-o="${esc(o)}"><div class="r1"><b>${esc(it.label)}</b><span class="chip ${tone(o)}">${esc(OUTCOME[o] || o)}</span></div>
       ${e.consumer_said ? `<q class="said" lang="${esc(code)}">${esc(e.consumer_said)}</q>` : ""}<span class="en">${esc(e.summary_en || "Not asked on this call")}</span></div>`; }).join("");
@@ -1184,7 +1209,23 @@ function showReview(r){
     ...(c.corrections || []).map(x => `<div class="nt unclear">${I("edit")}<div><b>Consumer corrected ${esc(x.field)}:</b> ${esc(x.new)}</div></div>`),
     ...(p.followups || []).map(f => `<div class="nt">${I("check")}<div><b>Follow-up for the crew:</b> ${esc(f.description)}${f.location_hint ? `, at ${esc(f.location_hint)}` : ""}</div></div>`),
   ].join("");
-  const tr = (c.transcript || []).map(x => `<div class="ln ${x.role}" ${x.s != null && c.recording ? `data-s="${x.s}"` : ""}><div class="w">${x.role === "agent" ? "SAAKSHI" : "Consumer"}${x.s != null ? `<time>${mmss(x.s)}</time>` : ""}</div><div class="b" lang="${esc(code)}">${esc(x.text)}</div>${x.en ? `<div class="sub" lang="en">${esc(x.en)}</div>` : ""}</div>`).join("");
+  return `<div class="cl">${cl || '<p class="muted small" style="margin:0">No answers were recorded on this call.</p>'}</div>${notes ? `<div class="notes">${notes}</div>` : ""}`;
+}
+function transcriptHTML(c, code = "en"){
+  return (c.transcript || []).map(x => `<div class="ln ${x.role}" ${x.s != null && c.recording ? `data-s="${x.s}"` : ""}><div class="w">${x.role === "agent" ? "SAAKSHI" : "Consumer"}${x.s != null ? `<time>${mmss(x.s)}</time>` : ""}</div><div class="b" lang="${esc(code)}">${esc(x.text)}</div>${x.en ? `<div class="sub" lang="en">${esc(x.en)}</div>` : ""}</div>`).join("");
+}
+function recordingHTML(c){
+  return c.recording ? `<div class="card rec"><div class="bd" style="padding-top:18px">
+        <div class="pctl" style="margin:0 0 12px"><button class="play" id="pp" aria-label="Play">${I("play","")}</button><span class="ptime"><span id="pcur">0:00</span> <span>/ <span id="pdur">0:00</span></span></span></div>
+        <div class="wave" id="wave"><span class="lab" style="top:8px">Consumer</span><span class="lab" style="bottom:8px">SAAKSHI</span><canvas id="wcv"></canvas><div class="ph" id="ph"></div><div class="loading" id="wload">Loading the recording</div></div>
+        <div class="marks" id="marks"></div>
+        <audio id="player" preload="auto" src="/api/calls/${esc(c.id)}/audio?${tq()}"></audio></div></div>` : "";
+}
+function showReview(r){
+  stopAudio();
+  const c = r.call || {}, p = r.proposal, a = ACTION[p.action], t = r.ticket, code = c.language_used || t.language;
+  const decided = r.status !== "PENDING", st = STATUS[t.status] || [t.status, ""];
+  const tr = transcriptHTML(c, code);
   const bar = decided ? `<div class="card decide" data-tone="${r.status === "APPROVED" ? a.tone : "disputed"}">
       <div><div class="k">${r.status === "APPROVED" ? "Approved" : "Rejected"} by ${esc(r.decided_by)}, ${esc(when(r.decided_at))}</div>
       <div class="what">${r.status === "APPROVED" ? esc(a.say(p)) : "Kept open"}</div></div></div>`
@@ -1201,12 +1242,8 @@ function showReview(r){
     ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}</div></div>` : ""}
     ${bar}
     ${decided && r.message ? messageCard(r) : ""}
-    ${c.recording ? `<div class="card rec"><div class="bd" style="padding-top:18px">
-        <div class="pctl" style="margin:0 0 12px"><button class="play" id="pp" aria-label="Play">${I("play","")}</button><span class="ptime"><span id="pcur">0:00</span> <span>/ <span id="pdur">0:00</span></span></span></div>
-        <div class="wave" id="wave"><span class="lab" style="top:8px">Consumer</span><span class="lab" style="bottom:8px">SAAKSHI</span><canvas id="wcv"></canvas><div class="ph" id="ph"></div><div class="loading" id="wload">Loading the recording</div></div>
-        <div class="marks" id="marks"></div>
-        <audio id="player" preload="auto" src="/api/calls/${esc(c.id)}/audio?${tq()}"></audio></div></div>` : ""}
-    <div class="card"><div class="hd"><h3>What the consumer said</h3></div><div class="bd"><div class="cl">${cl}</div>${notes ? `<div class="notes">${notes}</div>` : ""}</div></div>
+    ${recordingHTML(c)}
+    <div class="card"><div class="hd"><h3>What the consumer said</h3></div><div class="bd">${evidenceHTML(c, p, code)}</div></div>
     <div class="more">
       ${tr ? `<details class="card" id="trBox"><summary>Transcript</summary><div class="bd"><div class="tr" id="rtr">${tr}</div></div></details>` : ""}
       <button class="btn ghost" id="fullAudit">${I("shield")}History</button>
@@ -1216,7 +1253,7 @@ function showReview(r){
   $("#fullAudit").onclick = () => { AUD.ticket = r.ticket_id; go("audit"); };
   if (!decided) { $("#approve").onclick = () => decide(r, "approve"); $("#reject").onclick = () => decide(r, "reject"); }
   if (decided && r.message) wireMessage(r);
-  if (c.recording) mountPlayer(c);
+  if (c.recording) mountPlayer(c, $("#qDetail"));
   if (narrow()) scrollTo({top:0});
 }
 function timeline(log){
@@ -1265,7 +1302,8 @@ function wireMessage(r){
 /* recording player: waveform, markers, synced transcript */
 let AUDIO = null;
 function stopAudio(){ if (AUDIO) { AUDIO.el.pause(); cancelAnimationFrame(AUDIO.raf); AUDIO = null; } }
-async function mountPlayer(c){
+async function mountPlayer(c, root = document){
+  const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
   const el = $("#player"), cv = $("#wcv"), wave = $("#wave");
   const A = AUDIO = {el, raf:0, peaks:null, dur:0};
   let buf;
@@ -1319,6 +1357,49 @@ async function mountPlayer(c){
   el.onplay = () => { $("#pp").innerHTML = I("pause",""); $("#pp").setAttribute("aria-label","Pause"); cancelAnimationFrame(A.raf); A.raf = requestAnimationFrame(tick); };
   el.onpause = el.onended = () => { $("#pp").innerHTML = I("play",""); $("#pp").setAttribute("aria-label","Play"); tick(); };
   el.onseeked = tick;
+}
+
+/* read-only call summary on a complaint: the latest finished call, earlier ones one click away */
+function callSummaryHTML(list, k, t){
+  const {call: c, review: r} = list[k], p = r?.proposal || {}, a = ACTION[p.action], code = c.language_used || t.language;
+  const secs = c.ended_at ? Math.max(0, (new Date(c.ended_at) - new Date(c.started_at)) / 1000) : null;
+  const meta = [when(c.started_at), c.language_detected || lang(code), c.channel === "phone" ? "Phone (Exotel)" : "Browser test call",
+    secs != null ? mmss(secs) : ""].filter(Boolean).map(esc).join(" · ");
+  const decision = !r ? "" : r.status === "PENDING"
+    ? `<div class="cs-dec">${I("clock")}<span><b>Waiting for the supervisor.</b> Nothing changes until they decide.</span></div>`
+    : `<div class="cs-dec ${r.status === "APPROVED" ? "ok" : "no"}">${I(r.status === "APPROVED" ? "check" : "alert")}<span><b>${r.status === "APPROVED" ? "Approved" : "Rejected"} by ${esc(r.decided_by)}</b>, ${esc(when(r.decided_at))}${r.status === "REJECTED" ? ". The ticket stayed open." : ""}${r.note ? ` Note: "${esc(r.note)}"` : ""}</span></div>`;
+  const m = r?.message;
+  const sms = !m ? "" : `<div class="cs-sms"><div class="k">${I("msg")}${m.status === "SENT" ? `SMS sent by ${esc(m.sent_by)}, ${esc(when(m.sent_at))}` : m.status === "FAILED" ? "SMS failed, not sent" : "SMS drafted, not sent yet"}</div>
+      <p lang="${esc(m.language)}">${esc(m.text)}</p></div>`;
+  const tr = transcriptHTML(c, code);
+  const earlier = list.length > 1 ? `<div class="cs-earlier"><span class="muted small">${k === 0 ? `Earlier calls (${list.length - 1})` : "Other calls"}</span>
+      ${list.map((x, i) => i === k ? "" : `<button class="btn sm ghost" data-call="${i}">${esc(when(x.call.started_at))}${x.review ? `: ${esc(ACTION[x.review.proposal.action]?.short || "")}` : ""}</button>`).join("")}</div>` : "";
+  return `<div class="card cs" id="cs">
+      <div class="hd"><h3>${k === 0 ? "SAAKSHI's call" : "Earlier call"}</h3><span class="muted small">${meta}</span>
+        <div class="right">${c.test_call ? '<span class="chip plain">Test call</span>' : ""}</div></div>
+      <div class="bd">
+        ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}</div></div>` : ""}
+        ${a ? `<div class="cs-prop" data-tone="${p.call_error ? "disputed" : a.tone || ""}"><div class="k">SAAKSHI proposed</div><div class="what">${esc(a.say(p))}</div><div class="why">${esc(a.why(p))}</div></div>` : ""}
+        ${decision}${sms}
+        ${recordingHTML(c)}
+        <h4 class="cs-h">What the consumer said</h4>
+        ${evidenceHTML(c, p, code)}
+        ${tr ? `<details class="cs-tr"><summary>Transcript</summary><div class="tr" id="rtr">${tr}</div></details>` : ""}
+        ${earlier}
+      </div></div>`;
+}
+async function mountCallSummary(t){
+  const box = $("#tCalls"); if (!box) return;
+  let list = [];
+  try { list = await api(`/api/tickets/${t.id}/calls`); } catch { return; }
+  if (current !== t || !list.length) return;
+  const show = k => {
+    stopAudio();
+    box.innerHTML = callSummaryHTML(list, k, t);
+    box.querySelectorAll("[data-call]").forEach(b => b.onclick = () => show(+b.dataset.call));
+    if (list[k].call.recording) mountPlayer(list[k].call, box);
+  };
+  show(0);
 }
 
 /* ================= complaints: registered -> crew -> SAAKSHI call -> supervisor ================= */
@@ -1383,7 +1464,7 @@ async function showTicket(t){
 
         ${isLive ? `<button class="btn lg" id="watch">${I("eye")}Watch live call</button>` : ""}
       </div></div>`;
-  else action = `<div class="act-card"><div><b>${stage === 3 ? "Waiting for a supervisor" : esc(st[0])}</b><span>${stage === 3 ? "SAAKSHI has proposed what to do. Nothing changes until a supervisor decides." : "Decided by the supervisor."}</span></div>
+  else action = `<div class="act-card"><div><b>${stage === 3 ? "Waiting for a supervisor" : esc(st[0])}</b><span>${stage === 3 ? "SAAKSHI has called. What the consumer said is below; nothing changes until a supervisor decides." : "Decided by the supervisor. The call and the decision are below."}</span></div>
       ${call?.review_id && can("supervisor") ? `<button class="btn primary lg" id="openRev">Open in Approvals</button>` : ""}</div>`;
   let checklist = {items:[]};
   if (stage === 2) { try { checklist = await api(`/api/tickets/${t.id}/checklist`); } catch {} CHECKLIST = checklist; }
@@ -1395,7 +1476,8 @@ async function showTicket(t){
         <div class="right"><span class="chip ${st[1]}" id="tStatus">${esc(st[0])}</span>${HEALTH.dev_tools ? `<button class="btn sm ghost" id="reset" title="Dev only: back to the seed state">${I("reset")}Reset</button>` : ""}</div></div>
       <div style="padding:6px 24px 8px">${stepper(t, call)}</div>
       <div style="padding:0 24px 22px">${action}</div>
-    </div>`;
+    </div>
+    <div id="tCalls"></div>`;
   $("#tSplit").classList.add("open");
   $("#tBack").onclick = () => { if (live) return toast("Finish or hang up the current call first."); HOLD = false; $("#tSplit").classList.remove("open"); };
   if ($("#simDone")) $("#simDone").onclick = async () => {
@@ -1406,6 +1488,7 @@ async function showTicket(t){
   if ($("#phone")) $("#phone").onclick = () => phoneCall(t);
   if ($("#watch")) $("#watch").onclick = () => watchCall(t);
   if ($("#openRev")) $("#openRev").onclick = () => openReview(call.review_id);
+  if (CALLS.some(c => c.ticket_id === t.id && c.ended_at)) mountCallSummary(t);
   if ($("#reset")) $("#reset").onclick = async () => { try { const nt = await supPost(`/api/dev/tickets/${t.id}/reset`, {}); toast(`${t.id} reset.`); HOLD = false; await loadTickets(nt.id); } catch (e) { toast(e.message); } };
   if (narrow()) scrollTo({top:0});
 }

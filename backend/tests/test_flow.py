@@ -858,3 +858,27 @@ def test_demo_phone_rings_the_tester(monkeypatch):
     monkeypatch.setattr(config, "DEMO_PHONE", "09000000869")
     asyncio.run(exotel.place_call({"id": "TN-1", "phone": "+91XXXXXXXXXX"}))
     assert sent["From"] == "09000000869" and sent["CustomField"] == "TN-1"
+
+
+def test_ticket_calls_are_readable_by_l1_and_change_nothing(monkeypatch):
+    """The complaint view shows SAAKSHI's finished calls (evidence, proposal, decision) to both roles, read-only."""
+    from app import auth, commit, grounding
+    app.dependency_overrides.clear()
+    auth._cache.clear()
+    monkeypatch.setattr(auth, "verify_token", lambda t: {"email": "l1.support@saakshi.test", "exp": 9e9})
+    s = store.get_store()
+    call = live_session.new_call("TN-4460", "browser")
+    call["ended_at"] = call["started_at"]
+    call["evidence"] = {"supply_restored": {"outcome": "disputed", "consumer_said": "இல்ல", "summary_en": "No"}}
+    review = commit.create_review(call, grounding.get_checklist("NO_SUPPLY", "single_phase"))
+    s.put_call({**call, "review_id": review["id"]})
+    before = dict(s.get_ticket("TN-4460"))
+    c = TestClient(app)
+    r = c.get("/api/tickets/TN-4460/calls", headers={"Authorization": "Bearer tok"})
+    assert r.status_code == 200, r.text
+    [entry] = r.json()
+    assert entry["call"]["evidence"]["supply_restored"]["outcome"] == "disputed"
+    assert entry["review"]["id"] == review["id"] and entry["review"]["status"] == "PENDING"
+    assert c.get("/api/tickets/TN-0000/calls", headers={"Authorization": "Bearer tok"}).status_code == 404
+    assert c.get("/api/tickets/TN-4460/calls").status_code == 401
+    assert s.get_ticket("TN-4460") == before

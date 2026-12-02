@@ -287,6 +287,18 @@ def scenarios():
     return list(load_scenarios().values())
 
 
+@app.get("/api/tickets/{tid}/calls", dependencies=[Depends(auth.current_user)])
+def ticket_calls(tid: str):
+    """Read-only: every finished SAAKSHI call on this ticket, newest first, with its review (proposal,
+    decision, message). For the complaint view; both roles may read it, neither can change anything here."""
+    store = get_store()
+    if not store.get_ticket(tid):
+        raise HTTPException(404, "Ticket not found")
+    done = [c for c in store.list_calls() if c["ticket_id"] == tid and c.get("ended_at")]
+    return [{"call": c, "review": store.get_review(c["review_id"]) if c.get("review_id") else None}
+            for c in sorted(done, key=lambda c: c["started_at"], reverse=True)]
+
+
 @app.get("/api/calls", dependencies=[Depends(auth.current_user)])
 def calls():
     keep = ("id", "ticket_id", "channel", "started_at", "ended_at", "scenario", "scripted", "error",
