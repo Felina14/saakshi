@@ -1309,7 +1309,7 @@ function watchCall(t){
   ws = new WebSocket(`${proto}://${location.host}/ws/watch?ticket=${encodeURIComponent(t.id)}`);
   ws.onmessage = e => { const m = JSON.parse(e.data);
     if (m.type === "snapshot") { if (m.call) { setState("live", m.call.channel === "phone" ? "On a phone call" : "On a call");
-        (m.call.transcript || []).forEach((x, i) => { onEvent({type:"transcript", role:x.role, text:x.text, line:x.text}); if (x.en) onEvent({type:"subtitle", i, en:x.en}); });
+        (m.call.transcript || []).forEach((x, i) => { onEvent({type:"transcript", role:x.role, text:x.text, line:x.text, i}); if (x.en) onEvent({type:"subtitle", i, en:x.en}); });
         Object.entries(m.call.evidence || {}).forEach(([k, e]) => setItem(k, e.outcome, e.consumer_said, e.summary_en));
         if (m.call.language_detected) $("#langHeard").textContent = m.call.language_detected; }
       else setState("connecting", "Ringing the consumer"); return; }
@@ -1323,9 +1323,9 @@ function onEvent(m){
   if (m.type === "clear") stopPlayback();
   if (m.type === "transcript") {
     const tr = $("#liveTr"); if (!tr) return; tr.querySelector(".empty")?.remove(); speaking(m.role);
-    const last = tr.lastElementChild;
+    const last = m.i != null ? tr.querySelector(`.ln[data-i="${m.i}"]`) : tr.lastElementChild;
     if (last && last.dataset.role === m.role) last.querySelector(".b").textContent = m.line ?? (last.querySelector(".b").textContent + m.text);
-    else { const p = document.createElement("div"); p.dataset.role = m.role; p.dataset.i = tr.querySelectorAll(".ln").length; p.className = `ln ${m.role}`;
+    else { const p = document.createElement("div"); p.dataset.role = m.role; p.dataset.i = m.i ?? tr.querySelectorAll(".ln").length; p.className = `ln ${m.role}`;
       p.innerHTML = `<div class="w">${m.role === "agent" ? "SAAKSHI" : "Consumer"}</div><div class="b" lang="${esc(current.language)}"></div>`;
       p.querySelector(".b").textContent = m.line ?? m.text; tr.append(p); }
     tr.scrollTop = tr.scrollHeight;

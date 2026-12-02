@@ -113,7 +113,7 @@ def test_adk_agent_runs_a_live_call_and_its_tools_record_evidence():
     assert c["submitted"] and c["review_id"]
     assert sink.played >= 2
     # ADK repeats each line as one "finished" transcript; the call keeps each line once
-    assert [(t["role"], t["text"]) for t in c["transcript"]] == [("agent", "வணக்கம், இது SAAKSHI. நன்றி. ")]
+    assert [(t["role"], t["text"]) for t in c["transcript"]] == [("agent", "வணக்கம், இது SAAKSHI. நன்றி.")]
     kinds = [e["kind"] for e in store.get_store().list_audit("TN-4471")]
     assert "answer" in kinds and "proposed" in kinds
     assert any(e["type"] == "evidence" for e in sink.events)
@@ -129,7 +129,7 @@ def test_adk_agent_gets_the_ticket_prompt_and_only_the_safe_tools():
     run([STEPS[0] + STEPS[2], STEPS[3]])
     req = SCRIPT["request"]
     text = str(req.config.system_instruction)
-    assert "TN-4471" in text and "all_phases" in text and "Never say the complaint is closed" in text
+    assert "TN-4471" in text and "all_phases" in text and "never \"I have closed\"" in text and "a supervisor" in text
     names = set(req.tools_dict)
     assert names == {d["name"] for d in DECLARATIONS}   # same seven tools as the direct path
     assert not any(w in n for n in names for w in ("close", "reopen", "dispatch", "update", "approve"))

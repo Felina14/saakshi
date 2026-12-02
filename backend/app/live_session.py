@@ -33,7 +33,8 @@ from .tools import DECLARATIONS, CallContext
 log = logging.getLogger("saakshi.live")
 
 
-_NOISE = re.compile(r"<\s*no[\s_-]*speech\s*>|\{\s*pause\s*\}|<\s*noise\s*>", re.I)
+# transcription artefacts: <no speech>, <noise>, {pause}, and HTML comments like <!-- Awaiting user response -->
+_NOISE = re.compile(r"<!--.*?-->|<\s*[a-z][a-z _-]{1,30}\s*>|\{\s*pause\s*\}", re.I | re.S)
 
 
 def clean_line(text: str) -> str:
@@ -41,7 +42,7 @@ def clean_line(text: str) -> str:
     t = _NOISE.sub(" ", text)
     t = re.sub(r"\s+([.,?!।])", r"\1", t)
     t = re.sub(r"([.?!।])\1+", r"\1", t)
-    return re.sub(r"\s{2,}", " ", t).lstrip()
+    return re.sub(r"\s{2,}", " ", t).strip()
 
 
 def _tidy(v):
@@ -121,6 +122,7 @@ class LiveCall:
         self.adk_model = None          # tests pass a fake ADK model here
         self.translate = subtitles.to_english  # tests swap in a fake
         self._subtitled: set = set()
+        self._split_agent = False
         self._subs: set = set()
 
     # ---------- caller audio in
@@ -320,6 +322,7 @@ class LiveCall:
         now = self.clock()
         await self.sink.clear()  # barge-in: stop playing the agent's audio now
         self.recorder.cut_agent(now)
+        self._split_agent = True  # what the agent says after being cut off starts a new line
         start = self._barge_start if self._barge_start is not None else self.vad.run_start
         if self._turn is not None and not self._turn["interrupted"]:
             self._turn["interrupted"] = True
@@ -369,12 +372,14 @@ class LiveCall:
     # ---------- records
     def _transcript(self, role, text):
         tr = self.call.setdefault("transcript", [])
-        if tr and tr[-1]["role"] == role:
+        if tr and tr[-1]["role"] == role and not (role == "agent" and self._split_agent):
             tr[-1]["raw"] = tr[-1].get("raw", tr[-1]["text"]) + text  # transcription arrives in fragments
             tr[-1]["text"] = clean_line(tr[-1]["raw"])
         else:
             if tr:
-                self._subtitle(len(tr) - 1)  # the other side spoke: the previous line is finished
+                self._subtitle(len(tr) - 1)  # the other side spoke (or the agent was cut off): line finished
+            if role == "agent":
+                self._split_agent = False
             # where the line starts in the recording, so the console can play from it
             if role == "agent":
                 at = self._turn_plays_at if self._turn_plays_at is not None else self.clock()
@@ -383,7 +388,7 @@ class LiveCall:
             tr.append({"role": role, "raw": text, "text": clean_line(text), "t": now_iso(),
                        "s": round(max(0.0, at - self.recorder.t0), 2)})
         # "line" is the whole cleaned line so far; the console shows it instead of joining fragments
-        self._emit({"type": "transcript", "role": role, "text": text, "line": tr[-1]["text"]})
+        self._emit({"type": "transcript", "role": role, "text": text, "line": tr[-1]["text"], "i": len(tr) - 1})
         if role == "consumer":
             self.lang.add(text)
             cur = self.lang.current()

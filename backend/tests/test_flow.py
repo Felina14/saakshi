@@ -711,6 +711,8 @@ def test_transcript_artefacts_are_removed():
     assert clean_line("Yes, it works <no speech> {pause} fine..") == "Yes, it works fine."
     assert clean_line("<no speech>வணக்கம்") == "வணக்கம்"
     assert clean_line("ok { pause } .") == "ok."
+    assert clean_line("Was the meter replaced?<!-- Awaiting user response -->") == "Was the meter replaced?"
+    assert clean_line("Power <noise> is back") == "Power is back"
     assert _tidy("Restore the missing phase. ") == "Restore the missing phase"
     assert _tidy(True) is True
 
@@ -766,3 +768,19 @@ def test_exotel_start_finds_the_ticket_as_exotel_really_sends_it():
     assert exotel.ticket_from_start({"start": {"custom_parameters": {"ticket": "TN-1"}}}) == "TN-1"
     exotel.PENDING["xyz"] = "TN-7"
     assert exotel.ticket_from_start({"start": {"call_sid": "xyz", "custom_parameters": {}}}) == "TN-7"
+
+
+def test_agent_line_after_barge_in_starts_a_new_line():
+    c = TestClient(app)
+    c.post("/api/tickets/TN-4471/resolve", json={"channel": "browser"})
+    script = [
+        [msg(audio=agent_audio(0.1), said="மோட்டார் ஓடுதா?"), msg(interrupted=True)],
+        [msg(audio=agent_audio(0.1), said="மோட்டார் இப்போ ஓடுதா?"), msg(turn_complete=True)],
+        [msg(tool=[("submit_for_review", {"summary_en": "x", "language_used": "ta"})])],
+        [msg(said="நன்றி.", turn_complete=True)],
+    ]
+    live, sink = run_call(script)
+    agent = [t["text"] for t in live.call["transcript"] if t["role"] == "agent"]
+    assert agent[0] == "மோட்டார் ஓடுதா?" and agent[1].startswith("மோட்டார் இப்போ ஓடுதா?")
+    idx = [e["i"] for e in sink.events if e["type"] == "transcript"]
+    assert idx == sorted(idx) and len(set(idx)) == len(live.call["transcript"])
