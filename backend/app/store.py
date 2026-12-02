@@ -30,9 +30,14 @@ class MemoryStore:
         self.reviews: dict[str, dict] = {}
         self.crm_log: list[dict] = []
         self.audit: list[dict] = []
+        snap = None
         if snapshot_path and os.path.exists(snapshot_path):
             with open(snapshot_path, encoding="utf-8") as f:
                 snap = json.load(f)
+        if config.DEMO_SEED and not (snap and snap.get("demo_seed")):
+            # start from the recorded demo state; an older local snapshot without it is set aside
+            snap = demo_snapshot()
+        if snap:
             self.tickets.update(snap.get("tickets", {}))  # seed tickets added later still appear
             self.calls = snap.get("calls", {})
             self.reviews = snap.get("reviews", {})
@@ -43,7 +48,7 @@ class MemoryStore:
         if not self.snapshot_path:
             return
         with self._lock:
-            data = json.dumps({"saved_at": now_iso(), "tickets": self.tickets, "calls": self.calls,
+            data = json.dumps({"saved_at": now_iso(), "demo_seed": config.DEMO_SEED, "tickets": self.tickets, "calls": self.calls,
                                "reviews": self.reviews, "crm_log": self.crm_log,
                                "audit": self.audit}, ensure_ascii=False)
         os.makedirs(os.path.dirname(self.snapshot_path), exist_ok=True)
@@ -220,6 +225,21 @@ class FirestoreStore:
             q = q.where("ticket_id", "==", ticket_id)
         return sorted((d.to_dict() for d in q.stream()), key=lambda e: e["at"])
 
+    def load_demo(self):
+        """DEMO_SEED=true on Cloud Run: write the recorded demo state once, into an empty database."""
+        snap = demo_snapshot()
+        if not snap or next(iter(self.db.collection("calls").limit(1).stream()), None):
+            return False
+        for t in snap["tickets"].values():
+            self.db.collection("tickets").document(t["id"]).set(t)
+        for c in snap["calls"].values():
+            self.put_call(c)
+        for r in snap["reviews"].values():
+            self.put_review(r)
+        for e in snap["audit"]:
+            self.add_audit(e)
+        return True
+
     def seed(self):
         with open(os.path.join(config.DATA_DIR, "tickets.json"), encoding="utf-8") as f:
             for t in json.load(f):
@@ -239,10 +259,21 @@ class AlreadyDecided(Exception):
 _store = None
 
 
+def demo_snapshot() -> dict | None:
+    """The demo seed from scripts/make_demo_seed.py: real Gemini test calls, synthetic consumer voice."""
+    path = os.path.join(config.DATA_DIR, "demo", "seed.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def get_store():
     global _store
     if _store is None:
         _store = FirestoreStore() if config.STORE_BACKEND == "firestore" else MemoryStore(config.STORE_SNAPSHOT or None)
+        if config.DEMO_SEED and isinstance(_store, FirestoreStore):
+            _store.load_demo()
     return _store
 
 

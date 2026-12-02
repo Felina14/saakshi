@@ -315,6 +315,24 @@ select.inp,input.inp,textarea.inp{width:100%;padding:9px 12px;border:1px solid v
 .calls label{display:block;font-size:.78rem;color:var(--muted);font-weight:500;margin-bottom:4px}
 .calls .sc{min-width:280px;flex:1;max-width:520px}
 
+/* overview: pipeline and language bars */
+.pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pipe li{padding:14px 14px 12px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.pipe li:first-child{border-left:0}
+.pipe .pn{font-size:1.9rem;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.pipe .pl{font-size:.8rem;color:var(--muted);font-weight:500}
+.pipe li.zero .pn{color:var(--faint)}
+.pipe li:nth-child(4):not(.zero){background:var(--unclear-bg)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin-top:16px;font-size:.9rem}
+.kv span{color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 32px;gap:12px;align-items:center;font-size:.92rem}
+.bar .bt{height:10px;background:var(--line-2);border-radius:6px;overflow:hidden}
+.bar .bt i{display:block;height:100%;background:var(--brand);border-radius:6px}
+.bar .bn{text-align:right;font-weight:600}
+.kpi.warn .n{color:var(--unclear)}
+@media (max-width:900px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.pipe li:nth-child(4){border-left:0}.pipe li:nth-child(n+4){border-top:1px solid var(--line)}}
+
 /* live call stage: the call takes the whole screen */
 body.staged{overflow:hidden}
 body.staged .toast{bottom:96px}
@@ -348,8 +366,8 @@ body.staged .toast{bottom:96px}
 .ph-tr{flex:1;overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
 .ph-tr .ln{max-width:86%}
 .ph-tr .ln .b{font-size:1.1rem;padding:11px 15px}
-.ph-tr .ln .sub{font-size:.86rem;color:var(--muted);margin:5px 6px 0;line-height:1.45}
-.ph-tr .ln .sub::before{content:"EN";font:600 .66rem var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:7px;vertical-align:1px}
+.ln .sub{font-size:.86rem;color:var(--muted);margin:5px 6px 0;line-height:1.45}
+.ln .sub::before{content:"EN";font:600 .66rem var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:7px;vertical-align:1px}
 .ph-tr .empty{margin:auto;color:var(--muted);text-align:center}
 .ckp .hd{display:flex;justify-content:space-between;align-items:baseline;padding:16px 22px;border-bottom:1px solid var(--line-2)}
 .ckp .hd h3{margin:0}
@@ -791,15 +809,9 @@ function paintWho(){
 $("#whoBtn").onclick = () => { if (SUP) { SUP = null; paintWho(); toast("Signed out."); } else signIn(); };
 
 function paintSys(){
-  const missing = [!HEALTH.exotel && "phone calls", !HEALTH.sms && "SMS"].filter(Boolean);
+  // setup notices are for whoever runs the system, not for the recorded demo (DEMO_MODE=true hides them)
+  const missing = HEALTH.demo_mode ? [] : [!HEALTH.exotel && "phone calls", !HEALTH.sms && "SMS"].filter(Boolean);
   $("#sys").innerHTML = missing.length ? `<span class="led warn"></span>Not set up: ${missing.join(", ")}` : "";
-  const row = (on, label, val, warn) => `<div><span class="led ${on ? "on" : warn ? "warn" : ""}"></span>${label}<em>${esc(val)}</em></div>`;
-  if (false) $("#sys").innerHTML = `<h4>System</h4>
-    ${row(HEALTH.live === "gemini", "Voice agent", HEALTH.live === "scripted" ? "Scripted (dev)" : "Gemini Live", HEALTH.live === "scripted")}
-    ${row(HEALTH.exotel, "Phone calls", HEALTH.exotel ? "Exotel" : "Not set up")}
-    ${row(HEALTH.sms, "SMS", HEALTH.sms ? "Exotel" : "Not set up")}
-    ${row(HEALTH.grounding === "gemini-enterprise", "Grounding", HEALTH.grounding === "gemini-enterprise" ? "Gemini Enterprise" : "Local files")}
-    ${row(HEALTH.store === "firestore", "Storage", HEALTH.store === "firestore" ? "Firestore" : "Local")}`;
   const b = $("#devbanner");
   b.hidden = HEALTH.live !== "scripted";
   b.innerHTML = `${I("alert")}Scripted test mode. Not Gemini, and the timings are made up. Don't record the demo in this mode.`;
@@ -838,32 +850,57 @@ async function refreshCounts(){
 
 /* ================= dashboard ================= */
 async function loadDashboard(){
-  let m, rv;
-  try { [m, rv] = await Promise.all([api(`/api/metrics${INCL ? "?include_scripted=true" : ""}`), api("/api/reviews?status=all")]); }
+  let m, rv, tk;
+  try { [m, rv, tk] = await Promise.all([api(`/api/metrics${INCL ? "?include_scripted=true" : ""}`), api("/api/reviews?status=all"), api("/api/tickets")]); }
   catch (e) { return toast(e.message); }
   // same calls as the measured numbers: scripted test calls only when asked for
   rv = rv.filter(r => r.status !== "SUPERSEDED" && (INCL || !r.call?.scripted));
-  const pend = rv.filter(r => r.status === "PENDING"), L = m.labelled, nl = Object.keys(m.languages).length;
+  const pend = rv.filter(r => r.status === "PENDING"), L = m.labelled;
+  // a verification is a call after the crew said "done": SAAKSHI either found it fixed or not
+  const verif = rv.filter(r => ["CLOSE", "REOPEN_ITEMS"].includes(r.proposal.action) && r.status !== "REJECTED");
+  const caught = verif.filter(r => r.proposal.action === "REOPEN_ITEMS");
+  const tests = rv.filter(r => r.call?.test_call).length;
   const kpi = (label, n, sub, opts = {}) => `<div class="card kpi ${opts.cls||""}" ${opts.go ? `data-go="${opts.go}" tabindex="0" role="button"` : ""}>
       <span class="l">${label}</span>
       ${n == null ? '<span class="n none">Not measured yet</span>' : `<span class="n num">${n}${opts.unit ? `<small>${opts.unit}</small>` : ""}</span>`}
       <span class="s">${sub}</span></div>`;
   const sev = r => r.proposal.action === "URGENT_HUMAN" ? 0 : r.proposal.call_error ? 1 : ({CALLBACK_REQUESTED:2, REOPEN_ITEMS:3, MARK_UNVERIFIED:4, CLOSE:5}[r.proposal.action]);
-  const attn = [...pend].sort((a, b) => sev(a) - sev(b)).slice(0, 6);
+  const attn = [...pend].sort((a, b) => sev(a) - sev(b)).slice(0, 5);
+  const recent = rv.filter(r => r.status === "APPROVED" || r.status === "REJECTED").sort((a, b) => (b.decided_at || "").localeCompare(a.decided_at || "")).slice(0, 5);
+  const stages = [["Registered", 0], ["With crew", 1], ["Ready for SAAKSHI", 2], ["With supervisor", 3], ["Done", 4]].map(([l, n]) => [l, tk.filter(t => (STAGE[t.status] ?? 2) === n).length]);
+  const langs = Object.entries(m.languages).sort((a, b) => b[1] - a[1]), lmax = Math.max(1, ...langs.map(x => x[1]));
   $("#v-dashboard").innerHTML = `
     ${HEALTH.live === "scripted" ? `<div style="display:flex;justify-content:flex-end;margin:0 0 14px"><div class="seg" id="inclSeg"><button aria-pressed="${!INCL}" data-i="0">Real calls only</button><button aria-pressed="${INCL}" data-i="1">Include scripted (dev)</button></div></div>` : ""}
     <div class="kpis">
-      ${kpi("Waiting for review", pend.length, pend.length ? "Open the queue to decide" : "Nothing to decide", {go:"queue"})}
+      ${kpi("Caught before closing", verif.length ? `${caught.length}<small>of ${verif.length}</small>` : null, verif.length ? "jobs reported done that the consumer said were not fixed" : "No verification calls yet", {cls: caught.length ? "bad" : "", go:"queue"})}
+      ${kpi("Waiting for a supervisor", pend.length, pend.length ? "Nothing closes or reopens until they decide" : "Nothing to decide", {go:"queue", cls: pend.length ? "warn" : ""})}
       ${kpi("Barge-in stop, p95", m.bargein_p95_ms, m.bargein_samples ? `across ${plural(m.bargein_samples, "interruption", "interruptions")}` : "Talk over the agent on a call", {unit:"ms", cls: m.bargein_p95_ms != null && m.bargein_p95_ms < 1000 ? "good" : ""})}
-      ${kpi("False confirmations, held-out", L.holdout_calls ? L.holdout_false_confirmations : null, L.holdout_calls ? `in ${plural(L.holdout_calls, "held-out call", "held-out calls")}` : "Run the held-out scenarios", {cls: L.holdout_calls ? (L.holdout_false_confirmations ? "bad" : "good") : ""})}
-      ${kpi("Verification calls", m.calls, m.calls ? `in ${plural(nl, "language", "languages")}` : "No calls yet", {go:"tickets"})}
+      ${kpi("False confirmations, held-out", L.holdout_calls ? L.holdout_false_confirmations : null, L.holdout_calls ? `in ${plural(L.holdout_calls, "held-out call", "held-out calls")}` : "Held-out calls not run yet", {cls: L.holdout_calls ? (L.holdout_false_confirmations ? "bad" : "good") : ""})}
     </div>
-    <div class="card" style="margin-top:20px"><div class="hd"><h3>Needs attention</h3><div class="right"><button class="btn sm ghost" data-go="queue">Open queue</button></div></div>
-      <div class="bd"><div class="attn">${attn.length ? attn.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
-        return `<button data-rid="${esc(r.id)}"><span class="ic ${f ? "disputed" : a.tone || "confirmed"}">${I(f ? "x" : a.icon)}</span>
-          <span><span class="t">${esc(r.ticket_id)}: ${esc(f ? "Call failed" : a.say(r.proposal))}</span><br><span class="d">${esc(r.ticket.consumer_name)}, ${esc(r.call?.language_detected || lang(r.ticket.language))}</span></span>
-          <time class="muted small">${esc(ago(r.created_at))}</time></button>`; }).join("") : '<div class="empty"><b>All caught up</b>No calls are waiting for a supervisor.</div>'}</div></div></div>
-    <p class="foot">Timings are measured at the server, from the end of speech or the start of an interruption; the phone network adds a little on top. ${INCL ? "Scripted test calls are included: these are not real measurements." : ""}</p>`;
+    <div class="grid2" style="margin-top:20px">
+      <div class="card"><div class="hd"><h3>Complaints by stage</h3><div class="right"><button class="btn sm ghost" data-go="tickets">Open complaints</button></div></div>
+        <div class="bd"><ol class="pipe">${stages.map(([l, n]) => `<li class="${n ? "" : "zero"}"><span class="pn num">${n}</span><span class="pl">${l}</span></li>`).join("")}</ol>
+        <div class="kv"><span>Reply time, p50 / p95</span><b class="num">${m.latency_p50_ms != null ? `${m.latency_p50_ms} / ${m.latency_p95_ms} ms` : "Not measured yet"}</b>
+          <span>Verification calls</span><b class="num">${m.calls}${m.failed_calls ? ` (${m.failed_calls} failed)` : ""}</b></div></div></div>
+      <div class="card"><div class="hd"><h3>Calls by language</h3></div>
+        <div class="bd">${langs.length ? `<div class="bars">${langs.map(([c, n]) => `<div class="bar"><span class="bl">${esc(lang(c))}</span><span class="bt"><i style="width:${Math.round(n / lmax * 100)}%"></i></span><span class="bn num">${n}</span></div>`).join("")}</div>` : '<div class="empty"><b>No calls yet</b>Calls appear here by the language the consumer spoke.</div>'}</div></div>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card"><div class="hd"><h3>Needs a decision</h3><div class="right"><button class="btn sm ghost" data-go="queue">Open queue</button></div></div>
+        <div class="bd"><div class="attn">${attn.length ? attn.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
+          return `<button data-rid="${esc(r.id)}"><span class="ic ${f ? "disputed" : a.tone || "confirmed"}">${I(f ? "x" : a.icon)}</span>
+            <span><span class="t">${esc(r.ticket_id)}: ${esc(f ? "Call failed" : a.say(r.proposal))}</span><br><span class="d">${esc(r.ticket.consumer_name)}, ${esc(r.call?.language_detected || lang(r.ticket.language))}</span></span>
+            <time class="muted small">${esc(ago(r.created_at))}</time></button>`; }).join("") : '<div class="empty"><b>All caught up</b>No calls are waiting for a supervisor.</div>'}</div></div></div>
+      <div class="card"><div class="hd"><h3>Recent decisions</h3><div class="right"><button class="btn sm ghost" data-go="audit">Audit trail</button></div></div>
+        <div class="bd"><div class="attn">${recent.length ? recent.map(r => { const ok = r.status === "APPROVED", a = ACTION[r.proposal.action];
+          const what = !ok ? "Rejected, back to the crew" : r.proposal.action === "CLOSE" ? "Closed: consumer confirmed the fix" : r.proposal.action === "REOPEN_ITEMS" ? "Reopened: consumer said not fixed" : a.say(r.proposal);
+          return `<button data-rid="${esc(r.id)}"><span class="ic ${!ok ? "unclear" : r.proposal.action === "CLOSE" ? "confirmed" : "disputed"}">${I(!ok ? "x" : r.proposal.action === "CLOSE" ? "check" : "alert")}</span>
+            <span><span class="t">${esc(r.ticket_id)}: ${esc(what)}</span><br><span class="d">${esc(r.decided_by || "")}, ${esc(r.ticket.consumer_name)}</span></span>
+            <time class="muted small">${esc(ago(r.decided_at))}</time></button>`; }).join("") : '<div class="empty"><b>No decisions yet</b>Approved and rejected calls appear here.</div>'}</div></div></div>
+    </div>
+    <p class="foot">Timings are measured at the server, from the end of speech or the start of an interruption; the phone network adds a little on top.
+      ${tests ? `${plural(tests, "call is a test call", "calls are test calls")}: real Gemini calls where a synthetic voice played the consumer.` : ""}
+      ${INCL ? "Scripted test calls are included: these are not real measurements." : ""}</p>`;
   $$("#v-dashboard [data-go]").forEach(b => { b.onclick = () => go(b.dataset.go); b.onkeydown = e => { if (e.key === "Enter") go(b.dataset.go); }; });
   $$("#v-dashboard [data-rid]").forEach(b => b.onclick = () => openReview(b.dataset.rid));
   $$("#inclSeg button").forEach(b => b.onclick = () => { INCL = b.dataset.i === "1"; loadDashboard(); });
@@ -915,7 +952,7 @@ function showReview(r){
     ...(c.corrections || []).map(x => `<div class="nt unclear">${I("edit")}<div><b>Consumer corrected ${esc(x.field)}:</b> ${esc(x.new)}</div></div>`),
     ...(p.followups || []).map(f => `<div class="nt">${I("check")}<div><b>Follow-up for the crew:</b> ${esc(f.description)}${f.location_hint ? `, at ${esc(f.location_hint)}` : ""}</div></div>`),
   ].join("");
-  const tr = (c.transcript || []).map(x => `<div class="ln ${x.role}" ${x.s != null && c.recording ? `data-s="${x.s}"` : ""}><div class="w">${x.role === "agent" ? "SAAKSHI" : "Consumer"}${x.s != null ? `<time>${mmss(x.s)}</time>` : ""}</div><div class="b" lang="${esc(code)}">${esc(x.text)}</div></div>`).join("");
+  const tr = (c.transcript || []).map(x => `<div class="ln ${x.role}" ${x.s != null && c.recording ? `data-s="${x.s}"` : ""}><div class="w">${x.role === "agent" ? "SAAKSHI" : "Consumer"}${x.s != null ? `<time>${mmss(x.s)}</time>` : ""}</div><div class="b" lang="${esc(code)}">${esc(x.text)}</div>${x.en ? `<div class="sub" lang="en">${esc(x.en)}</div>` : ""}</div>`).join("");
   const bar = decided ? `<div class="card decide" data-tone="${r.status === "APPROVED" ? a.tone : "disputed"}">
       <div><div class="k">${r.status === "APPROVED" ? "Approved" : "Rejected"} by ${esc(r.decided_by)}, ${esc(when(r.decided_at))}</div>
       <div class="what">${r.status === "APPROVED" ? esc(a.say(p)) : "Kept open"}</div></div></div>`
@@ -927,7 +964,7 @@ function showReview(r){
       <button class="btn sm back" id="qBack">${I("back")}Queue</button>
       <div style="flex:1;min-width:240px"><h2>${esc(r.ticket_id)} <span>${esc(t.consumer_name)}</span></h2>
         <p class="officer">Officer reported: <b>"${esc(t.officer_note)}"</b></p></div>
-      <div class="right">${c.scripted ? '<span class="chip unclear">Scripted</span>' : ""}<span class="chip plain">${esc(c.language_detected || lang(code))}</span><span class="chip ${st[1]}">${esc(st[0])}</span></div>
+      <div class="right">${c.scripted ? '<span class="chip unclear">Scripted</span>' : ""}${c.test_call ? `<span class="chip plain" title="${esc(c.voice || "")}">Test call · synthetic voice</span>` : ""}<span class="chip plain">${esc(c.language_detected || lang(code))}</span><span class="chip ${st[1]}">${esc(st[0])}</span></div>
     </div>
     ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}</div></div>` : ""}
     ${bar}

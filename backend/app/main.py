@@ -84,7 +84,8 @@ def health():
     return {"ok": True, "model": config.LIVE_MODEL, "store": config.STORE_BACKEND,
             "exotel": config.exotel_configured(), "sms": config.sms_configured(), "dev_tools": config.DEV_TOOLS,
             "live": "scripted" if (config.DEV_TOOLS and config.LIVE_SCRIPTED) else "gemini",
-            "grounding": "gemini-enterprise" if config.SEARCH_SERVING_CONFIG else "local"}
+            "grounding": "gemini-enterprise" if config.SEARCH_SERVING_CONFIG else "local",
+            "demo_mode": config.DEMO_MODE, "demo_seed": config.DEMO_SEED}
 
 
 @app.get("/api/tickets")

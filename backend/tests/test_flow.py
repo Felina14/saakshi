@@ -732,3 +732,25 @@ def test_finished_lines_get_english_subtitles(monkeypatch):
     assert [e for e in sink.events if e["type"] == "subtitle"][0]["i"] == 0
     assert c.get(f"/api/calls/{live.call['id']}").json()["transcript"][0]["en"].startswith("EN: ")
     assert subtitles.needs_translation("மோட்டார் ஓடல") and not subtitles.needs_translation("Yes, it works")
+
+
+def test_demo_seed_loads_calls_and_recordings(monkeypatch, tmp_path):
+    import json, shutil
+    from app import config, recording
+    data = tmp_path / "data"
+    shutil.copytree(config.DATA_DIR, data, ignore=shutil.ignore_patterns("demo"))
+    (data / "demo" / "audio").mkdir(parents=True)
+    (data / "demo" / "audio" / "call-seed1.wav").write_bytes(b"RIFF")
+    t = json.load(open(data / "tickets.json"))[0]
+    snap = {"tickets": {t["id"]: {**t, "status": "AWAITING_REVIEW"}},
+            "calls": {"call-seed1": {"id": "call-seed1", "ticket_id": t["id"], "test_call": True, "started_at": "x"}},
+            "reviews": {}, "audit": [{"ticket_id": t["id"], "kind": "registered", "at": "x"}]}
+    (data / "demo" / "seed.json").write_text(json.dumps(snap))
+    monkeypatch.setattr(config, "DATA_DIR", str(data))
+    monkeypatch.setattr(config, "DEMO_SEED", True)
+    s = store.MemoryStore(None)
+    assert s.get_call("call-seed1")["test_call"] and s.get_ticket(t["id"])["status"] == "AWAITING_REVIEW"
+    assert len(s.list_audit(t["id"])) == 1
+    assert recording.recording_path("call-seed1").endswith("demo/audio/call-seed1.wav")
+    monkeypatch.setattr(config, "DEMO_SEED", False)
+    assert store.MemoryStore(None).get_call("call-seed1") is None

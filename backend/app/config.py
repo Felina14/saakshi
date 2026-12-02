@@ -39,6 +39,8 @@ DEV_TOOLS = os.getenv("DEV_TOOLS", "false").lower() in ("1", "true", "yes")
 # Needs DEV_TOOLS too. Scripted calls are flagged and left out of all metrics. Never record the demo with it.
 SUBTITLES = os.getenv("SUBTITLES", "true").lower() in ("1", "true", "yes")  # English subtitle per transcript line
 SUBTITLE_MODEL = os.getenv("SUBTITLE_MODEL", "gemini-2.5-flash")
+DEMO_SEED = os.getenv("DEMO_SEED", "false").lower() in ("1", "true", "yes")  # start from data/demo/seed.json
+DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in ("1", "true", "yes")  # hide setup notices on screen
 LIVE_SCRIPTED = os.getenv("LIVE_SCRIPTED", "false").lower() in ("1", "true", "yes")
 # Two-track WAV per call (consumer left, agent right). Empty disables. Cloud Run disk is temporary.
 RECORDINGS_DIR = os.getenv("RECORDINGS_DIR", os.path.join(

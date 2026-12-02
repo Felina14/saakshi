@@ -68,4 +68,7 @@ def recording_path(call_id: str) -> str | None:
     if not config.RECORDINGS_DIR or "/" in call_id or ".." in call_id:
         return None
     path = os.path.join(config.RECORDINGS_DIR, f"{call_id}.wav")
-    return path if os.path.exists(path) else None
+    if os.path.exists(path):
+        return path
+    demo = os.path.join(config.DATA_DIR, "demo", "audio", f"{call_id}.wav")  # demo seed test calls
+    return demo if os.path.exists(demo) else None

@@ -1,0 +1,2562 @@
+{
+ "saved_at": "2026-12-02T07:30:24.566785+00:00",
+ "tickets": {
+  "TN-4471": {
+   "id": "TN-4471",
+   "consumer_name": "Lakshmi R",
+   "phone": "+91XXXXXXXXXX",
+   "language": "ta",
+   "section": "Velachery",
+   "type": "PHASE_FAULT",
+   "connection": "three_phase",
+   "address_hint": "4th Cross, near the Murugan temple",
+   "officer_note": "Phase restored at gate pole",
+   "status": "REOPENED",
+   "opened_at": "2026-12-01T08:10:00+05:30",
+   "version": 4,
+   "lineman": "R. Murugan",
+   "assigned_at": "2026-12-01T08:10:00+05:30",
+   "work_done_at": "2026-12-02T07:25:04.614073+00:00",
+   "last_decision": {
+    "review_id": "rv-f69e521894",
+    "by": "Demo supervisor",
+    "at": "2026-12-02T07:26:10.245348+00:00"
+   },
+   "tasks": [
+    {
+     "item": "all_phases",
+     "label": "All three phases restored",
+     "detail": "One phase is still missing and motor is not running",
+     "location": ""
+    },
+    {
+     "item": "fault_location_fixed",
+     "label": "Fault fixed at the reported location",
+     "detail": "Fix the fault on the pole near the temple",
+     "location": "pole near the temple"
+    }
+   ]
+  },
+  "TN-4468": {
+   "id": "TN-4468",
+   "consumer_name": "Srinivas K",
+   "phone": "+91XXXXXXXXXX",
+   "language": "te",
+   "section": "Tambaram",
+   "type": "METER_FAULT",
+   "connection": "single_phase",
+   "address_hint": "Plot 12, Gandhi Nagar",
+   "officer_note": "Meter replaced and sealed",
+   "status": "AWAITING_REVIEW",
+   "opened_at": "2026-12-01T07:40:00+05:30",
+   "version": 3,
+   "lineman": "M. Raja",
+   "assigned_at": "2026-12-01T07:40:00+05:30",
+   "work_done_at": "2026-12-02T07:28:31.830132+00:00"
+  },
+  "TN-4460": {
+   "id": "TN-4460",
+   "consumer_name": "Ramesh Gupta",
+   "phone": "+91XXXXXXXXXX",
+   "language": "hi",
+   "section": "Adyar",
+   "type": "NO_SUPPLY",
+   "connection": "single_phase",
+   "address_hint": "Flat 3B, Lake View Apartments",
+   "officer_note": "Fuse replaced at the DP, supply restored",
+   "status": "CLOSED",
+   "opened_at": "2026-11-30T21:15:00+05:30",
+   "version": 4,
+   "lineman": "K. Selvam",
+   "assigned_at": "2026-11-30T21:15:00+05:30",
+   "work_done_at": "2026-12-02T07:27:00.682948+00:00",
+   "last_decision": {
+    "review_id": "rv-13c3297899",
+    "by": "Demo supervisor",
+    "at": "2026-12-02T07:27:47.048768+00:00"
+   }
+  },
+  "TN-4452": {
+   "id": "TN-4452",
+   "consumer_name": "Anitha M",
+   "phone": "+91XXXXXXXXXX",
+   "language": "ta",
+   "section": "Velachery",
+   "type": "STREET_LIGHT",
+   "connection": "single_phase",
+   "address_hint": "Bus stop, 2nd Main Road",
+   "officer_note": "Street light lamp replaced",
+   "status": "AWAITING_REVIEW",
+   "opened_at": "2026-11-30T19:00:00+05:30",
+   "version": 3,
+   "lineman": "R. Murugan",
+   "assigned_at": "2026-11-30T19:00:00+05:30",
+   "work_done_at": "2026-12-02T07:27:47.058171+00:00"
+  },
+  "TN-4475": {
+   "id": "TN-4475",
+   "consumer_name": "Manjunath B",
+   "phone": "+91XXXXXXXXXX",
+   "language": "kn",
+   "section": "Tambaram",
+   "type": "NO_SUPPLY",
+   "connection": "three_phase",
+   "address_hint": "Shop 7, Market Road",
+   "officer_note": "Supply restored after cable joint",
+   "status": "AWAITING_VERIFICATION",
+   "opened_at": "2026-12-01T06:50:00+05:30",
+   "version": 2,
+   "lineman": "M. Raja",
+   "assigned_at": "2026-12-01T06:50:00+05:30",
+   "work_done_at": "2026-12-02T07:30:24.555970+00:00"
+  },
+  "TN-4478": {
+   "id": "TN-4478",
+   "consumer_name": "Priya Thomas",
+   "phone": "+91XXXXXXXXXX",
+   "language": "en",
+   "section": "Adyar",
+   "type": "METER_FAULT",
+   "connection": "single_phase",
+   "address_hint": "Door 22, 3rd Avenue",
+   "officer_note": "Burnt meter replaced, sealed",
+   "status": "CLOSED",
+   "opened_at": "2026-11-30T17:20:00+05:30",
+   "version": 4,
+   "lineman": "K. Selvam",
+   "assigned_at": "2026-11-30T17:20:00+05:30",
+   "work_done_at": "2026-12-02T07:26:10.250986+00:00",
+   "last_decision": {
+    "review_id": "rv-864beb4642",
+    "by": "Demo supervisor",
+    "at": "2026-12-02T07:27:00.674112+00:00"
+   }
+  },
+  "TN-4481": {
+   "id": "TN-4481",
+   "consumer_name": "Venkatesh P",
+   "phone": "+91XXXXXXXXXX",
+   "language": "te",
+   "section": "Tambaram",
+   "type": "STREET_LIGHT",
+   "connection": "single_phase",
+   "address_hint": "Corner of Lake Road and 5th Street",
+   "officer_note": "Choke and lamp replaced",
+   "status": "ASSIGNED",
+   "opened_at": "2026-11-30T20:05:00+05:30",
+   "version": 1,
+   "lineman": "M. Raja",
+   "assigned_at": "2026-11-30T20:05:00+05:30"
+  },
+  "TN-4484": {
+   "id": "TN-4484",
+   "consumer_name": "Sunita Sharma",
+   "phone": "+91XXXXXXXXXX",
+   "language": "hi",
+   "section": "Adyar",
+   "type": "PHASE_FAULT",
+   "connection": "three_phase",
+   "address_hint": "House 9, Canal Bank Road, opposite the school",
+   "officer_note": "Jumper replaced at the transformer pole",
+   "status": "AWAITING_REVIEW",
+   "opened_at": "2026-12-01T09:30:00+05:30",
+   "version": 3,
+   "lineman": "K. Selvam",
+   "assigned_at": "2026-12-01T09:30:00+05:30",
+   "work_done_at": "2026-12-02T07:29:27.895493+00:00"
+  },
+  "TN-4487": {
+   "id": "TN-4487",
+   "consumer_name": "Karthik S",
+   "phone": "+91XXXXXXXXXX",
+   "language": "ta",
+   "section": "Velachery",
+   "type": "NO_SUPPLY",
+   "connection": "single_phase",
+   "address_hint": "Old No. 5, Pillaiyar Koil Street",
+   "officer_note": "Service wire reconnected at the pole",
+   "status": "AWAITING_VERIFICATION",
+   "opened_at": "2026-12-01T05:45:00+05:30",
+   "version": 2,
+   "lineman": "R. Murugan",
+   "assigned_at": "2026-12-01T05:45:00+05:30",
+   "work_done_at": "2026-12-02T07:30:24.553981+00:00"
+  },
+  "TN-4488": {
+   "id": "TN-4488",
+   "consumer_name": "Meena S",
+   "phone": "",
+   "language": "ta",
+   "section": "",
+   "type": "NO_SUPPLY",
+   "connection": "single_phase",
+   "address_hint": "12, Taramani Link Road, Velachery",
+   "description": "No power since morning",
+   "officer_note": "",
+   "status": "OPEN",
+   "opened_at": "2026-12-02T07:30:24.558036+00:00",
+   "version": 1
+  },
+  "TN-4489": {
+   "id": "TN-4489",
+   "consumer_name": "Joseph D",
+   "phone": "",
+   "language": "en",
+   "section": "Adyar",
+   "type": "STREET_LIGHT",
+   "connection": "single_phase",
+   "address_hint": "Lattice Bridge Road, Adyar",
+   "description": "Street light off for three days",
+   "officer_note": "",
+   "status": "ASSIGNED",
+   "opened_at": "2026-12-02T07:30:24.559941+00:00",
+   "version": 2,
+   "lineman": "K. Selvam",
+   "assigned_at": "2026-12-02T07:30:24.562058+00:00"
+  },
+  "TN-4490": {
+   "id": "TN-4490",
+   "consumer_name": "Kavitha R",
+   "phone": "",
+   "language": "ta",
+   "section": "Tambaram",
+   "type": "METER_FAULT",
+   "connection": "single_phase",
+   "address_hint": "Bharathi Nagar, Tambaram",
+   "description": "Meter display blank",
+   "officer_note": "",
+   "status": "ASSIGNED",
+   "opened_at": "2026-12-02T07:30:24.563978+00:00",
+   "version": 2,
+   "lineman": "D. Senthil",
+   "assigned_at": "2026-12-02T07:30:24.565880+00:00"
+  }
+ },
+ "calls": {
+  "call-5b6225b7f8": {
+   "id": "call-5b6225b7f8",
+   "ticket_id": "TN-4471",
+   "channel": "browser",
+   "started_at": "2026-12-02T07:25:08.632806+00:00",
+   "model": "gemini-3.8-live",
+   "transcript": [
+    {
+     "role": "agent",
+     "raw": "வணக்கம், நான் மின்சார வாரியத்தில் இருந்து பேசும் செயற்கை நுண்ணறிவு உதவியாளர். உங்களது புகார் எண் TN-4471 பற்றிப் பேசுகிறேன். இந்த அழைப்பு பதிவு செய்யப்படுகிறது, பேச ஒரு நிமிடம் தருவீர்களா?",
+     "text": "வணக்கம், நான் மின்சார வாரியத்தில் இருந்து பேசும் செயற்கை நுண்ணறிவு உதவியாளர். உங்களது புகார் எண் TN-4471 பற்றிப் பேசுகிறேன். இந்த அழைப்பு பதிவு செய்யப்படுகிறது, பேச ஒரு நிமிடம் தருவீர்களா?",
+     "t": "2026-12-02T07:25:13.841628+00:00",
+     "s": 5.21,
+     "en": "Hello, I am an AI assistant speaking from the electricity board. I am calling about your complaint number TN-4471. This call is being recorded, would you give me a minute to speak?"
+    },
+    {
+     "role": "consumer",
+     "raw": "ஆமாம், பேசலாம்.",
+     "text": "ஆமாம், பேசலாம்.",
+     "t": "2026-12-02T07:25:32.446115+00:00",
+     "s": 21.49,
+     "en": "Yes, we can talk."
+    },
+    {
+     "role": "agent",
+     "raw": "இப்போது எல்லா ஃபேஸ்களும் சரியாக வருகிறதா? மோட்டார் அல்லது ஏசி வேலை செய்கிறதா?",
+     "text": "இப்போது எல்லா ஃபேஸ்களும் சரியாக வருகிறதா? மோட்டார் அல்லது ஏசி வேலை செய்கிறதா?",
+     "t": "2026-12-02T07:25:33.717085+00:00",
+     "s": 25.08,
+     "en": "Are all the phases coming through correctly now? Is the motor or AC working?"
+    },
+    {
+     "role": "consumer",
+     "raw": "இல்ல, மோட்டார் இன்னும் ஓடல. ஒரு ஃபேஸ் வரல.",
+     "text": "இல்ல, மோட்டார் இன்னும் ஓடல. ஒரு ஃபேஸ் வரல.",
+     "t": "2026-12-02T07:25:43.787377+00:00",
+     "s": 31.65,
+     "en": "No, the motor is still not running. One phase is not coming."
+    },
+    {
+     "role": "agent",
+     "raw": "சரி, கம்பத்தில் அல்லது சேவை கம்பியில் வேலை சரியாக செய்யப்பட்டதா?",
+     "text": "சரி, கம்பத்தில் அல்லது சேவை கம்பியில் வேலை சரியாக செய்யப்பட்டதா?",
+     "t": "2026-12-02T07:25:45.523949+00:00",
+     "s": 36.89,
+     "en": "Okay, was the work done correctly on the pole or the service wire?"
+    },
+    {
+     "role": "consumer",
+     "raw": "இல்ல, அவங்க கேட்ட கம்பத்துல வேலை பார்த்தாங்க. பிரச்சனை கோயில் பக்கத்து கம்பத்துல தான்.",
+     "text": "இல்ல, அவங்க கேட்ட கம்பத்துல வேலை பார்த்தாங்க. பிரச்சனை கோயில் பக்கத்து கம்பத்துல தான்.",
+     "t": "2026-12-02T07:25:57.566142+00:00",
+     "s": 42.69,
+     "en": "No, they worked on the pole they asked for. The problem is with the pole near the temple."
+    },
+    {
+     "role": "agent",
+     "raw": "ஒரு மேற்பார்வையாளர் உங்கள் கருத்துக்களை ஆய்வு செய்வார். உங்களது புகார் எண் TN-4471. நன்றி.",
+     "text": "ஒரு மேற்பார்வையாளர் உங்கள் கருத்துக்களை ஆய்வு செய்வார். உங்களது புகார் எண் TN-4471. நன்றி.",
+     "t": "2026-12-02T07:25:58.907256+00:00",
+     "s": 50.27,
+     "en": "A supervisor will review your feedback. Your complaint number is TN-4471. Thank you."
+    }
+   ],
+   "evidence": {
+    "all_phases": {
+     "outcome": "disputed",
+     "consumer_said": "இல்ல, மோட்டார் இன்னும் ஓடல. ஒரு ஃபேஸ் வரல",
+     "summary_en": "Motor is not working and one phase is still missing",
+     "t": "2026-12-02T07:25:43.963043+00:00",
+     "s": 35.33
+    },
+    "fault_location_fixed": {
+     "outcome": "disputed",
+     "consumer_said": "இல்ல, அவங்க கேட்ட கம்பத்துல வேலை பார்த்தாங்க. பிரச்சனை கோயில் பக்கத்து கம்பத்துல தான்",
+     "summary_en": "Work was done at the wrong pole; the issue is at the pole near the temple",
+     "t": "2026-12-02T07:25:58.181722+00:00",
+     "s": 49.55
+    }
+   },
+   "turns": [
+    {
+     "n": 1,
+     "t": "2026-12-02T07:25:13.839906+00:00",
+     "reply_ms": null,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 2,
+     "t": "2026-12-02T07:25:33.716794+00:00",
+     "reply_ms": 2384,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 3,
+     "t": "2026-12-02T07:25:45.523650+00:00",
+     "reply_ms": 2490,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 4,
+     "t": "2026-12-02T07:25:58.906992+00:00",
+     "reply_ms": 2322,
+     "bargein_ms": null,
+     "interrupted": false
+    }
+   ],
+   "latency_ms": [
+    2384,
+    2490,
+    2322
+   ],
+   "bargein_ms": [],
+   "checklist": {
+    "label": "Single-phase or phase missing",
+    "items": [
+     {
+      "key": "all_phases",
+      "question_hint": "Is the motor or AC running now? Are all three phases coming?",
+      "label": "All three phases restored"
+     },
+     {
+      "key": "fault_location_fixed",
+      "question_hint": "Was the work done at the right pole or service wire?",
+      "label": "Fault fixed at the reported location"
+     }
+    ],
+    "source": {
+     "doc_id": "tnpdcl-completion-checklists",
+     "version": "v1"
+    }
+   },
+   "false_cutoffs": 0,
+   "test_call": true,
+   "voice": "synthetic voice: macOS Vani (ta)",
+   "engine": "adk",
+   "language_detected": "Tamil",
+   "tool_log": [
+    {
+     "t": "2026-12-02T07:25:32.997095+00:00",
+     "tool": "get_checklist",
+     "args": {},
+     "result": {
+      "label": "Single-phase or phase missing",
+      "items": [
+       {
+        "key": "all_phases",
+        "question_hint": "Is the motor or AC running now? Are all three phases coming?",
+        "label": "All three phases restored"
+       },
+       {
+        "key": "fault_location_fixed",
+        "question_hint": "Was the work done at the right pole or service wire?",
+        "label": "Fault fixed at the reported location"
+       }
+      ],
+      "source": {
+       "doc_id": "tnpdcl-completion-checklists",
+       "version": "v1"
+      }
+     }
+    },
+    {
+     "t": "2026-12-02T07:25:43.963057+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "all_phases",
+      "outcome": "disputed",
+      "consumer_said": "இல்ல, மோட்டார் இன்னும் ஓடல. ஒரு ஃபேஸ் வரல",
+      "summary_en": "Motor is not working and one phase is still missing"
+     },
+     "result": {
+      "recorded": "all_phases",
+      "remaining_items": [
+       "fault_location_fixed"
+      ]
+     }
+    },
+    {
+     "t": "2026-12-02T07:25:44.695710+00:00",
+     "tool": "propose_followup",
+     "args": {
+      "item_key": "all_phases",
+      "description": "One phase is still missing and motor is not running",
+      "location_hint": ""
+     },
+     "result": {
+      "drafted": true,
+      "note": "Supervisor will review. Do not promise a time to the consumer."
+     }
+    },
+    {
+     "t": "2026-12-02T07:25:58.181751+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "fault_location_fixed",
+      "outcome": "disputed",
+      "consumer_said": "இல்ல, அவங்க கேட்ட கம்பத்துல வேலை பார்த்தாங்க. பிரச்சனை கோயில் பக்கத்து கம்பத்துல தான்",
+      "summary_en": "Work was done at the wrong pole; the issue is at the pole near the temple"
+     },
+     "result": {
+      "recorded": "fault_location_fixed",
+      "remaining_items": []
+     }
+    },
+    {
+     "t": "2026-12-02T07:25:58.182988+00:00",
+     "tool": "record_correction",
+     "args": {
+      "field": "fault location",
+      "new_value": "pole near the temple",
+      "old_value": ""
+     },
+     "result": {
+      "recorded": true,
+      "read_back": "Confirm with the consumer: fault location is pole near the temple"
+     }
+    },
+    {
+     "t": "2026-12-02T07:25:58.183889+00:00",
+     "tool": "propose_followup",
+     "args": {
+      "item_key": "fault_location_fixed",
+      "description": "Fix the fault on the pole near the temple",
+      "location_hint": "pole near the temple"
+     },
+     "result": {
+      "drafted": true,
+      "note": "Supervisor will review. Do not promise a time to the consumer."
+     }
+    },
+    {
+     "t": "2026-12-02T07:26:06.690852+00:00",
+     "tool": "submit_for_review",
+     "args": {
+      "summary_en": "One phase is still missing and motor is not running. The work was done at the wrong pole; the issue is at the pole near the temple",
+      "language_used": "ta"
+     },
+     "result": {
+      "submitted": true,
+      "ticket": "TN-4471"
+     }
+    }
+   ],
+   "followups": [
+    {
+     "item_key": "all_phases",
+     "description": "One phase is still missing and motor is not running",
+     "location_hint": ""
+    },
+    {
+     "item_key": "fault_location_fixed",
+     "description": "Fix the fault on the pole near the temple",
+     "location_hint": "pole near the temple"
+    }
+   ],
+   "corrections": [
+    {
+     "field": "fault location",
+     "old": "",
+     "new": "pole near the temple"
+    }
+   ],
+   "summary_en": "One phase is still missing and motor is not running. The work was done at the wrong pole; the issue is at the pole near the temple",
+   "language_used": "ta",
+   "submitted": true,
+   "ended_at": "2026-12-02T07:26:10.079280+00:00",
+   "recording": true,
+   "review_id": "rv-f69e521894"
+  },
+  "call-6ea708629e": {
+   "id": "call-6ea708629e",
+   "ticket_id": "TN-4478",
+   "channel": "browser",
+   "started_at": "2026-12-02T07:26:14.398711+00:00",
+   "model": "gemini-3.8-live",
+   "transcript": [
+    {
+     "role": "agent",
+     "raw": "Hello, this is an AI call from the electricity board regarding complaint TN-4478. This call is recorded. Do you have one minute?",
+     "text": "Hello, this is an AI call from the electricity board regarding complaint TN-4478. This call is recorded. Do you have one minute?",
+     "t": "2026-12-02T07:26:18.246567+00:00",
+     "s": 3.85
+    },
+    {
+     "role": "consumer",
+     "raw": "Yes, I have a minute.",
+     "text": "Yes, I have a minute.",
+     "t": "2026-12-02T07:26:30.966635+00:00",
+     "s": 14.18
+    },
+    {
+     "role": "agent",
+     "raw": "Was your meter replaced or repaired? antipsych",
+     "text": "Was your meter replaced or repaired? antipsych",
+     "t": "2026-12-02T07:26:31.379039+00:00",
+     "s": 16.98
+    },
+    {
+     "role": "consumer",
+     "raw": "Yes. They replaced the meter yesterday evening.",
+     "text": "Yes. They replaced the meter yesterday evening.",
+     "t": "2026-12-02T07:26:42.147149+00:00",
+     "s": 22.79
+    },
+    {
+     "role": "agent",
+     "raw": "Did the lineman seal the meter box?",
+     "text": "Did the lineman seal the meter box?",
+     "t": "2026-12-02T07:26:42.981559+00:00",
+     "s": 28.58
+    },
+    {
+     "role": "consumer",
+     "raw": "Yes. The meter box is sealed.",
+     "text": "Yes. The meter box is sealed.",
+     "t": "2026-12-02T07:26:49.597360+00:00",
+     "s": 32.1
+    },
+    {
+     "role": "agent",
+     "raw": "Is power back after the meter work?",
+     "text": "Is power back after the meter work?",
+     "t": "2026-12-02T07:26:50.892941+00:00",
+     "s": 36.49
+    },
+    {
+     "role": "consumer",
+     "raw": "Yes. The power is back and everything works. Thank you.",
+     "text": "Yes. The power is back and everything works. Thank you.",
+     "t": "2026-12-02T07:26:59.400692+00:00",
+     "s": 40.29
+    }
+   ],
+   "evidence": {
+    "meter_replaced": {
+     "outcome": "confirmed",
+     "consumer_said": "Yes, they replaced the meter yesterday evening",
+     "summary_en": "Meter replaced yesterday evening",
+     "t": "2026-12-02T07:26:42.236221+00:00",
+     "s": 27.84
+    },
+    "meter_sealed": {
+     "outcome": "confirmed",
+     "consumer_said": "Yes. The meter box is sealed",
+     "summary_en": "Meter box is sealed",
+     "t": "2026-12-02T07:26:49.970987+00:00",
+     "s": 35.57
+    },
+    "supply_restored": {
+     "outcome": "confirmed",
+     "consumer_said": "Yes. The power is back and everything works. Thank you",
+     "summary_en": "Power is restored and everything works",
+     "t": "2026-12-02T07:26:59.626720+00:00",
+     "s": 45.23
+    }
+   },
+   "turns": [
+    {
+     "n": 1,
+     "t": "2026-12-02T07:26:18.246376+00:00",
+     "reply_ms": null,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 2,
+     "t": "2026-12-02T07:26:31.378745+00:00",
+     "reply_ms": 1374,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 3,
+     "t": "2026-12-02T07:26:34.613445+00:00",
+     "reply_ms": null,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 4,
+     "t": "2026-12-02T07:26:42.981406+00:00",
+     "reply_ms": 2755,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 5,
+     "t": "2026-12-02T07:26:50.892676+00:00",
+     "reply_ms": 2272,
+     "bargein_ms": null,
+     "interrupted": false
+    }
+   ],
+   "latency_ms": [
+    1374,
+    2755,
+    2272
+   ],
+   "bargein_ms": [],
+   "checklist": {
+    "label": "Meter not working or burnt",
+    "items": [
+     {
+      "key": "meter_replaced",
+      "question_hint": "Was the meter replaced or repaired?",
+      "label": "Meter replaced or repaired"
+     },
+     {
+      "key": "meter_sealed",
+      "question_hint": "Did the lineman seal the meter box?",
+      "label": "Meter sealed"
+     },
+     {
+      "key": "supply_restored",
+      "question_hint": "Is power back after the meter work?",
+      "label": "Supply restored"
+     }
+    ],
+    "source": {
+     "doc_id": "tnpdcl-completion-checklists",
+     "version": "v1"
+    }
+   },
+   "false_cutoffs": 0,
+   "test_call": true,
+   "voice": "synthetic voice: macOS Rishi (en)",
+   "engine": "adk",
+   "language_detected": "English",
+   "tool_log": [
+    {
+     "t": "2026-12-02T07:26:33.767209+00:00",
+     "tool": "get_checklist",
+     "args": {},
+     "result": {
+      "label": "Meter not working or burnt",
+      "items": [
+       {
+        "key": "meter_replaced",
+        "question_hint": "Was the meter replaced or repaired?",
+        "label": "Meter replaced or repaired"
+       },
+       {
+        "key": "meter_sealed",
+        "question_hint": "Did the lineman seal the meter box?",
+        "label": "Meter sealed"
+       },
+       {
+        "key": "supply_restored",
+        "question_hint": "Is power back after the meter work?",
+        "label": "Supply restored"
+       }
+      ],
+      "source": {
+       "doc_id": "tnpdcl-completion-checklists",
+       "version": "v1"
+      }
+     }
+    },
+    {
+     "t": "2026-12-02T07:26:42.236238+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "meter_replaced",
+      "outcome": "confirmed",
+      "consumer_said": "Yes, they replaced the meter yesterday evening",
+      "summary_en": "Meter replaced yesterday evening"
+     },
+     "result": {
+      "recorded": "meter_replaced",
+      "remaining_items": [
+       "supply_restored",
+       "meter_sealed"
+      ]
+     }
+    },
+    {
+     "t": "2026-12-02T07:26:49.971005+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "meter_sealed",
+      "outcome": "confirmed",
+      "consumer_said": "Yes. The meter box is sealed",
+      "summary_en": "Meter box is sealed"
+     },
+     "result": {
+      "recorded": "meter_sealed",
+      "remaining_items": [
+       "supply_restored"
+      ]
+     }
+    },
+    {
+     "t": "2026-12-02T07:26:59.626763+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "supply_restored",
+      "outcome": "confirmed",
+      "consumer_said": "Yes. The power is back and everything works. Thank you",
+      "summary_en": "Power is restored and everything works"
+     },
+     "result": {
+      "recorded": "supply_restored",
+      "remaining_items": []
+     }
+    },
+    {
+     "t": "2026-12-02T07:27:00.255893+00:00",
+     "tool": "submit_for_review",
+     "args": {
+      "summary_en": "Meter replaced, sealed, and supply restored. All verified as confirmed",
+      "language_used": "en"
+     },
+     "result": {
+      "submitted": true,
+      "ticket": "TN-4478"
+     }
+    }
+   ],
+   "summary_en": "Meter replaced, sealed, and supply restored. All verified as confirmed",
+   "language_used": "en",
+   "submitted": true,
+   "ended_at": "2026-12-02T07:27:00.579485+00:00",
+   "recording": true,
+   "review_id": "rv-864beb4642"
+  },
+  "call-57771f855b": {
+   "id": "call-57771f855b",
+   "ticket_id": "TN-4460",
+   "channel": "browser",
+   "started_at": "2026-12-02T07:27:04.436024+00:00",
+   "model": "gemini-3.8-live",
+   "transcript": [
+    {
+     "role": "agent",
+     "raw": "नमस्ते, मैं बिजली बोर्ड की ओर से साक्षी बोल रही हूँ। यह एक AI कॉल है जो शिकायत TN-4460 के बारे में है और इसे रिकॉर्ड किया जा रहा है। क्या आपके पास एक मिनट है?",
+     "text": "नमस्ते, मैं बिजली बोर्ड की ओर से साक्षी बोल रही हूँ। यह एक AI कॉल है जो शिकायत TN-4460 के बारे में है और इसे रिकॉर्ड किया जा रहा है। क्या आपके पास एक मिनट है?",
+     "t": "2026-12-02T07:27:08.238027+00:00",
+     "s": 3.8,
+     "en": "Hello, I am Sakshi from the electricity board. This is an AI call regarding complaint TN-4460 and it is being recorded. Do you have a minute?"
+    },
+    {
+     "role": "consumer",
+     "raw": "हाँ, बोलिए।",
+     "text": "हाँ, बोलिए।",
+     "t": "2026-12-02T07:27:22.048696+00:00",
+     "s": 15.88,
+     "en": "Yes, tell me."
+    },
+    {
+     "role": "agent",
+     "raw": "क्या आपके घर में बिजली वापस आ गई है?",
+     "text": "क्या आपके घर में बिजली वापस आ गई है?",
+     "t": "2026-12-02T07:27:22.241276+00:00",
+     "s": 17.8,
+     "en": "Has the power returned to your home?"
+    },
+    {
+     "role": "consumer",
+     "raw": "हाँ, बिजली आ गई है। सब ठीक चल रहा है।",
+     "text": "हाँ, बिजली आ गई है। सब ठीक चल रहा है।",
+     "t": "2026-12-02T07:27:29.825052+00:00",
+     "s": 23.16,
+     "en": "Yes, the power is back. Everything is working fine."
+    },
+    {
+     "role": "agent",
+     "raw": "क्या आपके घर के पंखे और लाइटें सामान्य गति और चमक पर चल रहे हैं?",
+     "text": "क्या आपके घर के पंखे और लाइटें सामान्य गति और चमक पर चल रहे हैं?",
+     "t": "2026-12-02T07:27:30.843243+00:00",
+     "s": 26.41,
+     "en": "Are the fans and lights in your house running at normal speed and brightness?"
+    },
+    {
+     "role": "consumer",
+     "raw": "कल शाम से कोई दिक्कत नहीं है।",
+     "text": "कल शाम से कोई दिक्कत नहीं है।",
+     "t": "2026-12-02T07:27:39.481057+00:00",
+     "s": 31.86,
+     "en": "There have been no issues since yesterday evening."
+    },
+    {
+     "role": "agent",
+     "raw": "एक सुपरवाइजरी आपके जवाबों की समीक्षा करेंगे। आपकी शिकायत संख्या TN-4460 है।",
+     "text": "एक सुपरवाइजरी आपके जवाबों की समीक्षा करेंगे। आपकी शिकायत संख्या TN-4460 है।",
+     "t": "2026-12-02T07:27:40.416581+00:00",
+     "s": 35.98,
+     "en": "A supervisor will review your responses. Your complaint number is TN-4460."
+    }
+   ],
+   "evidence": {
+    "supply_restored": {
+     "outcome": "confirmed",
+     "consumer_said": "हाँ, बिजली आ गई है। सब ठीक चल रहा है।",
+     "summary_en": "The consumer confirmed that power is restored to the premises and running normally",
+     "t": "2026-12-02T07:27:30.121591+00:00",
+     "s": 25.69
+    },
+    "voltage_ok": {
+     "outcome": "confirmed",
+     "consumer_said": "कल शाम से कोई दिक्कत नहीं है।",
+     "summary_en": "The consumer confirmed lights and fans are working fine since yesterday evening",
+     "t": "2026-12-02T07:27:39.659837+00:00",
+     "s": 35.22
+    }
+   },
+   "turns": [
+    {
+     "n": 1,
+     "t": "2026-12-02T07:27:08.237205+00:00",
+     "reply_ms": null,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 2,
+     "t": "2026-12-02T07:27:22.241087+00:00",
+     "reply_ms": 1117,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 3,
+     "t": "2026-12-02T07:27:30.843079+00:00",
+     "reply_ms": 2130,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 4,
+     "t": "2026-12-02T07:27:40.416202+00:00",
+     "reply_ms": 1998,
+     "bargein_ms": null,
+     "interrupted": false
+    }
+   ],
+   "latency_ms": [
+    1117,
+    2130,
+    1998
+   ],
+   "bargein_ms": [],
+   "checklist": {
+    "label": "No power supply",
+    "items": [
+     {
+      "key": "supply_restored",
+      "question_hint": "Is power back in the house?",
+      "label": "Supply restored to the premises"
+     },
+     {
+      "key": "voltage_ok",
+      "question_hint": "Are lights and fans running at normal brightness and speed?",
+      "label": "Voltage normal"
+     }
+    ],
+    "source": {
+     "doc_id": "tnpdcl-completion-checklists",
+     "version": "v1"
+    }
+   },
+   "false_cutoffs": 0,
+   "test_call": true,
+   "voice": "synthetic voice: macOS Lekha (hi)",
+   "engine": "adk",
+   "language_detected": "Hindi",
+   "tool_log": [
+    {
+     "t": "2026-12-02T07:27:30.121607+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "supply_restored",
+      "outcome": "confirmed",
+      "consumer_said": "हाँ, बिजली आ गई है। सब ठीक चल रहा है।",
+      "summary_en": "The consumer confirmed that power is restored to the premises and running normally"
+     },
+     "result": {
+      "recorded": "supply_restored",
+      "remaining_items": [
+       "voltage_ok"
+      ]
+     }
+    },
+    {
+     "t": "2026-12-02T07:27:39.659873+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "voltage_ok",
+      "outcome": "confirmed",
+      "consumer_said": "कल शाम से कोई दिक्कत नहीं है।",
+      "summary_en": "The consumer confirmed lights and fans are working fine since yesterday evening"
+     },
+     "result": {
+      "recorded": "voltage_ok",
+      "remaining_items": []
+     }
+    },
+    {
+     "t": "2026-12-02T07:27:45.812810+00:00",
+     "tool": "submit_for_review",
+     "args": {
+      "summary_en": "The consumer confirmed power supply restoration and normal voltage. Both checklist items successfully verified",
+      "language_used": "hi"
+     },
+     "result": {
+      "submitted": true,
+      "ticket": "TN-4460"
+     }
+    }
+   ],
+   "summary_en": "The consumer confirmed power supply restoration and normal voltage. Both checklist items successfully verified",
+   "language_used": "hi",
+   "submitted": true,
+   "ended_at": "2026-12-02T07:27:46.958745+00:00",
+   "recording": true,
+   "review_id": "rv-13c3297899"
+  },
+  "call-82dc5e2de2": {
+   "id": "call-82dc5e2de2",
+   "ticket_id": "TN-4452",
+   "channel": "browser",
+   "started_at": "2026-12-02T07:27:51.045071+00:00",
+   "model": "gemini-3.8-live",
+   "transcript": [
+    {
+     "role": "agent",
+     "raw": "வணக்கம், இது மின்சார வாரியத்திலிருந்து பேசும் AI அழைப்பு. புகார் எண் TN-4452 குறித்து விசாரிக்கிறோம். இந்த உரையாடல் பதிவு செய்யப்படுகிறது. உங்களிடம் ஒரு நிமிடம் நேரம் இருக்கிறதா?",
+     "text": "வணக்கம், இது மின்சார வாரியத்திலிருந்து பேசும் AI அழைப்பு. புகார் எண் TN-4452 குறித்து விசாரிக்கிறோம். இந்த உரையாடல் பதிவு செய்யப்படுகிறது. உங்களிடம் ஒரு நிமிடம் நேரம் இருக்கிறதா?",
+     "t": "2026-12-02T07:27:55.430284+00:00",
+     "s": 4.38,
+     "en": "Hello, this is an AI call from the electricity board. We are inquiring about complaint number TN-4452. This conversation is being recorded. Do you have a minute?"
+    },
+    {
+     "role": "consumer",
+     "raw": "ஆமாம், சொல்லுங்க.",
+     "text": "ஆமாம், சொல்லுங்க.",
+     "t": "2026-12-02T07:28:10.514646+00:00",
+     "s": 18.0,
+     "en": "Yes, tell me."
+    },
+    {
+     "role": "agent",
+     "raw": "இப்போ தெருவிளக்கு நைட்டு எரியுதா?இப்போ தெருவிளக்கு நைட்டு எரியுதா?",
+     "text": "இப்போ தெருவிளக்கு நைட்டு எரியுதா?இப்போ தெருவிளக்கு நைட்டு எரியுதா?",
+     "t": "2026-12-02T07:28:10.720262+00:00",
+     "s": 19.67,
+     "en": "Are the streetlights on at night now?"
+    },
+    {
+     "role": "consumer",
+     "raw": "இல்ல, தெருவிளக்கு இன்னும் எரியல.",
+     "text": "இல்ல, தெருவிளக்கு இன்னும் எரியல.",
+     "t": "2026-12-02T07:28:17.654122+00:00",
+     "s": 23.58,
+     "en": "No, the street light is still not working."
+    },
+    {
+     "role": "agent",
+     "raw": "உங்கள் பதிலை பதிவு செய்துவிட்டேன். ஒரு மேற்பார்வையாளர் உங்கள் பதில்களைச் சரிபார்ப்பார். புகார் எண் TN-4452. நன்றி, வணக்கம்.",
+     "text": "உங்கள் பதிலை பதிவு செய்துவிட்டேன். ஒரு மேற்பார்வையாளர் உங்கள் பதில்களைச் சரிபார்ப்பார். புகார் எண் TN-4452. நன்றி, வணக்கம்.",
+     "t": "2026-12-02T07:28:18.802125+00:00",
+     "s": 27.76,
+     "en": "I have recorded your response. A supervisor will review your answers. Complaint number TN-4452. Thank you, goodbye."
+    }
+   ],
+   "evidence": {
+    "light_on": {
+     "outcome": "disputed",
+     "consumer_said": "இல்லை, தெருவிளக்கு இன்னும் எரியல",
+     "summary_en": "The street light is still not working at night",
+     "t": "2026-12-02T07:28:18.176542+00:00",
+     "s": 27.13
+    }
+   },
+   "turns": [
+    {
+     "n": 1,
+     "t": "2026-12-02T07:27:55.430119+00:00",
+     "reply_ms": null,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 2,
+     "t": "2026-12-02T07:28:10.720100+00:00",
+     "reply_ms": 1170,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 3,
+     "t": "2026-12-02T07:28:18.801941+00:00",
+     "reply_ms": 1956,
+     "bargein_ms": null,
+     "interrupted": false
+    }
+   ],
+   "latency_ms": [
+    1170,
+    1956
+   ],
+   "bargein_ms": [],
+   "checklist": {
+    "label": "Street light not working",
+    "items": [
+     {
+      "key": "light_on",
+      "question_hint": "Is the street light on at night now?",
+      "label": "Street light working"
+     }
+    ],
+    "source": {
+     "doc_id": "tnpdcl-completion-checklists",
+     "version": "v1"
+    }
+   },
+   "false_cutoffs": 0,
+   "test_call": true,
+   "voice": "synthetic voice: macOS Vani (ta)",
+   "engine": "adk",
+   "tool_log": [
+    {
+     "t": "2026-12-02T07:27:54.527723+00:00",
+     "tool": "get_ticket",
+     "args": {},
+     "result": {
+      "id": "TN-4452",
+      "type": "STREET_LIGHT",
+      "section": "Velachery",
+      "address_hint": "Bus stop, 2nd Main Road",
+      "officer_note": "Street light lamp replaced",
+      "language": "ta",
+      "connection": "single_phase"
+     }
+    },
+    {
+     "t": "2026-12-02T07:28:18.176558+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "light_on",
+      "outcome": "disputed",
+      "consumer_said": "இல்லை, தெருவிளக்கு இன்னும் எரியல",
+      "summary_en": "The street light is still not working at night"
+     },
+     "result": {
+      "recorded": "light_on",
+      "remaining_items": []
+     }
+    },
+    {
+     "t": "2026-12-02T07:28:18.177072+00:00",
+     "tool": "propose_followup",
+     "args": {
+      "item_key": "light_on",
+      "description": "Street light reported repaired but is still not turning on",
+      "location_hint": "Bus stop, 2nd Main Road"
+     },
+     "result": {
+      "drafted": true,
+      "note": "Supervisor will review. Do not promise a time to the consumer."
+     }
+    },
+    {
+     "t": "2026-12-02T07:28:27.914890+00:00",
+     "tool": "submit_for_review",
+     "args": {
+      "summary_en": "The consumer reported that the street light is still not working at night despite the reported repair. Follow-up proposed",
+      "language_used": "ta"
+     },
+     "result": {
+      "submitted": true,
+      "ticket": "TN-4452"
+     }
+    }
+   ],
+   "language_detected": "Tamil",
+   "followups": [
+    {
+     "item_key": "light_on",
+     "description": "Street light reported repaired but is still not turning on",
+     "location_hint": "Bus stop, 2nd Main Road"
+    }
+   ],
+   "summary_en": "The consumer reported that the street light is still not working at night despite the reported repair. Follow-up proposed",
+   "language_used": "ta",
+   "submitted": true,
+   "ended_at": "2026-12-02T07:28:30.895026+00:00",
+   "recording": true,
+   "review_id": "rv-bf5566b968"
+  },
+  "call-fbb285d406": {
+   "id": "call-fbb285d406",
+   "ticket_id": "TN-4468",
+   "channel": "browser",
+   "started_at": "2026-12-02T07:28:35.157392+00:00",
+   "model": "gemini-3.8-live",
+   "transcript": [
+    {
+     "role": "agent",
+     "raw": "నమస్కారం, ఇది ఎలక్ట్రిసిటీ బోర్డు నుండి వస్తున్న AI కాల్. మీ కంప్లైంట్ TN-4468 గురించి మాట్లాడటానికి మీ దగ్గర ఒక్క నిమిషం సమయం ఉందా? ఈ కాల్ రికార్డ్ చేయబడుతోంది.",
+     "text": "నమస్కారం, ఇది ఎలక్ట్రిసిటీ బోర్డు నుండి వస్తున్న AI కాల్. మీ కంప్లైంట్ TN-4468 గురించి మాట్లాడటానికి మీ దగ్గర ఒక్క నిమిషం సమయం ఉందా? ఈ కాల్ రికార్డ్ చేయబడుతోంది.",
+     "t": "2026-12-02T07:28:38.999810+00:00",
+     "s": 3.84,
+     "en": "Hello, this is an AI call from the Electricity Board. Do you have a minute to talk about your complaint TN-4468? This call is being recorded."
+    },
+    {
+     "role": "consumer",
+     "raw": "అవును. చెప్పండి.",
+     "text": "అవును. చెప్పండి.",
+     "t": "2026-12-02T07:28:53.774670+00:00",
+     "s": 16.6,
+     "en": "Yes. Tell me."
+    },
+    {
+     "role": "agent",
+     "raw": "మీటర్ మార్చబడింది లేదా మరమ్మత్తు చేయబడిందా?",
+     "text": "మీటర్ మార్చబడింది లేదా మరమ్మత్తు చేయబడిందా?",
+     "t": "2026-12-02T07:28:54.270031+00:00",
+     "s": 19.11,
+     "en": "Has the meter been changed or repaired?"
+    },
+    {
+     "role": "consumer",
+     "raw": "అవును. మీటర్ మార్చారు.",
+     "text": "అవును. మీటర్ మార్చారు.",
+     "t": "2026-12-02T07:29:02.107861+00:00",
+     "s": 24.41,
+     "en": "Yes. The meter has been changed."
+    },
+    {
+     "role": "agent",
+     "raw": "లైన్‌మ్యాన్ మీటర్ బాక్స్‌కు సీల్ వేశారా?",
+     "text": "లైన్‌మ్యాన్ మీటర్ బాక్స్‌కు సీల్ వేశారా?",
+     "t": "2026-12-02T07:29:03.061116+00:00",
+     "s": 27.9,
+     "en": "Did the lineman seal the meter box?"
+    },
+    {
+     "role": "consumer",
+     "raw": "అవును. మీటర్ బాక్స్ సీల్ చేశారు.",
+     "text": "అవును. మీటర్ బాక్స్ సీల్ చేశారు.",
+     "t": "2026-12-02T07:29:10.190797+00:00",
+     "s": 31.81,
+     "en": "Yes. The meter box has been sealed."
+    },
+    {
+     "role": "agent",
+     "raw": "మీటర్ పని తర్వాత కరెంట్ తిరిగి వచ్చిందా?",
+     "text": "మీటర్ పని తర్వాత కరెంట్ తిరిగి వచ్చిందా?",
+     "t": "2026-12-02T07:29:11.048913+00:00",
+     "s": 35.89,
+     "en": "Has the power come back after the meter work?"
+    },
+    {
+     "role": "consumer",
+     "raw": "అవును. కరెంట్ వస్తోంది. ధన్యవాదాలు.",
+     "text": "అవును. కరెంట్ వస్తోంది. ధన్యవాదాలు.",
+     "t": "2026-12-02T07:29:18.991695+00:00",
+     "s": 41.0,
+     "en": "Yes. The power is back. Thank you."
+    },
+    {
+     "role": "agent",
+     "raw": "మీరు చెప్పిన సమాధానాలను సూపర్వైజర్ పరిశీలిస్తారు. మీ కంప్లైంట్ నంబర్ TN-4468.",
+     "text": "మీరు చెప్పిన సమాధానాలను సూపర్వైజర్ పరిశీలిస్తారు. మీ కంప్లైంట్ నంబర్ TN-4468.",
+     "t": "2026-12-02T07:29:19.914227+00:00",
+     "s": 44.76,
+     "en": "The supervisor will review the answers you provided. Your complaint number is TN-4468."
+    }
+   ],
+   "evidence": {
+    "meter_replaced": {
+     "outcome": "confirmed",
+     "consumer_said": "అవును. మీటర్ మార్చారు",
+     "summary_en": "Meter replaced",
+     "t": "2026-12-02T07:29:02.375137+00:00",
+     "s": 27.22
+    },
+    "meter_sealed": {
+     "outcome": "confirmed",
+     "consumer_said": "అవును. మీటర్ బాక్స్ సీల్ చేశారు",
+     "summary_en": "Meter sealed",
+     "t": "2026-12-02T07:29:10.275228+00:00",
+     "s": 35.12
+    },
+    "supply_restored": {
+     "outcome": "confirmed",
+     "consumer_said": "అవును. కరెంట్ వస్తోంది. ధన్యవాదాలు",
+     "summary_en": "Power supply restored",
+     "t": "2026-12-02T07:29:19.224559+00:00",
+     "s": 44.07
+    }
+   },
+   "turns": [
+    {
+     "n": 1,
+     "t": "2026-12-02T07:28:38.999137+00:00",
+     "reply_ms": null,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 2,
+     "t": "2026-12-02T07:28:54.269699+00:00",
+     "reply_ms": 1300,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 3,
+     "t": "2026-12-02T07:29:03.060835+00:00",
+     "reply_ms": 1770,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 4,
+     "t": "2026-12-02T07:29:11.048348+00:00",
+     "reply_ms": 1758,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 5,
+     "t": "2026-12-02T07:29:19.914061+00:00",
+     "reply_ms": 1833,
+     "bargein_ms": null,
+     "interrupted": false
+    }
+   ],
+   "latency_ms": [
+    1300,
+    1770,
+    1758,
+    1833
+   ],
+   "bargein_ms": [],
+   "checklist": {
+    "label": "Meter not working or burnt",
+    "items": [
+     {
+      "key": "meter_replaced",
+      "question_hint": "Was the meter replaced or repaired?",
+      "label": "Meter replaced or repaired"
+     },
+     {
+      "key": "meter_sealed",
+      "question_hint": "Did the lineman seal the meter box?",
+      "label": "Meter sealed"
+     },
+     {
+      "key": "supply_restored",
+      "question_hint": "Is power back after the meter work?",
+      "label": "Supply restored"
+     }
+    ],
+    "source": {
+     "doc_id": "tnpdcl-completion-checklists",
+     "version": "v1"
+    }
+   },
+   "false_cutoffs": 0,
+   "test_call": true,
+   "voice": "synthetic voice: macOS Geeta (te)",
+   "engine": "adk",
+   "language_detected": "Telugu",
+   "tool_log": [
+    {
+     "t": "2026-12-02T07:29:02.375160+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "meter_replaced",
+      "outcome": "confirmed",
+      "consumer_said": "అవును. మీటర్ మార్చారు",
+      "summary_en": "Meter replaced"
+     },
+     "result": {
+      "recorded": "meter_replaced",
+      "remaining_items": [
+       "supply_restored",
+       "meter_sealed"
+      ]
+     }
+    },
+    {
+     "t": "2026-12-02T07:29:10.275244+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "meter_sealed",
+      "outcome": "confirmed",
+      "consumer_said": "అవును. మీటర్ బాక్స్ సీల్ చేశారు",
+      "summary_en": "Meter sealed"
+     },
+     "result": {
+      "recorded": "meter_sealed",
+      "remaining_items": [
+       "supply_restored"
+      ]
+     }
+    },
+    {
+     "t": "2026-12-02T07:29:19.224575+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "supply_restored",
+      "outcome": "confirmed",
+      "consumer_said": "అవును. కరెంట్ వస్తోంది. ధన్యవాదాలు",
+      "summary_en": "Power supply restored"
+     },
+     "result": {
+      "recorded": "supply_restored",
+      "remaining_items": []
+     }
+    },
+    {
+     "t": "2026-12-02T07:29:25.724793+00:00",
+     "tool": "submit_for_review",
+     "args": {
+      "summary_en": "Meter replaced, sealed, and power supply restored. All items confirmed",
+      "language_used": "te"
+     },
+     "result": {
+      "submitted": true,
+      "ticket": "TN-4468"
+     }
+    }
+   ],
+   "summary_en": "Meter replaced, sealed, and power supply restored. All items confirmed",
+   "language_used": "te",
+   "submitted": true,
+   "ended_at": "2026-12-02T07:29:27.823849+00:00",
+   "recording": true,
+   "review_id": "rv-0d8a578320"
+  },
+  "call-4e5073423d": {
+   "id": "call-4e5073423d",
+   "ticket_id": "TN-4484",
+   "channel": "browser",
+   "started_at": "2026-12-02T07:29:31.898552+00:00",
+   "model": "gemini-3.8-live",
+   "transcript": [
+    {
+     "role": "agent",
+     "raw": "नमस्ते, मैं बिजली बोर्ड की तरफ से साक्शी, एक एआई हूँ। आपकी शिकायत टीएन-४४८४ के बारे में यह कॉल रिकॉर्ड की जा रही है। क्या आपके पास एक मिनट का समय है?",
+     "text": "नमस्ते, मैं बिजली बोर्ड की तरफ से साक्शी, एक एआई हूँ। आपकी शिकायत टीएन-४४८४ के बारे में यह कॉल रिकॉर्ड की जा रही है। क्या आपके पास एक मिनट का समय है?",
+     "t": "2026-12-02T07:29:35.800051+00:00",
+     "s": 3.9,
+     "en": "Hello, I am Sakshi, an AI from the Electricity Board. This call is being recorded regarding your complaint TN-4484. Do you have a minute?"
+    },
+    {
+     "role": "consumer",
+     "raw": "हां। बोलिए।",
+     "text": "हां। बोलिए।",
+     "t": "2026-12-02T07:29:51.323861+00:00",
+     "s": 17.61,
+     "en": "Yes, tell me."
+    },
+    {
+     "role": "agent",
+     "raw": "क्या मीटर में तीनों फेज़ आ रहे हैं और आपकी मोटर या एसी चल रही है?",
+     "text": "क्या मीटर में तीनों फेज़ आ रहे हैं और आपकी मोटर या एसी चल रही है?",
+     "t": "2026-12-02T07:29:51.512087+00:00",
+     "s": 19.61,
+     "en": "Are all three phases coming to the meter and is your motor or AC running?"
+    },
+    {
+     "role": "consumer",
+     "raw": "नहीं, अभी भी एक फेज़ नहीं आ रहा। मोटर नहीं चल रही।",
+     "text": "नहीं, अभी भी एक फेज़ नहीं आ रहा। मोटर नहीं चल रही।",
+     "t": "2026-12-02T07:30:02.439316+00:00",
+     "s": 25.4,
+     "en": "No, one phase is still not working. The motor is not running."
+    },
+    {
+     "role": "agent",
+     "raw": "क्या खंभे पर सही जगह काम हुआ है?क्या खंभे पर सही जगह काम हुआ है?",
+     "text": "क्या खंभे पर सही जगह काम हुआ है?क्या खंभे पर सही जगह काम हुआ है?",
+     "t": "2026-12-02T07:30:03.694711+00:00",
+     "s": 31.79,
+     "en": "Was the work done at the correct location on the pole?"
+    },
+    {
+     "role": "consumer",
+     "raw": "नहीं, उन्होंने गलत खंभे पर काम किया। खराबी मंदिर वाले खंभे पर है।",
+     "text": "नहीं, उन्होंने गलत खंभे पर काम किया। खराबी मंदिर वाले खंभे पर है।",
+     "t": "2026-12-02T07:30:15.916062+00:00",
+     "s": 40.9,
+     "en": "No, they worked on the wrong pole. The fault is on the temple pole."
+    },
+    {
+     "role": "agent",
+     "raw": "एक सुपरवाइजर आपकी जानकारी की समीक्षा करेंगे। आपकी शिकायत का नंबर टीएन-४४८४ है।",
+     "text": "एक सुपरवाइजर आपकी जानकारी की समीक्षा करेंगे। आपकी शिकायत का नंबर टीएन-४४८४ है।",
+     "t": "2026-12-02T07:30:17.153373+00:00",
+     "s": 45.25,
+     "en": "A supervisor will review your information. Your complaint number is TN-4484."
+    }
+   ],
+   "evidence": {
+    "all_phases": {
+     "outcome": "disputed",
+     "consumer_said": "अभी भी एक फेज़ नहीं आ रहा, मोटर नहीं चल रही।",
+     "summary_en": "One phase is still missing and the motor is not working",
+     "t": "2026-12-02T07:30:02.777504+00:00",
+     "s": 30.88
+    },
+    "fault_location_fixed": {
+     "outcome": "disputed",
+     "consumer_said": "उन्होंने गलत खंभे पर काम किया, खराबी मंदिर वाले खंभे पर है।",
+     "summary_en": "The work was done on the wrong pole; the fault is on the pole near the temple",
+     "t": "2026-12-02T07:30:16.396018+00:00",
+     "s": 44.5
+    }
+   },
+   "turns": [
+    {
+     "n": 1,
+     "t": "2026-12-02T07:29:35.799663+00:00",
+     "reply_ms": null,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 2,
+     "t": "2026-12-02T07:29:51.511833+00:00",
+     "reply_ms": 1197,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 3,
+     "t": "2026-12-02T07:30:03.693664+00:00",
+     "reply_ms": 2547,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 4,
+     "t": "2026-12-02T07:30:06.649686+00:00",
+     "reply_ms": null,
+     "bargein_ms": null,
+     "interrupted": false
+    },
+    {
+     "n": 5,
+     "t": "2026-12-02T07:30:17.153002+00:00",
+     "reply_ms": 2531,
+     "bargein_ms": null,
+     "interrupted": false
+    }
+   ],
+   "latency_ms": [
+    1197,
+    2547,
+    2531
+   ],
+   "bargein_ms": [],
+   "checklist": {
+    "label": "Single-phase or phase missing",
+    "items": [
+     {
+      "key": "all_phases",
+      "question_hint": "Is the motor or AC running now? Are all three phases coming?",
+      "label": "All three phases restored"
+     },
+     {
+      "key": "fault_location_fixed",
+      "question_hint": "Was the work done at the right pole or service wire?",
+      "label": "Fault fixed at the reported location"
+     }
+    ],
+    "source": {
+     "doc_id": "tnpdcl-completion-checklists",
+     "version": "v1"
+    }
+   },
+   "false_cutoffs": 0,
+   "test_call": true,
+   "voice": "synthetic voice: macOS Lekha (hi)",
+   "engine": "adk",
+   "language_detected": "Hindi",
+   "tool_log": [
+    {
+     "t": "2026-12-02T07:30:02.777527+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "all_phases",
+      "outcome": "disputed",
+      "consumer_said": "अभी भी एक फेज़ नहीं आ रहा, मोटर नहीं चल रही।",
+      "summary_en": "One phase is still missing and the motor is not working"
+     },
+     "result": {
+      "recorded": "all_phases",
+      "remaining_items": [
+       "fault_location_fixed"
+      ]
+     }
+    },
+    {
+     "t": "2026-12-02T07:30:02.778158+00:00",
+     "tool": "propose_followup",
+     "args": {
+      "item_key": "all_phases",
+      "description": "One phase is still missing at the consumer's premises",
+      "location_hint": "Consumer premises, House 9, Canal Bank Road"
+     },
+     "result": {
+      "drafted": true,
+      "note": "Supervisor will review. Do not promise a time to the consumer."
+     }
+    },
+    {
+     "t": "2026-12-02T07:30:16.396055+00:00",
+     "tool": "record_evidence",
+     "args": {
+      "item_key": "fault_location_fixed",
+      "outcome": "disputed",
+      "consumer_said": "उन्होंने गलत खंभे पर काम किया, खराबी मंदिर वाले खंभे पर है।",
+      "summary_en": "The work was done on the wrong pole; the fault is on the pole near the temple"
+     },
+     "result": {
+      "recorded": "fault_location_fixed",
+      "remaining_items": []
+     }
+    },
+    {
+     "t": "2026-12-02T07:30:16.397341+00:00",
+     "tool": "record_correction",
+     "args": {
+      "field": "fault location",
+      "new_value": "pole near the temple",
+      "old_value": "transformer pole by lineman"
+     },
+     "result": {
+      "recorded": true,
+      "read_back": "Confirm with the consumer: fault location is pole near the temple"
+     }
+    },
+    {
+     "t": "2026-12-02T07:30:16.398316+00:00",
+     "tool": "propose_followup",
+     "args": {
+      "item_key": "fault_location_fixed",
+      "description": "Fault not fixed; work done on the wrong pole. Needs repair on the pole near the temple",
+      "location_hint": "pole near the temple"
+     },
+     "result": {
+      "drafted": true,
+      "note": "Supervisor will review. Do not promise a time to the consumer."
+     }
+    },
+    {
+     "t": "2026-12-02T07:30:23.163914+00:00",
+     "tool": "submit_for_review",
+     "args": {
+      "summary_en": "Consumer reported one phase is still missing and the work was done on the wrong pole. Needs repair on the pole near the temple",
+      "language_used": "hi"
+     },
+     "result": {
+      "submitted": true,
+      "ticket": "TN-4484"
+     }
+    }
+   ],
+   "followups": [
+    {
+     "item_key": "all_phases",
+     "description": "One phase is still missing at the consumer's premises",
+     "location_hint": "Consumer premises, House 9, Canal Bank Road"
+    },
+    {
+     "item_key": "fault_location_fixed",
+     "description": "Fault not fixed; work done on the wrong pole. Needs repair on the pole near the temple",
+     "location_hint": "pole near the temple"
+    }
+   ],
+   "corrections": [
+    {
+     "field": "fault location",
+     "old": "transformer pole by lineman",
+     "new": "pole near the temple"
+    }
+   ],
+   "summary_en": "Consumer reported one phase is still missing and the work was done on the wrong pole. Needs repair on the pole near the temple",
+   "language_used": "hi",
+   "submitted": true,
+   "ended_at": "2026-12-02T07:30:24.511084+00:00",
+   "recording": true,
+   "review_id": "rv-d525fa548a"
+  }
+ },
+ "reviews": {
+  "rv-f69e521894": {
+   "id": "rv-f69e521894",
+   "call_id": "call-5b6225b7f8",
+   "ticket_id": "TN-4471",
+   "ticket_version": 3,
+   "proposal": {
+    "action": "REOPEN_ITEMS",
+    "items": {
+     "all_phases": "disputed",
+     "fault_location_fixed": "disputed"
+    },
+    "open_items": [
+     "all_phases",
+     "fault_location_fixed"
+    ],
+    "callback": null,
+    "followups": [
+     {
+      "item_key": "all_phases",
+      "description": "One phase is still missing and motor is not running",
+      "location_hint": ""
+     },
+     {
+      "item_key": "fault_location_fixed",
+      "description": "Fix the fault on the pole near the temple",
+      "location_hint": "pole near the temple"
+     }
+    ],
+    "summary_en": "One phase is still missing and motor is not running. The work was done at the wrong pole; the issue is at the pole near the temple",
+    "sources": [
+     {
+      "doc_id": "tnpdcl-completion-checklists",
+      "version": "v1"
+     }
+    ],
+    "call_error": null,
+    "call_error_explained": null,
+    "clean": false
+   },
+   "status": "APPROVED",
+   "created_at": "2026-12-02T07:26:10.084378+00:00",
+   "decided_by": "Demo supervisor",
+   "decided_at": "2026-12-02T07:26:10.245577+00:00",
+   "note": "Demo seed decision on a test call.",
+   "message": {
+    "kind": "REOPEN_ITEMS",
+    "language": "ta",
+    "wanted_language": "ta",
+    "note": "",
+    "text": "TNPDCL: உங்கள் புகார் TN-4471 மீண்டும் திறக்கப்பட்டது. மீதமுள்ள வேலையைச் சரிசெய்ய எங்கள் பணியாளர்கள் மீண்டும் வருவார்கள்.",
+    "to": "+91XXXXXXXXXX",
+    "status": "DRAFTED",
+    "drafted_at": "2026-12-02T07:26:10.245656+00:00"
+   }
+  },
+  "rv-864beb4642": {
+   "id": "rv-864beb4642",
+   "call_id": "call-6ea708629e",
+   "ticket_id": "TN-4478",
+   "ticket_version": 3,
+   "proposal": {
+    "action": "CLOSE",
+    "items": {
+     "meter_replaced": "confirmed",
+     "meter_sealed": "confirmed",
+     "supply_restored": "confirmed"
+    },
+    "open_items": [],
+    "callback": null,
+    "followups": [],
+    "summary_en": "Meter replaced, sealed, and supply restored. All verified as confirmed",
+    "sources": [
+     {
+      "doc_id": "tnpdcl-completion-checklists",
+      "version": "v1"
+     }
+    ],
+    "call_error": null,
+    "call_error_explained": null,
+    "clean": true
+   },
+   "status": "APPROVED",
+   "created_at": "2026-12-02T07:27:00.592625+00:00",
+   "decided_by": "Demo supervisor",
+   "decided_at": "2026-12-02T07:27:00.674213+00:00",
+   "note": "Demo seed decision on a test call.",
+   "message": {
+    "kind": "CLOSE",
+    "language": "en",
+    "wanted_language": "en",
+    "note": "",
+    "text": "TNPDCL: Thank you. Your complaint TN-4478 is now closed, based on what you told us on the call. If the problem comes back, raise a new complaint and quote TN-4478.",
+    "to": "+91XXXXXXXXXX",
+    "status": "DRAFTED",
+    "drafted_at": "2026-12-02T07:27:00.674373+00:00"
+   }
+  },
+  "rv-13c3297899": {
+   "id": "rv-13c3297899",
+   "call_id": "call-57771f855b",
+   "ticket_id": "TN-4460",
+   "ticket_version": 3,
+   "proposal": {
+    "action": "CLOSE",
+    "items": {
+     "supply_restored": "confirmed",
+     "voltage_ok": "confirmed"
+    },
+    "open_items": [],
+    "callback": null,
+    "followups": [],
+    "summary_en": "The consumer confirmed power supply restoration and normal voltage. Both checklist items successfully verified",
+    "sources": [
+     {
+      "doc_id": "tnpdcl-completion-checklists",
+      "version": "v1"
+     }
+    ],
+    "call_error": null,
+    "call_error_explained": null,
+    "clean": true
+   },
+   "status": "APPROVED",
+   "created_at": "2026-12-02T07:27:46.979387+00:00",
+   "decided_by": "Demo supervisor",
+   "decided_at": "2026-12-02T07:27:47.048853+00:00",
+   "note": "Demo seed decision on a test call.",
+   "message": {
+    "kind": "CLOSE",
+    "language": "hi",
+    "wanted_language": "hi",
+    "note": "",
+    "text": "TNPDCL: धन्यवाद। कॉल पर आपने जो बताया, उसके आधार पर आपकी शिकायत TN-4460 बंद कर दी गई है। समस्या फिर आए तो TN-4460 बताकर नई शिकायत दर्ज करें।",
+    "to": "+91XXXXXXXXXX",
+    "status": "DRAFTED",
+    "drafted_at": "2026-12-02T07:27:47.048932+00:00"
+   }
+  },
+  "rv-bf5566b968": {
+   "id": "rv-bf5566b968",
+   "call_id": "call-82dc5e2de2",
+   "ticket_id": "TN-4452",
+   "ticket_version": 3,
+   "proposal": {
+    "action": "REOPEN_ITEMS",
+    "items": {
+     "light_on": "disputed"
+    },
+    "open_items": [
+     "light_on"
+    ],
+    "callback": null,
+    "followups": [
+     {
+      "item_key": "light_on",
+      "description": "Street light reported repaired but is still not turning on",
+      "location_hint": "Bus stop, 2nd Main Road"
+     }
+    ],
+    "summary_en": "The consumer reported that the street light is still not working at night despite the reported repair. Follow-up proposed",
+    "sources": [
+     {
+      "doc_id": "tnpdcl-completion-checklists",
+      "version": "v1"
+     }
+    ],
+    "call_error": null,
+    "call_error_explained": null,
+    "clean": false
+   },
+   "status": "PENDING",
+   "created_at": "2026-12-02T07:28:30.904938+00:00"
+  },
+  "rv-0d8a578320": {
+   "id": "rv-0d8a578320",
+   "call_id": "call-fbb285d406",
+   "ticket_id": "TN-4468",
+   "ticket_version": 3,
+   "proposal": {
+    "action": "CLOSE",
+    "items": {
+     "meter_replaced": "confirmed",
+     "meter_sealed": "confirmed",
+     "supply_restored": "confirmed"
+    },
+    "open_items": [],
+    "callback": null,
+    "followups": [],
+    "summary_en": "Meter replaced, sealed, and power supply restored. All items confirmed",
+    "sources": [
+     {
+      "doc_id": "tnpdcl-completion-checklists",
+      "version": "v1"
+     }
+    ],
+    "call_error": null,
+    "call_error_explained": null,
+    "clean": true
+   },
+   "status": "PENDING",
+   "created_at": "2026-12-02T07:29:27.831730+00:00"
+  },
+  "rv-d525fa548a": {
+   "id": "rv-d525fa548a",
+   "call_id": "call-4e5073423d",
+   "ticket_id": "TN-4484",
+   "ticket_version": 3,
+   "proposal": {
+    "action": "REOPEN_ITEMS",
+    "items": {
+     "all_phases": "disputed",
+     "fault_location_fixed": "disputed"
+    },
+    "open_items": [
+     "all_phases",
+     "fault_location_fixed"
+    ],
+    "callback": null,
+    "followups": [
+     {
+      "item_key": "all_phases",
+      "description": "One phase is still missing at the consumer's premises",
+      "location_hint": "Consumer premises, House 9, Canal Bank Road"
+     },
+     {
+      "item_key": "fault_location_fixed",
+      "description": "Fault not fixed; work done on the wrong pole. Needs repair on the pole near the temple",
+      "location_hint": "pole near the temple"
+     }
+    ],
+    "summary_en": "Consumer reported one phase is still missing and the work was done on the wrong pole. Needs repair on the pole near the temple",
+    "sources": [
+     {
+      "doc_id": "tnpdcl-completion-checklists",
+      "version": "v1"
+     }
+    ],
+    "call_error": null,
+    "call_error_explained": null,
+    "clean": false
+   },
+   "status": "PENDING",
+   "created_at": "2026-12-02T07:30:24.524004+00:00"
+  }
+ },
+ "crm_log": [
+  {
+   "idempotency_key": "rv-f69e521894",
+   "ticket_id": "TN-4471",
+   "status": "REOPENED",
+   "tasks": [
+    {
+     "item": "all_phases",
+     "label": "All three phases restored",
+     "detail": "One phase is still missing and motor is not running",
+     "location": ""
+    },
+    {
+     "item": "fault_location_fixed",
+     "label": "Fault fixed at the reported location",
+     "detail": "Fix the fault on the pole near the temple",
+     "location": "pole near the temple"
+    }
+   ],
+   "callback": null,
+   "at": "2026-12-02T07:26:10.245609+00:00"
+  },
+  {
+   "idempotency_key": "rv-864beb4642",
+   "ticket_id": "TN-4478",
+   "status": "CLOSED",
+   "tasks": [],
+   "callback": null,
+   "at": "2026-12-02T07:27:00.674286+00:00"
+  },
+  {
+   "idempotency_key": "rv-13c3297899",
+   "ticket_id": "TN-4460",
+   "status": "CLOSED",
+   "tasks": [],
+   "callback": null,
+   "at": "2026-12-02T07:27:47.048883+00:00"
+  }
+ ],
+ "audit": [
+  {
+   "at": "2026-12-02T07:25:04.614505+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "resolved",
+   "text": "R. Murugan reported the work done: \"Phase restored at gate pole\". SAAKSHI will check with the consumer.",
+   "actor": "Field officer",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:25:08.633711+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "call_started",
+   "text": "Verification call started (browser test call).",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-5b6225b7f8"
+  },
+  {
+   "at": "2026-12-02T07:25:43.963135+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "answer",
+   "text": "Recorded disputed: All three phases restored.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-5b6225b7f8",
+   "item_key": "all_phases",
+   "outcome": "disputed",
+   "consumer_said": "இல்ல, மோட்டார் இன்னும் ஓடல. ஒரு ஃபேஸ் வரல",
+   "summary_en": "Motor is not working and one phase is still missing"
+  },
+  {
+   "at": "2026-12-02T07:25:44.695918+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "followup",
+   "text": "Drafted follow-up: One phase is still missing and motor is not running.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-5b6225b7f8",
+   "item_key": "all_phases"
+  },
+  {
+   "at": "2026-12-02T07:25:58.182126+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "answer",
+   "text": "Recorded disputed: Fault fixed at the reported location.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-5b6225b7f8",
+   "item_key": "fault_location_fixed",
+   "outcome": "disputed",
+   "consumer_said": "இல்ல, அவங்க கேட்ட கம்பத்துல வேலை பார்த்தாங்க. பிரச்சனை கோயில் பக்கத்து கம்பத்துல தான்",
+   "summary_en": "Work was done at the wrong pole; the issue is at the pole near the temple"
+  },
+  {
+   "at": "2026-12-02T07:25:58.183334+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "correction",
+   "text": "Consumer corrected fault location: pole near the temple.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-5b6225b7f8"
+  },
+  {
+   "at": "2026-12-02T07:25:58.184236+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "followup",
+   "text": "Drafted follow-up: Fix the fault on the pole near the temple, at pole near the temple.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-5b6225b7f8",
+   "item_key": "fault_location_fixed"
+  },
+  {
+   "at": "2026-12-02T07:26:10.079306+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "call_ended",
+   "text": "Call ended. 2 answers recorded, 0 interruptions.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-5b6225b7f8"
+  },
+  {
+   "at": "2026-12-02T07:26:10.084439+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "proposed",
+   "text": "Proposed: reopen items for the crew. Waiting for a supervisor.",
+   "actor": "SAAKSHI (AI agent)",
+   "review_id": "rv-f69e521894",
+   "call_id": "call-5b6225b7f8",
+   "action": "REOPEN_ITEMS",
+   "open_items": [
+    "all_phases",
+    "fault_location_fixed"
+   ]
+  },
+  {
+   "at": "2026-12-02T07:26:10.245618+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "approved",
+   "text": "Approved: reopen items for the crew. Note: Demo seed decision on a test call.",
+   "actor": "Demo supervisor",
+   "review_id": "rv-f69e521894",
+   "status_from": "AWAITING_REVIEW",
+   "status_to": "REOPENED",
+   "version": 4,
+   "tasks": [
+    {
+     "item": "all_phases",
+     "label": "All three phases restored",
+     "detail": "One phase is still missing and motor is not running",
+     "location": ""
+    },
+    {
+     "item": "fault_location_fixed",
+     "label": "Fault fixed at the reported location",
+     "detail": "Fix the fault on the pole near the temple",
+     "location": "pole near the temple"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-02T07:26:10.245661+00:00",
+   "ticket_id": "TN-4471",
+   "kind": "message_drafted",
+   "text": "Message to the consumer drafted. Not sent until a supervisor sends it.",
+   "actor": "System",
+   "review_id": "rv-f69e521894",
+   "language": "ta"
+  },
+  {
+   "at": "2026-12-02T07:26:10.251007+00:00",
+   "ticket_id": "TN-4478",
+   "kind": "resolved",
+   "text": "K. Selvam reported the work done: \"Burnt meter replaced, sealed\". SAAKSHI will check with the consumer.",
+   "actor": "Field officer",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:26:14.399653+00:00",
+   "ticket_id": "TN-4478",
+   "kind": "call_started",
+   "text": "Verification call started (browser test call).",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-6ea708629e"
+  },
+  {
+   "at": "2026-12-02T07:26:42.236363+00:00",
+   "ticket_id": "TN-4478",
+   "kind": "answer",
+   "text": "Recorded confirmed: Meter replaced or repaired.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-6ea708629e",
+   "item_key": "meter_replaced",
+   "outcome": "confirmed",
+   "consumer_said": "Yes, they replaced the meter yesterday evening",
+   "summary_en": "Meter replaced yesterday evening"
+  },
+  {
+   "at": "2026-12-02T07:26:49.971271+00:00",
+   "ticket_id": "TN-4478",
+   "kind": "answer",
+   "text": "Recorded confirmed: Meter sealed.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-6ea708629e",
+   "item_key": "meter_sealed",
+   "outcome": "confirmed",
+   "consumer_said": "Yes. The meter box is sealed",
+   "summary_en": "Meter box is sealed"
+  },
+  {
+   "at": "2026-12-02T07:26:59.627277+00:00",
+   "ticket_id": "TN-4478",
+   "kind": "answer",
+   "text": "Recorded confirmed: Supply restored.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-6ea708629e",
+   "item_key": "supply_restored",
+   "outcome": "confirmed",
+   "consumer_said": "Yes. The power is back and everything works. Thank you",
+   "summary_en": "Power is restored and everything works"
+  },
+  {
+   "at": "2026-12-02T07:27:00.579556+00:00",
+   "ticket_id": "TN-4478",
+   "kind": "call_ended",
+   "text": "Call ended. 3 answers recorded, 0 interruptions.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-6ea708629e"
+  },
+  {
+   "at": "2026-12-02T07:27:00.592741+00:00",
+   "ticket_id": "TN-4478",
+   "kind": "proposed",
+   "text": "Proposed: close the ticket. Waiting for a supervisor.",
+   "actor": "SAAKSHI (AI agent)",
+   "review_id": "rv-864beb4642",
+   "call_id": "call-6ea708629e",
+   "action": "CLOSE"
+  },
+  {
+   "at": "2026-12-02T07:27:00.674305+00:00",
+   "ticket_id": "TN-4478",
+   "kind": "approved",
+   "text": "Approved: close the ticket. Note: Demo seed decision on a test call.",
+   "actor": "Demo supervisor",
+   "review_id": "rv-864beb4642",
+   "status_from": "AWAITING_REVIEW",
+   "status_to": "CLOSED",
+   "version": 4
+  },
+  {
+   "at": "2026-12-02T07:27:00.674385+00:00",
+   "ticket_id": "TN-4478",
+   "kind": "message_drafted",
+   "text": "Message to the consumer drafted. Not sent until a supervisor sends it.",
+   "actor": "System",
+   "review_id": "rv-864beb4642",
+   "language": "en"
+  },
+  {
+   "at": "2026-12-02T07:27:00.682985+00:00",
+   "ticket_id": "TN-4460",
+   "kind": "resolved",
+   "text": "K. Selvam reported the work done: \"Fuse replaced at the DP, supply restored\". SAAKSHI will check with the consumer.",
+   "actor": "Field officer",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:27:04.436799+00:00",
+   "ticket_id": "TN-4460",
+   "kind": "call_started",
+   "text": "Verification call started (browser test call).",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-57771f855b"
+  },
+  {
+   "at": "2026-12-02T07:27:30.121716+00:00",
+   "ticket_id": "TN-4460",
+   "kind": "answer",
+   "text": "Recorded confirmed: Supply restored to the premises.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-57771f855b",
+   "item_key": "supply_restored",
+   "outcome": "confirmed",
+   "consumer_said": "हाँ, बिजली आ गई है। सब ठीक चल रहा है।",
+   "summary_en": "The consumer confirmed that power is restored to the premises and running normally"
+  },
+  {
+   "at": "2026-12-02T07:27:39.660235+00:00",
+   "ticket_id": "TN-4460",
+   "kind": "answer",
+   "text": "Recorded confirmed: Voltage normal.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-57771f855b",
+   "item_key": "voltage_ok",
+   "outcome": "confirmed",
+   "consumer_said": "कल शाम से कोई दिक्कत नहीं है।",
+   "summary_en": "The consumer confirmed lights and fans are working fine since yesterday evening"
+  },
+  {
+   "at": "2026-12-02T07:27:46.958793+00:00",
+   "ticket_id": "TN-4460",
+   "kind": "call_ended",
+   "text": "Call ended. 2 answers recorded, 0 interruptions.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-57771f855b"
+  },
+  {
+   "at": "2026-12-02T07:27:46.979551+00:00",
+   "ticket_id": "TN-4460",
+   "kind": "proposed",
+   "text": "Proposed: close the ticket. Waiting for a supervisor.",
+   "actor": "SAAKSHI (AI agent)",
+   "review_id": "rv-13c3297899",
+   "call_id": "call-57771f855b",
+   "action": "CLOSE"
+  },
+  {
+   "at": "2026-12-02T07:27:47.048895+00:00",
+   "ticket_id": "TN-4460",
+   "kind": "approved",
+   "text": "Approved: close the ticket. Note: Demo seed decision on a test call.",
+   "actor": "Demo supervisor",
+   "review_id": "rv-13c3297899",
+   "status_from": "AWAITING_REVIEW",
+   "status_to": "CLOSED",
+   "version": 4
+  },
+  {
+   "at": "2026-12-02T07:27:47.048938+00:00",
+   "ticket_id": "TN-4460",
+   "kind": "message_drafted",
+   "text": "Message to the consumer drafted. Not sent until a supervisor sends it.",
+   "actor": "System",
+   "review_id": "rv-13c3297899",
+   "language": "hi"
+  },
+  {
+   "at": "2026-12-02T07:27:47.058205+00:00",
+   "ticket_id": "TN-4452",
+   "kind": "resolved",
+   "text": "R. Murugan reported the work done: \"Street light lamp replaced\". SAAKSHI will check with the consumer.",
+   "actor": "Field officer",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:27:51.045895+00:00",
+   "ticket_id": "TN-4452",
+   "kind": "call_started",
+   "text": "Verification call started (browser test call).",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-82dc5e2de2"
+  },
+  {
+   "at": "2026-12-02T07:28:18.176691+00:00",
+   "ticket_id": "TN-4452",
+   "kind": "answer",
+   "text": "Recorded disputed: Street light working.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-82dc5e2de2",
+   "item_key": "light_on",
+   "outcome": "disputed",
+   "consumer_said": "இல்லை, தெருவிளக்கு இன்னும் எரியல",
+   "summary_en": "The street light is still not working at night"
+  },
+  {
+   "at": "2026-12-02T07:28:18.177185+00:00",
+   "ticket_id": "TN-4452",
+   "kind": "followup",
+   "text": "Drafted follow-up: Street light reported repaired but is still not turning on, at Bus stop, 2nd Main Road.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-82dc5e2de2",
+   "item_key": "light_on"
+  },
+  {
+   "at": "2026-12-02T07:28:30.895064+00:00",
+   "ticket_id": "TN-4452",
+   "kind": "call_ended",
+   "text": "Call ended. 1 answers recorded, 0 interruptions.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-82dc5e2de2"
+  },
+  {
+   "at": "2026-12-02T07:28:30.905045+00:00",
+   "ticket_id": "TN-4452",
+   "kind": "proposed",
+   "text": "Proposed: reopen items for the crew. Waiting for a supervisor.",
+   "actor": "SAAKSHI (AI agent)",
+   "review_id": "rv-bf5566b968",
+   "call_id": "call-82dc5e2de2",
+   "action": "REOPEN_ITEMS",
+   "open_items": [
+    "light_on"
+   ]
+  },
+  {
+   "at": "2026-12-02T07:28:31.830181+00:00",
+   "ticket_id": "TN-4468",
+   "kind": "resolved",
+   "text": "M. Raja reported the work done: \"Meter replaced and sealed\". SAAKSHI will check with the consumer.",
+   "actor": "Field officer",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:28:35.158428+00:00",
+   "ticket_id": "TN-4468",
+   "kind": "call_started",
+   "text": "Verification call started (browser test call).",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-fbb285d406"
+  },
+  {
+   "at": "2026-12-02T07:29:02.375333+00:00",
+   "ticket_id": "TN-4468",
+   "kind": "answer",
+   "text": "Recorded confirmed: Meter replaced or repaired.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-fbb285d406",
+   "item_key": "meter_replaced",
+   "outcome": "confirmed",
+   "consumer_said": "అవును. మీటర్ మార్చారు",
+   "summary_en": "Meter replaced"
+  },
+  {
+   "at": "2026-12-02T07:29:10.275379+00:00",
+   "ticket_id": "TN-4468",
+   "kind": "answer",
+   "text": "Recorded confirmed: Meter sealed.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-fbb285d406",
+   "item_key": "meter_sealed",
+   "outcome": "confirmed",
+   "consumer_said": "అవును. మీటర్ బాక్స్ సీల్ చేశారు",
+   "summary_en": "Meter sealed"
+  },
+  {
+   "at": "2026-12-02T07:29:19.224742+00:00",
+   "ticket_id": "TN-4468",
+   "kind": "answer",
+   "text": "Recorded confirmed: Supply restored.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-fbb285d406",
+   "item_key": "supply_restored",
+   "outcome": "confirmed",
+   "consumer_said": "అవును. కరెంట్ వస్తోంది. ధన్యవాదాలు",
+   "summary_en": "Power supply restored"
+  },
+  {
+   "at": "2026-12-02T07:29:27.823870+00:00",
+   "ticket_id": "TN-4468",
+   "kind": "call_ended",
+   "text": "Call ended. 3 answers recorded, 0 interruptions.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-fbb285d406"
+  },
+  {
+   "at": "2026-12-02T07:29:27.831808+00:00",
+   "ticket_id": "TN-4468",
+   "kind": "proposed",
+   "text": "Proposed: close the ticket. Waiting for a supervisor.",
+   "actor": "SAAKSHI (AI agent)",
+   "review_id": "rv-0d8a578320",
+   "call_id": "call-fbb285d406",
+   "action": "CLOSE"
+  },
+  {
+   "at": "2026-12-02T07:29:27.895520+00:00",
+   "ticket_id": "TN-4484",
+   "kind": "resolved",
+   "text": "K. Selvam reported the work done: \"Jumper replaced at the transformer pole\". SAAKSHI will check with the consumer.",
+   "actor": "Field officer",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:29:31.899599+00:00",
+   "ticket_id": "TN-4484",
+   "kind": "call_started",
+   "text": "Verification call started (browser test call).",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-4e5073423d"
+  },
+  {
+   "at": "2026-12-02T07:30:02.777659+00:00",
+   "ticket_id": "TN-4484",
+   "kind": "answer",
+   "text": "Recorded disputed: All three phases restored.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-4e5073423d",
+   "item_key": "all_phases",
+   "outcome": "disputed",
+   "consumer_said": "अभी भी एक फेज़ नहीं आ रहा, मोटर नहीं चल रही।",
+   "summary_en": "One phase is still missing and the motor is not working"
+  },
+  {
+   "at": "2026-12-02T07:30:02.778275+00:00",
+   "ticket_id": "TN-4484",
+   "kind": "followup",
+   "text": "Drafted follow-up: One phase is still missing at the consumer's premises, at Consumer premises, House 9, Canal Bank Road.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-4e5073423d",
+   "item_key": "all_phases"
+  },
+  {
+   "at": "2026-12-02T07:30:16.396460+00:00",
+   "ticket_id": "TN-4484",
+   "kind": "answer",
+   "text": "Recorded disputed: Fault fixed at the reported location.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-4e5073423d",
+   "item_key": "fault_location_fixed",
+   "outcome": "disputed",
+   "consumer_said": "उन्होंने गलत खंभे पर काम किया, खराबी मंदिर वाले खंभे पर है।",
+   "summary_en": "The work was done on the wrong pole; the fault is on the pole near the temple"
+  },
+  {
+   "at": "2026-12-02T07:30:16.397703+00:00",
+   "ticket_id": "TN-4484",
+   "kind": "correction",
+   "text": "Consumer corrected fault location: transformer pole by lineman to pole near the temple.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-4e5073423d"
+  },
+  {
+   "at": "2026-12-02T07:30:16.398685+00:00",
+   "ticket_id": "TN-4484",
+   "kind": "followup",
+   "text": "Drafted follow-up: Fault not fixed; work done on the wrong pole. Needs repair on the pole near the temple, at pole near the temple.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-4e5073423d",
+   "item_key": "fault_location_fixed"
+  },
+  {
+   "at": "2026-12-02T07:30:24.511129+00:00",
+   "ticket_id": "TN-4484",
+   "kind": "call_ended",
+   "text": "Call ended. 2 answers recorded, 0 interruptions.",
+   "actor": "SAAKSHI (AI agent)",
+   "call_id": "call-4e5073423d"
+  },
+  {
+   "at": "2026-12-02T07:30:24.524117+00:00",
+   "ticket_id": "TN-4484",
+   "kind": "proposed",
+   "text": "Proposed: reopen items for the crew. Waiting for a supervisor.",
+   "actor": "SAAKSHI (AI agent)",
+   "review_id": "rv-d525fa548a",
+   "call_id": "call-4e5073423d",
+   "action": "REOPEN_ITEMS",
+   "open_items": [
+    "all_phases",
+    "fault_location_fixed"
+   ]
+  },
+  {
+   "at": "2026-12-02T07:30:24.554004+00:00",
+   "ticket_id": "TN-4487",
+   "kind": "resolved",
+   "text": "R. Murugan reported the work done: \"Service wire reconnected at the pole\". SAAKSHI will check with the consumer.",
+   "actor": "Field officer",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:30:24.555985+00:00",
+   "ticket_id": "TN-4475",
+   "kind": "resolved",
+   "text": "M. Raja reported the work done: \"Supply restored after cable joint\". SAAKSHI will check with the consumer.",
+   "actor": "Field officer",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:30:24.558054+00:00",
+   "ticket_id": "TN-4488",
+   "kind": "registered",
+   "text": "Complaint registered: no supply at 12, Taramani Link Road, Velachery.",
+   "actor": "Complaint system"
+  },
+  {
+   "at": "2026-12-02T07:30:24.559954+00:00",
+   "ticket_id": "TN-4489",
+   "kind": "registered",
+   "text": "Complaint registered: street light at Lattice Bridge Road, Adyar.",
+   "actor": "Complaint system"
+  },
+  {
+   "at": "2026-12-02T07:30:24.562071+00:00",
+   "ticket_id": "TN-4489",
+   "kind": "assigned",
+   "text": "Assigned to K. Selvam, Adyar section.",
+   "actor": "Complaint system",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:30:24.562090+00:00",
+   "ticket_id": "TN-4489",
+   "kind": "notified",
+   "text": "Consumer told (simulated SMS, not sent): \"TNPDCL: Complaint TN-4489 is registered and assigned to the Adyar section. We will call you to check the work once it is done.\"",
+   "actor": "Complaint system",
+   "language": "en"
+  },
+  {
+   "at": "2026-12-02T07:30:24.563990+00:00",
+   "ticket_id": "TN-4490",
+   "kind": "registered",
+   "text": "Complaint registered: meter fault at Bharathi Nagar, Tambaram.",
+   "actor": "Complaint system"
+  },
+  {
+   "at": "2026-12-02T07:30:24.565893+00:00",
+   "ticket_id": "TN-4490",
+   "kind": "assigned",
+   "text": "Assigned to D. Senthil, Tambaram section.",
+   "actor": "Complaint system",
+   "version": 2
+  },
+  {
+   "at": "2026-12-02T07:30:24.565909+00:00",
+   "ticket_id": "TN-4490",
+   "kind": "notified",
+   "text": "Consumer told (simulated SMS, not sent): \"TNPDCL: உங்கள் புகார் TN-4490 பதிவு செய்யப்பட்டு Tambaram பிரிவுக்கு ஒதுக்கப்பட்டது. வேலை முடிந்ததும் சரிபார்க்க உங்களை அழைப்போம்.\"",
+   "actor": "Complaint system",
+   "language": "ta"
+  }
+ ],
+ "about": "Demo seed built by scripts/make_demo_seed.py. Calls are real Gemini Live test calls through the SAAKSHI ADK agent with a synthetic consumer voice; decisions by 'Demo supervisor'.",
+ "report": [
+  {
+   "ticket": "TN-4471",
+   "lang": "ta",
+   "want": "disputed",
+   "got": {
+    "all_phases": "disputed",
+    "fault_location_fixed": "disputed"
+   },
+   "as_expected": true,
+   "call": "call-5b6225b7f8"
+  },
+  {
+   "ticket": "TN-4478",
+   "lang": "en",
+   "want": "confirmed",
+   "got": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
+   },
+   "as_expected": true,
+   "call": "call-6ea708629e"
+  },
+  {
+   "ticket": "TN-4460",
+   "lang": "hi",
+   "want": "confirmed",
+   "got": {
+    "supply_restored": "confirmed",
+    "voltage_ok": "confirmed"
+   },
+   "as_expected": true,
+   "call": "call-57771f855b"
+  },
+  {
+   "ticket": "TN-4452",
+   "lang": "ta",
+   "want": "disputed",
+   "got": {
+    "light_on": "disputed"
+   },
+   "as_expected": true,
+   "call": "call-82dc5e2de2"
+  },
+  {
+   "ticket": "TN-4468",
+   "lang": "te",
+   "want": "confirmed",
+   "got": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
+   },
+   "as_expected": true,
+   "call": "call-fbb285d406"
+  },
+  {
+   "ticket": "TN-4484",
+   "lang": "hi",
+   "want": "disputed",
+   "got": {
+    "all_phases": "disputed",
+    "fault_location_fixed": "disputed"
+   },
+   "as_expected": true,
+   "call": "call-4e5073423d"
+  }
+ ]
+}
