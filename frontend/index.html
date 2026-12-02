@@ -827,7 +827,7 @@ function paintSys(){
   const missing = HEALTH.demo_mode ? [] : [!HEALTH.exotel && "phone calls", !HEALTH.sms && "SMS"].filter(Boolean);
   $("#sys").innerHTML = missing.length ? `<span class="led warn"></span>Not set up: ${missing.join(", ")}` : "";
   const b = $("#devbanner");
-  b.hidden = HEALTH.live !== "scripted";
+  b.hidden = HEALTH.live !== "scripted" || HEALTH.demo_mode;
   b.innerHTML = `${I("alert")}Scripted test mode. Not Gemini, and the timings are made up. Don't record in this mode.`;
 }
 
