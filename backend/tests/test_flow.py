@@ -106,6 +106,11 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "LIVE_ENGINE", "direct")  # the fake Live session below; ADK has its own tests
     monkeypatch.setattr(config, "SUBTITLES", False)       # no network in tests; see test_subtitles
     monkeypatch.setattr(config, "DEV_TOOLS", True)        # the complaint-system simulator is dev-only
+    # tests start from data/tickets.json, whatever backend/.env says for the local console
+    monkeypatch.setattr(config, "DEMO_SEED", False)
+    monkeypatch.setattr(config, "DEMO_MODE", False)
+    monkeypatch.setattr(config, "SHOW_LOGINS", False)
+    monkeypatch.setattr(config, "STORE_SNAPSHOT", "")
     # signed in as a developer account (both roles); test_signin_and_roles checks the real sign-in path
     from app import auth
     app.dependency_overrides[auth.current_user] = lambda: auth.DEV
