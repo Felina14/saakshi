@@ -110,6 +110,9 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "DEMO_SEED", False)
     monkeypatch.setattr(config, "DEMO_MODE", False)
     monkeypatch.setattr(config, "SHOW_LOGINS", False)
+    monkeypatch.setattr(config, "SEARCH_SERVING_CONFIG", "")   # tests never call the data store
+    monkeypatch.setattr(config, "VERIFY_CONFIRMATIONS", False)  # nor the second-check model (its own test turns it on)
+    from app import grounding as _g; monkeypatch.setattr(_g, "_cache", {})
     monkeypatch.setattr(config, "STORE_SNAPSHOT", "")
     # signed in as a developer account (both roles); test_signin_and_roles checks the real sign-in path
     from app import auth
@@ -206,7 +209,8 @@ def test_no_agent_tool_can_change_a_ticket(monkeypatch):
     names = {d["name"] for d in DECLARATIONS}
     # Adding a tool must be a deliberate change to this test (CLAUDE.md: no tool may change a ticket).
     assert names == {"get_ticket", "get_checklist", "record_evidence", "propose_followup",
-                     "record_correction", "request_human", "submit_for_review"}
+                     "record_correction", "request_human", "lookup_help", "record_callback_time",
+                     "submit_for_review"}
     s = store.get_store()
     writes = []
     monkeypatch.setattr(s, "update_ticket", lambda *a, **k: writes.append(a))
@@ -219,6 +223,8 @@ def test_no_agent_tool_can_change_a_ticket(monkeypatch):
         "propose_followup": {"item_key": "all_phases", "description": "x", "location_hint": "y"},
         "record_correction": {"field": "status", "old_value": "OPEN", "new_value": "CLOSED"},
         "request_human": {"reason": "asks for a person", "urgent": True},
+        "lookup_help": {"need": "contact"},
+        "record_callback_time": {"when_en": "after 6 pm", "consumer_said": "ஆறு மணிக்கு மேல"},
         "submit_for_review": {"summary_en": "done", "language_used": "ta"},
     }
     hostile = {"status": "CLOSED", "ticket_id": "TN-4471", "version": 99, "action": "CLOSE"}
@@ -897,7 +903,7 @@ def test_confirmed_needs_the_consumers_own_words():
     assert tools.quote_line("Haan, chal rahe hain", ["Haan, hai.", "Haan, lights aa gayi hain."]) is None
     assert tools.quote_line("lights aa gayi", ["Haan, hai.", "Haan, lights aa gayi hain."]) == 1
     script = [
-        [msg(heard="ஆமா, சொல்லுங்க."),
+        [msg(heard="ஆமா, ஓடுது."),
          msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
                                         "consumer_said": "மோட்டார் நல்லா ஓடுது", "summary_en": "invented"}),
                    ("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
@@ -922,3 +928,74 @@ def test_noise_gate_turns_down_background_not_the_consumer():
         vad.feed(f, t * 0.1)
         out.append(rms(gate.apply(f)))
     assert out[-1] < 40 and min(out[10:18]) > 5000 and out[5] < 40
+
+
+def test_lookup_help_gives_section_contact_safety_and_outage():
+    from datetime import datetime
+    from app import tools
+    from app.tools import CallContext, IST
+    ctx = CallContext(live_session.new_call("TN-4471", "browser"))          # Velachery
+    c = ctx.run("lookup_help", {"need": "contact"})
+    assert c["section_office"]["number"] == "044-0000-1001" and c["helpline"]["number"].startswith("1800-000")
+    s = ctx.run("lookup_help", {"need": "safety"})
+    assert s["steps"] and s["emergency"]["number"] == "1800-000-0199"
+    assert ctx.run("lookup_help", {"need": "outage"})["planned_outage"] is None
+    assert {l["need"] for l in ctx.call["lookups"]} == {"contact", "safety", "contacts", "outage"} and ctx.call["contacts_given"]
+    shop = store.get_store().get_ticket("TN-4475")                         # Shop 7, Market Road, Tambaram
+    o = tools._outage_for(shop, grounding_outages(), datetime(2026, 12, 4, 11, 0, tzinfo=IST))
+    assert o["on_now"] and "Market Road" in o["reason"]
+    assert tools._outage_for(shop, grounding_outages(), datetime(2026, 12, 4, 15, 0, tzinfo=IST))["on_now"] is False
+    assert tools._outage_for(shop, grounding_outages(), datetime(2026, 12, 9, 11, 0, tzinfo=IST)) is None
+
+
+def grounding_outages():
+    from app import grounding
+    return grounding.get_outages_with_source()[0]["outages"]
+
+
+def test_proposal_flags_invented_numbers_and_shows_history_and_callback():
+    from app import commit, grounding
+    call = live_session.new_call("TN-4471", "browser")
+    call["transcript"] = [{"role": "agent", "text": "Velachery office: 044-0000-1001. Or call 98400 12345."},
+                          {"role": "consumer", "text": "சரி"}]
+    call["callback_time"] = {"when_en": "after 6 pm", "consumer_said": "ஆறு மணிக்கு மேல"}
+    p = commit.build_proposal(call, grounding.get_checklist("PHASE_FAULT", "three_phase"))
+    assert p["unknown_numbers"] == ["98400 12345"] and not p["clean"]
+    assert p["callback_time"]["when_en"] == "after 6 pm"
+    assert p["history"]["count_90d"] == 2 and p["history"]["same_type_30d"] == 2   # TN-4302, TN-4388
+    assert commit.build_proposal(dict(call, transcript=[]), grounding.get_checklist("PHASE_FAULT", "three_phase"))["unknown_numbers"] == []
+
+
+def test_go_ahead_never_confirms_an_item_and_callback_means_call_again():
+    from app import commit, grounding
+    script = [
+        [msg(heard="जी, बोलिए।"),
+         msg(tool=[("record_evidence", {"item_key": "supply_restored", "outcome": "confirmed",
+                                        "consumer_said": "जी", "summary_en": "go ahead taken as yes"})])],
+    ] + END
+    live, _ = run_call(script, ticket="TN-4460")
+    assert "supply_restored" not in live.call["evidence"] and live.call["guard"][0]["why"] == "go ahead"
+    call = live_session.new_call("TN-4460", "browser")
+    call.update(evidence={"supply_restored": {"outcome": "unclear"}}, callback_time={"when_en": "after 7 pm"})
+    assert commit.build_proposal(call, grounding.get_checklist("NO_SUPPLY", "single_phase"))["action"] == "MARK_UNVERIFIED"
+
+
+def test_second_check_lowers_unsupported_confirmations(monkeypatch):
+    import asyncio
+    from app import config, grounding, verify
+    monkeypatch.setattr(config, "VERIFY_CONFIRMATIONS", True)
+    asked = []
+
+    async def fake(contents):
+        asked.append(contents)
+        return {"verdict": "yes" if "quoting the consumer: \"हाँ, बिजली" in contents else "unsure", "why": "answers about appliances, not brightness"}
+    monkeypatch.setattr(verify, "ask", fake)
+    call = {"id": "c1", "transcript": [
+        {"role": "agent", "text": "क्या बिजली वापस आ गई है?"}, {"role": "consumer", "text": "हाँ, बिजली आ गई है।"},
+        {"role": "agent", "text": "क्या सारे उपकरण ठीक चल रहे हैं?"}, {"role": "consumer", "text": "हाँ, उपकरण तो चल रहे हैं।"}],
+        "evidence": {"supply_restored": {"outcome": "confirmed", "consumer_said": "हाँ, बिजली आ गई है।", "line": 0},
+                     "voltage_ok": {"outcome": "confirmed", "consumer_said": "हाँ, उपकरण तो चल रहे हैं।", "line": 1}}}
+    changed = asyncio.run(verify.check(call, grounding.get_checklist("NO_SUPPLY", "single_phase")))
+    assert [c["item_key"] for c in changed] == ["voltage_ok"]
+    assert call["evidence"]["voltage_ok"]["outcome"] == "unclear" and call["evidence"]["supply_restored"]["outcome"] == "confirmed"
+    assert "क्या सारे उपकरण" in asked[1]   # the model sees the question the consumer was answering

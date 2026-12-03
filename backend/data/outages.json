@@ -1,0 +1,9 @@
+{
+  "doc_id": "tnpdcl-planned-outages",
+  "version": "v1",
+  "_note": "Prototype: planned maintenance shutdowns, simulated. Times are India time.",
+  "outages": [
+    {"section": "Tambaram", "areas": ["market road", "lake road"], "from": "2026-12-03", "to": "2026-12-07",
+     "daily": {"start": "10:00", "end": "14:00"}, "reason": "Planned maintenance on the Market Road feeder"}
+  ]
+}

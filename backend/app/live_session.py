@@ -23,7 +23,7 @@ import uuid
 from google import genai
 from google.genai import types
 
-from . import adk_live, audit, commit, config, dev_live, errors, live_config, monitor, prompt, subtitles
+from . import adk_live, audit, commit, config, dev_live, errors, live_config, monitor, prompt, subtitles, verify
 from .audio import NoiseGate, SpeechDetector
 from .langdetect import LanguageTracker
 from .recording import CallRecorder
@@ -175,10 +175,12 @@ class LiveCall:
                     turns=types.Content(role="user", parts=[types.Part(text=prompt.kickoff(self.ticket))]),
                     turn_complete=True)
                 sender = asyncio.create_task(self._send(session))
+                watchdog = asyncio.create_task(self._greeting_watchdog(session))
                 try:
                     await self._receive(session)
                 finally:
                     sender.cancel()
+                    watchdog.cancel()
         except Exception as e:
             self._fail(e)
         finally:
@@ -189,6 +191,7 @@ class LiveCall:
             except Exception:
                 log.exception("call %s: sink finish failed", self.call["id"])
             await self._finish_subtitles()  # stored on the call, so they reach the review
+            await self._second_check()      # before the proposal: may lower "confirmed" to "unclear"
             self._finish()
             if self._tasks:  # let queued transcript events reach the caller before "ended"
                 await asyncio.gather(*self._tasks, return_exceptions=True)
@@ -196,6 +199,18 @@ class LiveCall:
                                "review_id": self.call.get("review_id"), "error": self.call.get("error"),
                                "error_explained": self.call.get("error_explained")})
             monitor.stopped(self.ticket["id"])
+
+    async def _greeting_watchdog(self, session):
+        """If SAAKSHI has not started its greeting GREETING_RETRY_S after connecting, send the start once more.
+        Seen in eval runs: a Live session that never begins its first turn, leaving the consumer in silence."""
+        if not config.GREETING_RETRY_S:
+            return
+        await self.sleep(config.GREETING_RETRY_S)
+        if not self._greeted and not self._hung_up:
+            log.warning("call %s: no greeting after %ss, sending the start again", self.call["id"], config.GREETING_RETRY_S)
+            self.call["greeting_retry"] = True
+            await session.send_client_content(
+                turns=types.Content(role="user", parts=[types.Part(text=prompt.kickoff(self.ticket))]), turn_complete=True)
 
     async def _send(self, session):
         self._live_at = self.clock()
@@ -432,6 +447,19 @@ class LiveCall:
             self._subtitle(len(self.call["transcript"]) - 1)
         if self._subs:
             await asyncio.wait(list(self._subs), timeout=6)
+
+    async def _second_check(self):
+        if self.scripted or not self.call.get("evidence"):
+            return
+        try:
+            lowered = await asyncio.wait_for(verify.check(self.call, self.ctx.checklist), timeout=15)
+        except Exception as e:  # never lose the call over the check; the proposal notes it was not run
+            log.warning("call %s: second check did not finish: %s", self.call["id"], e)
+            self.call["second_check_error"] = f"{type(e).__name__}"
+            return
+        for x in lowered:
+            audit.record(self.ticket["id"], "second_check", f"Second check lowered {self._labels.get(x['item_key'], x['item_key'])} "
+                         f"from confirmed to unclear: {x['why']}", "System", call_id=self.call["id"])
 
     def _emit(self, payload):
         task = asyncio.create_task(self._event(payload))

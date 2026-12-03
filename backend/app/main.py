@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import audit, auth, commit, complaints, config, discom, exotel, grounding, monitor
+from . import assistant, audit, auth, commit, complaints, history, config, discom, exotel, grounding, monitor
 from .recording import recording_path
 from .live_session import AudioSink, LiveCall
 from .store import AlreadyDecided, VersionConflict, get_store
@@ -202,8 +202,16 @@ def reviews(status: str | None = "PENDING"):
     for r in sorted(store.list_reviews(status), key=lambda r: r["created_at"], reverse=True):
         r["call"] = store.get_call(r["call_id"])
         r["ticket"] = store.get_ticket(r["ticket_id"])
+        _with_history(r)
         out.append(r)
     return out
+
+
+def _with_history(review: dict | None) -> dict | None:
+    """Proposals made before the repeat-complaint check existed get it at read time (display only)."""
+    if review and "history" not in review["proposal"]:
+        review["proposal"]["history"] = history.for_ticket(review.get("ticket") or get_store().get_ticket(review["ticket_id"]) or {})
+    return review
 
 
 @app.post("/api/reviews/{rid}/decision")
@@ -289,6 +297,22 @@ def scenarios():
     return list(load_scenarios().values())
 
 
+class Question(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+@app.post("/api/assistant", dependencies=[Depends(auth.current_user)])
+async def ask_assistant(body: Question):
+    """Read-only questions over complaints, calls and documents (app/assistant.py)."""
+    store = get_store()
+    ids = {c["id"] for c in store.list_calls() if not c.get("scripted")}
+    try:
+        return await assistant.ask(body.question.strip(), store, crew_scorecard(store, ids))
+    except Exception as e:
+        log.warning("assistant failed: %s: %s", type(e).__name__, str(e)[:200])
+        raise HTTPException(503, "The assistant is not available right now.")
+
+
 @app.get("/api/tickets/{tid}/calls", dependencies=[Depends(auth.current_user)])
 def ticket_calls(tid: str):
     """Read-only: every finished SAAKSHI call on this ticket, newest first, with its review (proposal,
@@ -297,14 +321,14 @@ def ticket_calls(tid: str):
     if not store.get_ticket(tid):
         raise HTTPException(404, "Ticket not found")
     done = [c for c in store.list_calls() if c["ticket_id"] == tid and c.get("ended_at")]
-    return [{"call": c, "review": store.get_review(c["review_id"]) if c.get("review_id") else None}
+    return [{"call": c, "review": _with_history(store.get_review(c["review_id"])) if c.get("review_id") else None}
             for c in sorted(done, key=lambda c: c["started_at"], reverse=True)]
 
 
 @app.get("/api/calls", dependencies=[Depends(auth.current_user)])
 def calls():
     keep = ("id", "ticket_id", "channel", "started_at", "ended_at", "scenario", "scripted", "error",
-            "language_used", "language_detected", "review_id")
+            "language_used", "language_detected", "review_id", "callback_time")
     return [{k: c.get(k) for k in keep} for c in sorted(get_store().list_calls(), key=lambda c: c["started_at"])]
 
 
@@ -374,7 +398,31 @@ def metrics(include_scripted: bool = False):
             "bargein_p95_ms": percentile(barge, 95), "labelled": labelled,
             "latency_all_ms": sorted(lat), "bargein_all_ms": sorted(barge),
             "phone_calls": sum(1 for c in calls if c.get("channel") == "phone"),
-            "outcomes": by_action, "languages": by_lang, "by_day": dict(sorted(by_day.items()))}
+            "outcomes": by_action, "languages": by_lang, "by_day": dict(sorted(by_day.items())),
+            "crews": crew_scorecard(store, ids)}
+
+
+def crew_scorecard(store, call_ids: set) -> list[dict]:
+    """Per lineman: jobs marked done that SAAKSHI checked, and how many the consumer said were not fixed.
+    A high 'not fixed' share means 'work done' from that crew is often not done."""
+    rows = {}
+    for r in store.list_reviews(None):
+        if r["status"] == "SUPERSEDED" or r["call_id"] not in call_ids:
+            continue
+        t = store.get_ticket(r["ticket_id"]) or {}
+        key = (t.get("section") or "-", t.get("lineman") or "Unassigned")
+        row = rows.setdefault(key, {"section": key[0], "lineman": key[1], "checked": 0, "fixed": 0, "not_fixed": 0,
+                                     "unclear": 0, "tickets_not_fixed": []})
+        row["checked"] += 1
+        p = r["proposal"]
+        if p["action"] == "CLOSE":
+            row["fixed"] += 1
+        elif "disputed" in p.get("items", {}).values():
+            row["not_fixed"] += 1
+            row["tickets_not_fixed"].append(r["ticket_id"])
+        else:
+            row["unclear"] += 1
+    return sorted(rows.values(), key=lambda x: (-x["not_fixed"], x["section"], x["lineman"]))
 
 
 # ---- browser test calls: mic audio as 16 kHz PCM16 binary frames, agent audio back as 24 kHz PCM16

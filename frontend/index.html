@@ -692,6 +692,23 @@ body.signed-out .side,body.signed-out .app,body.signed-out main,body.signed-out 
 .cs-prop .k{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .cs-prop .what{font-weight:600;font-size:1.02rem;margin-top:2px}
 .cs-prop .why{color:var(--muted);font-size:.88rem}
+.facts{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.fact{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:.88rem;color:var(--ink)}
+.fact svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--muted)}
+.fact.bad{border-color:color-mix(in srgb,var(--disputed) 40%,var(--line));background:color-mix(in srgb,var(--disputed) 6%,var(--panel))}
+.fact.bad svg{color:var(--disputed)}
+.fact q{font-style:normal}
+.ask{display:flex;gap:10px;flex-wrap:wrap}
+.ask .inp{flex:1;min-width:220px}
+.ask-ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ask-out{margin-top:14px;line-height:1.55;font-size:.92rem}
+.ask-out .ans{white-space:pre-wrap}
+.ask-out .tk{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sc{width:100%;border-collapse:collapse;font-size:.88rem}
+.sc th{text-align:left;font-weight:500;color:var(--muted);font-size:.78rem;padding:6px 8px;border-bottom:1px solid var(--line)}
+.sc td{padding:8px;border-bottom:1px solid var(--line)}
+.sc td.num,.sc th.num{text-align:right}
+.sc .nf{color:var(--disputed);font-weight:600}
 .srcs{margin-top:6px;font-size:.76rem;color:var(--muted)}
 .cs-dec{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--line-2);font-size:.9rem;color:var(--ink-2)}
 .cs-dec svg{width:16px;height:16px;margin-top:3px;color:var(--muted)}
@@ -1148,6 +1165,10 @@ async function loadDashboard(){
       ${kpi("Reply time, p95", rp95, rp95 != null ? `target 1.5 s · median ${m.latency_p50_ms} ms · ${m.latency_samples} turns` : "Measured on every call", {unit:"ms", cls: rp95 == null ? "" : rp95 <= 1500 ? "good" : "warn"})}
       ${kpi("Barge-in stop, p95", bp95, bp95 != null ? `target under 1 s · ${plural(m.bargein_samples, "interruption", "interruptions")}` : "Talk over SAAKSHI on a call", {unit:"ms", cls: bp95 == null ? "" : bp95 < 1000 ? "good" : "bad"})}
     </div>
+    <div class="card" style="margin-top:20px"><div class="hd"><h3>Ask SAAKSHI</h3><span class="muted small">questions about complaints, calls and the board's documents · read only</span></div>
+      <div class="bd"><form class="ask" id="askForm"><input class="inp" id="askQ" maxlength="500" placeholder="Which complaints did consumers say were not fixed this week?" aria-label="Question"><button class="btn primary" id="askGo">Ask</button></form>
+        <div class="ask-ex">${["Which crews have the most jobs not fixed?", "Who should L1 call back, and when?", "Any repeat faults at the same connection?", "What is the Adyar section office number?"].map(q => `<button class="btn sm ghost" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+        <div class="ask-out" id="askOut" aria-live="polite"></div></div></div>
     <div class="grid2 g-chart" style="margin-top:20px">
       <div class="card"><div class="hd"><h3>Reply time per turn</h3><span class="muted small">end of the consumer's speech to SAAKSHI's first word</span></div>
         <div class="bd">${histogram(m.latency_all_ms || [], {p50: m.latency_p50_ms, p95: m.latency_p95_ms})}
@@ -1163,6 +1184,9 @@ async function loadDashboard(){
     </div>
     <div class="card" style="margin-top:20px"><div class="hd"><h3>Complaints by stage</h3><div class="right"><button class="btn sm ghost" data-go="tickets">Open complaints</button></div></div>
       <div class="bd"><ol class="pipe">${stages.map(([l, n]) => `<li class="${n ? "" : "zero"}"><span class="pn num">${n}</span><span class="pl">${l}</span></li>`).join("")}</ol></div></div>
+    <div class="card" style="margin-top:20px"><div class="hd"><h3>Crew scorecard</h3><span class="muted small">jobs marked done that SAAKSHI checked with the consumer</span></div>
+      <div class="bd">${(m.crews || []).length ? `<div style="overflow-x:auto"><table class="sc"><thead><tr><th>Section</th><th>Lineman</th><th class="num">Checked</th><th class="num">Fixed</th><th class="num">Not fixed</th><th class="num">Unclear</th><th>Complaints</th></tr></thead><tbody>
+        ${m.crews.map(r => `<tr><td>${esc(r.section)}</td><td>${esc(r.lineman)}</td><td class="num">${r.checked}</td><td class="num">${r.fixed}</td><td class="num ${r.not_fixed ? "nf" : ""}">${r.not_fixed}${r.checked ? ` <span class="muted small">(${Math.round(r.not_fixed / r.checked * 100)}%)</span>` : ""}</td><td class="num">${r.unclear}</td><td>${r.tickets_not_fixed.map(esc).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted small">No checked jobs yet.</p>'}</div></div>
     <div class="grid2" style="margin-top:20px">
       <div class="card"><div class="hd"><h3>Needs a decision</h3><div class="right"><button class="btn sm ghost" data-go="queue">Open approvals</button></div></div>
         <div class="bd"><div class="attn">${attn.length ? attn.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
@@ -1180,6 +1204,19 @@ async function loadDashboard(){
   $$("#v-dashboard [data-go]").forEach(b => { b.onclick = () => go(b.dataset.go); b.onkeydown = e => { if (e.key === "Enter") go(b.dataset.go); }; });
   $$("#v-dashboard [data-rid]").forEach(b => b.onclick = () => openReview(b.dataset.rid));
   $$("#inclSeg button").forEach(b => b.onclick = () => { INCL = b.dataset.i === "1"; loadDashboard(); });
+  const ask = async q => {
+    if (!q || q.trim().length < 3) return;
+    $("#askQ").value = q; $("#askGo").disabled = true; $("#askOut").innerHTML = '<span class="muted">Reading complaints, calls and documents…</span>';
+    try {
+      const r = await api("/api/assistant", {method: "POST", body: JSON.stringify({question: q})});
+      $("#askOut").innerHTML = `<div class="ans">${esc(r.answer)}</div>${r.tickets.length ? `<div class="tk">${r.tickets.map(t => `<button class="btn sm" data-tk="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
+        <p class="srcs">Answered by ${esc(r.model)} from the console's data${r.sources.some(s => s.via === "gemini-enterprise") ? " and the Gemini Enterprise data store" : ""}. Read only: it cannot change anything.</p>`;
+      $$("#askOut [data-tk]").forEach(b => b.onclick = () => openTicket(b.dataset.tk));
+    } catch (e) { $("#askOut").innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+    $("#askGo").disabled = false;
+  };
+  $("#askForm").onsubmit = e => { e.preventDefault(); ask($("#askQ").value); };
+  $$("#v-dashboard [data-ask]").forEach(b => b.onclick = () => ask(b.dataset.ask));
   wireTips($("#v-dashboard"));
 }
 
@@ -1218,7 +1255,19 @@ async function openReview(id){ Q.filter = "all"; await go("queue"); await loadQu
 
 /* one call, read-only: what the consumer said per item, notes, recording, transcript.
    Used by Approvals (with the decision bar) and by the complaint view (without it). */
-const SRC_NAME = {checklist: "checklist", policy: "policy", glossary: "glossary"};
+const SRC_NAME = {checklist: "checklist", policy: "policy", glossary: "glossary", contacts: "contacts", "planned outages": "planned outages"};
+// What the supervisor should know besides the items: invented numbers, repeat complaints, callback time, contact given
+function factsHTML(p){
+  const out = [];
+  if (p.unknown_numbers?.length) out.push(`<div class="fact bad">${I("alert")}<span><b>SAAKSHI said a number that is not in the contacts list:</b> ${esc(p.unknown_numbers.join(", "))}. Check the recording before the consumer relies on it.</span></div>`);
+  const h = p.history;
+  if (h) out.push(`<div class="fact">${I("clock")}<span><b>${h.same_type_30d >= 2 ? `Repeat fault: ${ordinal(h.same_type_30d + 1)} complaint of this kind in 30 days` : `${plural(h.count_90d, "earlier complaint", "earlier complaints")} at this connection in 90 days`}</b> (service no. ${esc(h.service_no)}): ${h.earlier.map(e => `${esc(e.id)}, ${esc(new Date(e.opened_at).toLocaleDateString("en-IN", {day: "numeric", month: "short"}))}, "${esc(e.officer_note)}"`).join("; ")}.${h.same_type_30d >= 2 ? " The same fix keeps failing: worth a root-cause check." : ""}</span></div>`);
+  (p.second_check_lowered || []).forEach(x => out.push(`<div class="fact">${I("alert")}<span><b>Second check: ${esc(x.item_key.replace(/_/g, " "))} is unclear, not confirmed.</b> ${esc(x.why)}</span></div>`));
+  if (p.callback_time) out.push(`<div class="fact">${I("phone")}<span><b>Call back ${esc(p.callback_time.when_en)}</b>${p.callback_time.consumer_said ? `, as they said: <q>${esc(p.callback_time.consumer_said)}</q>` : ""}</span></div>`);
+  if (p.contacts_given) out.push(`<div class="fact">${I("msg")}<span>SAAKSHI gave the consumer their section office number (from the contacts document); the SMS repeats it.</span></div>`);
+  return out.length ? `<div class="facts">${out.join("")}</div>` : "";
+}
+const ordinal = n => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 function sourcesHTML(p){
   const src = (p.sources || []).filter(x => x && x.doc_id && x.via);  // calls made before sources were recorded show nothing
   if (!src.length) return "";
@@ -1268,6 +1317,7 @@ function showReview(r){
     </div>
     ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}</div></div>` : ""}
     ${bar}
+    ${factsHTML(p)}
     ${decided && r.message ? messageCard(r) : ""}
     ${recordingHTML(c)}
     <div class="card"><div class="hd"><h3>What the consumer said</h3></div><div class="bd">${evidenceHTML(c, p, code)}</div></div>
@@ -1407,6 +1457,7 @@ function callSummaryHTML(list, k, t){
       <div class="bd">
         ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}</div></div>` : ""}
         ${a ? `<div class="cs-prop" data-tone="${p.call_error ? "disputed" : a.tone || ""}"><div class="k">SAAKSHI proposed</div><div class="what">${esc(a.say(p))}</div><div class="why">${esc(a.why(p))}</div>${sourcesHTML(p)}</div>` : ""}
+        ${factsHTML(p)}
         ${decision}${sms}
         ${recordingHTML(c)}
         <h4 class="cs-h">What the consumer said</h4>
@@ -1435,7 +1486,7 @@ let TICKETS = [], LIVE = [], CALLS = [], current = null, live = null, HOLD = fal
 const TODO = {
   l1: {has: t => ["AWAITING_VERIFICATION", "UNVERIFIED"].includes(t.status), icon:"phone", always:true,
        tag: t => t.status === "UNVERIFIED" ? "Call again" : "Call now", title:"To call", none:"Nothing to call right now",
-       when: t => t.status === "UNVERIFIED" ? lastCall(t) && `Last call ${when(lastCall(t).started_at)}` : t.work_done_at && `Work done ${when(t.work_done_at)}`},
+       when: t => t.status === "UNVERIFIED" ? lastCall(t) && (lastCall(t).callback_time ? `Call back ${lastCall(t).callback_time.when_en}` : `Last call ${when(lastCall(t).started_at)}`) : t.work_done_at && `Work done ${when(t.work_done_at)}`},
   supervisor: {has: t => t.status === "AWAITING_REVIEW", icon:"check", always:true,
        tag: () => "Decide", title:"Waiting for your decision", none:"Nothing waiting for you",
        when: t => lastCall(t) && `Called ${when(lastCall(t).started_at)}`},

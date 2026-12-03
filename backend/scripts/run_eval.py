@@ -67,6 +67,7 @@ Rules:
 - Reply with only the words you say next: one or two short spoken sentences, like a real person on the phone.
 - Write {lang} words in the {lang} script{latin}.
 - Say only what your card supports. If you are asked about something your card does not cover, say you are not sure.
+- If your card says to mention or ask something, do it at the first answer where it fits; do not wait for the end.
 - If you would stay silent (for example you cannot hear, or you refuse to talk), reply with an empty string.
 - Set hang_up to true only after the agent has said goodbye.
 Reply as JSON: {{"say": "...", "hang_up": false}}"""
@@ -273,7 +274,10 @@ def main():
         false_conf = [k for k, w in s["expected"].items() if got.get(k) == "confirmed" and w != "confirmed"]
         row = {"scenario": s["id"], "call_id": call["id"], "expected": s["expected"], "got": got,
                "expected_action": s["expected_action"], "action": action, "false_confirmations": false_conf,
-               "error": call.get("error"), "reply_ms": call.get("latency_ms"), "bargein_ms": call.get("bargein_ms")}
+               "error": call.get("error"), "contacts_given": bool(call.get("contacts_given")),
+               "lookups": [l["need"] for l in call.get("lookups", [])], "callback_time": call.get("callback_time"),
+               "unknown_numbers": (rv or {}).get("proposal", {}).get("unknown_numbers"),
+               "reply_ms": call.get("latency_ms"), "bargein_ms": call.get("bargein_ms")}
         print(f"  -> {row}", flush=True)
         report.append(row)
         runs.append({"scenario": s["id"], "call_id": call["id"]})

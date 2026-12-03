@@ -1,7 +1,7 @@
 """SAAKSHI as an ADK agent (Google Agent Development Kit).
 
 One agent definition: the verification voice agent that phones the consumer. The same prompt and the
-same seven tools as before, now declared the ADK way, so it can run live on Gemini (app/adk_live.py)
+same tools as before, now declared the ADK way, so it can run live on Gemini (app/adk_live.py)
 and be packaged for Agent Engine and Gemini Enterprise.
 
 Guardrail, unchanged: no tool here can close, reopen or dispatch. Tools only read the ticket and
@@ -92,6 +92,26 @@ async def request_human(reason: str, urgent: bool, tool_context: ToolContext, la
     return await _run(tool_context, "request_human", {"reason": reason, "urgent": urgent, "language": language})
 
 
+async def lookup_help(need: str, tool_context: ToolContext) -> dict:
+    """Look up what you may tell the consumer, from the board's documents. Say numbers only from this result.
+
+    Args:
+      need: contact (helpline and their section office numbers), safety (steps after a fallen wire, sparking or
+        shock, plus the emergency number), or outage (planned shutdown in their area).
+    """
+    return await _run(tool_context, "lookup_help", {"need": need})
+
+
+async def record_callback_time(when_en: str, tool_context: ToolContext, consumer_said: str = "") -> dict:
+    """Record when the consumer, or the person who answered, wants to be called back.
+
+    Args:
+      when_en: When, in English, e.g. after 6 pm today.
+      consumer_said: Their own words.
+    """
+    return await _run(tool_context, "record_callback_time", {"when_en": when_en, "consumer_said": consumer_said})
+
+
 async def submit_for_review(summary_en: str, language_used: str, tool_context: ToolContext) -> dict:
     """Call this once at the end of the call, after telling the consumer the ticket number.
 
@@ -103,7 +123,7 @@ async def submit_for_review(summary_en: str, language_used: str, tool_context: T
 
 
 FUNCTIONS = [get_ticket, get_checklist, record_evidence, propose_followup, record_correction, request_human,
-             submit_for_review]
+             lookup_help, record_callback_time, submit_for_review]
 
 
 def _tool(fn) -> FunctionTool:

@@ -131,7 +131,7 @@ def test_adk_agent_gets_the_ticket_prompt_and_only_the_safe_tools():
     text = str(req.config.system_instruction)
     assert "TN-4471" in text and "all_phases" in text and "never \"I have closed\"" in text and "a supervisor" in text
     names = set(req.tools_dict)
-    assert names == {d["name"] for d in DECLARATIONS}   # same seven tools as the direct path
+    assert names == {d["name"] for d in DECLARATIONS}   # same tools as the direct path
     assert not any(w in n for n in names for w in ("close", "reopen", "dispatch", "update", "approve"))
 
 

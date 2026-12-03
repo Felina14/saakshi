@@ -38,6 +38,15 @@ def documents() -> list[dict]:
     docs.append({"id": "verification-policy", "structData": {
         "kind": "policy", "title": "Verification policy", "text": "verification policy rules " + " ".join(policy["rules"]),
         "doc_id": policy["doc_id"], "version": policy["version"], "body": json.dumps(policy, ensure_ascii=False)}})
+    contacts, outages = _local("contacts.json"), _local("outages.json")
+    docs.append({"id": "contacts", "structData": {
+        "kind": "contacts", "title": "Helpline, emergency and section contacts",
+        "text": "contact phone number helpline emergency section office assistant engineer " + " ".join(contacts["sections"]),
+        "doc_id": contacts["doc_id"], "version": contacts["version"], "body": json.dumps(contacts, ensure_ascii=False)}})
+    docs.append({"id": "planned-outages", "structData": {
+        "kind": "outages", "title": "Planned outages and maintenance shutdowns",
+        "text": "planned outage shutdown maintenance " + " ".join(o["section"] + " " + " ".join(o["areas"]) for o in outages["outages"]),
+        "doc_id": outages["doc_id"], "version": outages["version"], "body": json.dumps(outages, ensure_ascii=False)}})
     docs.append({"id": "consumer-glossary", "structData": {
         "kind": "glossary", "title": "Consumer glossary", "text": "consumer glossary words " + " ".join(glossary["terms"]),
         "doc_id": glossary["doc_id"], "version": glossary["version"], "body": json.dumps(glossary, ensure_ascii=False)}})
@@ -127,6 +136,16 @@ def get_glossary_with_source():
                    lambda: _local("glossary.json"))
 
 
+def get_contacts_with_source():
+    return _lookup("contacts", "contact phone number helpline emergency section office", lambda h: h.get("kind") == "contacts",
+                   lambda: _local("contacts.json"))
+
+
+def get_outages_with_source():
+    return _lookup("outages", "planned outage shutdown maintenance", lambda h: h.get("kind") == "outages",
+                   lambda: _local("outages.json"))
+
+
 def warm():
     """Load every document once at server start, so the first call does not wait on the data store."""
     if not config.SEARCH_SERVING_CONFIG:
@@ -135,6 +154,8 @@ def warm():
         get_checklist(t, "")
     get_policy()
     get_glossary()
+    get_contacts_with_source()
+    get_outages_with_source()
     log.info("grounding warm: %s", {k: v[1][1]["via"] for k, v in _cache.items()})
 
 

@@ -6,7 +6,9 @@ changed since the call (version match) and that the review has not already been 
 """
 import uuid
 
-from . import audit, grounding, messages
+import re
+
+from . import audit, grounding, history, messages
 from .store import AlreadyDecided, VersionConflict, get_store, now_iso
 
 ACTIONS = ("CLOSE", "REOPEN_ITEMS", "MARK_UNVERIFIED", "URGENT_HUMAN", "CALLBACK_REQUESTED")
@@ -27,6 +29,9 @@ def build_proposal(call: dict, checklist: dict) -> dict:
         action = "CALLBACK_REQUESTED"
     elif failed or not evidence:
         action = "MARK_UNVERIFIED"
+    elif call.get("callback_time") and not any(evidence.get(k, {}).get("outcome") == "disputed" for k in item_keys):
+        # someone else answered, or the consumer could not talk: call again at the time they gave
+        action = "MARK_UNVERIFIED"
     elif all(evidence.get(k, {}).get("outcome") == "confirmed" for k in item_keys):
         action = "CLOSE"
     else:
@@ -40,12 +45,46 @@ def build_proposal(call: dict, checklist: dict) -> dict:
                      if action == "CALLBACK_REQUESTED" else None),
         "followups": call.get("followups", []),
         "summary_en": call.get("summary_en", ""),
-        "sources": grounding.sources(checklist),
+        "sources": grounding.sources(checklist) + _lookup_sources(call),
+        "callback_time": call.get("callback_time"),
+        "contacts_given": bool(call.get("contacts_given")),
+        "history": history.for_ticket(get_store().get_ticket(call["ticket_id"]) or {"id": call["ticket_id"]})
+                   if call.get("ticket_id") else None,
+        "unknown_numbers": unknown_numbers(call),
+        "second_check_lowered": call.get("second_check_lowered") or [],
         "call_error": call.get("error"),
         "call_error_explained": call.get("error_explained"),
         "clean": (action == "CLOSE" and not call.get("followups") and not call.get("corrections")
-                  and not call.get("error")),
+                  and not call.get("error") and not unknown_numbers(call)),
     }
+
+
+def _lookup_sources(call: dict) -> list[dict]:
+    seen, out = set(), []
+    for l in call.get("lookups", []):
+        if l.get("doc_id") and l["doc_id"] not in seen:
+            seen.add(l["doc_id"])
+            out.append({"doc_id": l["doc_id"], "version": l.get("version"), "via": l.get("via"),
+                        "name": {"contact": "contacts", "contacts": "contacts", "safety": "policy", "outage": "planned outages"}.get(l["need"], l["need"])})
+    return [x for x in out if x["name"] != "policy"]  # the policy is already cited
+
+
+_NUM = re.compile(r"\d[\d\s\-]{4,}\d")
+
+
+def unknown_numbers(call: dict) -> list[str]:
+    """Phone-like numbers SAAKSHI said that are not in the contacts document or the complaint number.
+    An agent that makes up a number misleads the consumer as much as a false confirmation."""
+    contacts = grounding.get_contacts_with_source()[0]
+    known = {re.sub(r"\D", "", c["number"]) for c in [contacts["helpline"], contacts["emergency"], *contacts["sections"].values()]}
+    known.add(re.sub(r"\D", "", call.get("ticket_id", "")))
+    said = " ".join(t["text"] for t in call.get("transcript", []) if t["role"] == "agent")
+    out = []
+    for m in _NUM.findall(said):
+        digits = re.sub(r"\D", "", m)
+        if len(digits) >= 6 and not any(digits in k or k in digits for k in known):
+            out.append(m.strip())
+    return out
 
 
 def create_review(call: dict, checklist: dict) -> dict:

@@ -1,0 +1,12 @@
+{
+  "doc_id": "tnpdcl-contacts",
+  "version": "v1",
+  "_note": "Prototype: every number in this file is fake. Replace with the distributor's published numbers before any real use.",
+  "helpline": {"office": "Electricity complaints helpline", "number": "1800-000-0100", "hours": "24 hours, every day"},
+  "emergency": {"office": "Electrical emergency line", "number": "1800-000-0199", "hours": "24 hours, every day"},
+  "sections": {
+    "Velachery": {"office": "Assistant Engineer, Velachery section office", "role": "Assistant Engineer (O&M)", "number": "044-0000-1001", "hours": "9:30 am to 5:30 pm, Monday to Saturday"},
+    "Adyar": {"office": "Assistant Engineer, Adyar section office", "role": "Assistant Engineer (O&M)", "number": "044-0000-1002", "hours": "9:30 am to 5:30 pm, Monday to Saturday"},
+    "Tambaram": {"office": "Assistant Engineer, Tambaram section office", "role": "Assistant Engineer (O&M)", "number": "044-0000-1003", "hours": "9:30 am to 5:30 pm, Monday to Saturday"}
+  }
+}

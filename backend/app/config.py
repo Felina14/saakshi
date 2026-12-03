@@ -15,6 +15,7 @@ LIVE_PREFIX_MS = int(os.getenv("LIVE_PREFIX_MS", "0") or 0)
 LIVE_END_SENSITIVITY = os.getenv("LIVE_END_SENSITIVITY", "high").lower()  # high | low
 LIVE_NOISE_GATE = os.getenv("LIVE_NOISE_GATE", "false").lower() in ("1", "true", "yes")  # experimental: turn down audio well below the consumer's voice (cannot tell TV speech from the consumer; not tested on phone audio)
 LIVE_START_SENSITIVITY = os.getenv("LIVE_START_SENSITIVITY", "").lower()  # low: TV or traffic is less likely to count as the consumer starting to talk
+GREETING_RETRY_S = float(os.getenv("GREETING_RETRY_S", "8") or 0)  # no greeting by then: send the start once more
 LIVE_HOLD_UNTIL_GREETING_S = float(os.getenv("LIVE_HOLD_UNTIL_GREETING_S", "4") or 0)  # agent speaks first; caller audio waits for the greeting
 LIVE_NONBLOCKING_TOOLS = [t.strip() for t in os.getenv("LIVE_NONBLOCKING_TOOLS", "record_evidence,record_correction").split(",") if t.strip()]
 LIVE_THINKING = os.getenv("LIVE_THINKING", "").lower()                # minimal | low | medium | high | off
@@ -47,6 +48,9 @@ DEV_TOOLS = os.getenv("DEV_TOOLS", "false").lower() in ("1", "true", "yes")
 # Needs DEV_TOOLS too. Scripted calls are flagged and left out of all metrics. Never record the demo with it.
 SUBTITLES = os.getenv("SUBTITLES", "true").lower() in ("1", "true", "yes")  # English subtitle per transcript line
 SUBTITLE_MODEL = os.getenv("SUBTITLE_MODEL", "gemini-2.5-flash")
+VERIFY_CONFIRMATIONS = os.getenv("VERIFY_CONFIRMATIONS", "true").lower() in ("1", "true", "yes")  # second check on every confirmed item
+VERIFY_MODEL = os.getenv("VERIFY_MODEL", "gemini-2.5-flash")
+ASSISTANT_MODEL = os.getenv("ASSISTANT_MODEL", "gemini-2.5-flash")  # Ask SAAKSHI (console Q&A, read only)
 DISCOM = os.getenv("DISCOM", "tnpdcl").strip().lower()  # data/discoms/<id>.json
 DEMO_SEED = os.getenv("DEMO_SEED", "false").lower() in ("1", "true", "yes")  # start from data/demo/seed.json
 DEMO_PHONE = os.getenv("DEMO_PHONE", "").strip()  # demo: every phone call rings this tester instead

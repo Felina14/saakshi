@@ -51,6 +51,30 @@ TEXT = {
 }
 
 
+# The number the consumer keeps: the section office, the helpline once closed, the emergency line for danger.
+CONTACT = {
+    "en": {"section": " Your {section} section office: {number} ({hours}).", "helpline": " Helpline: {number}.",
+           "emergency": " Emergency line: {number}."},
+    "ta": {"section": " உங்கள் {section} பிரிவு அலுவலகம்: {number}.", "helpline": " உதவி எண்: {number}.",
+           "emergency": " அவசர எண்: {number}."},
+    "hi": {"section": " आपका {section} सेक्शन कार्यालय: {number}.", "helpline": " हेल्पलाइन: {number}.",
+           "emergency": " आपातकालीन नंबर: {number}."},
+}
+
+
+def contact_line(kind: str, ticket: dict, code: str) -> str:
+    from . import grounding
+    c = grounding.get_contacts_with_source()[0]
+    sec = c["sections"].get(ticket.get("section", ""))
+    if kind == "CLOSE":
+        return CONTACT[code]["helpline"].format(number=c["helpline"]["number"])
+    if kind == "URGENT_HUMAN":
+        return CONTACT[code]["emergency"].format(number=c["emergency"]["number"])
+    if sec:
+        return CONTACT[code]["section"].format(section=ticket["section"], number=sec["number"], hours=sec["hours"])
+    return CONTACT[code]["helpline"].format(number=c["helpline"]["number"])
+
+
 def draft(review: dict, ticket: dict, decision: str) -> dict:
     kind = "REJECTED" if decision == "reject" else review["proposal"]["action"]
     want = ticket.get("language", "en")
@@ -63,7 +87,8 @@ def draft(review: dict, ticket: dict, decision: str) -> dict:
     return {"kind": kind, "language": code, "wanted_language": want,
             "note": "" if code == want else f"No template for this language yet, so the draft is in English. "
                                             "Edit it before sending if needed.",
-            "text": TEXT[code][kind].format(id=ticket["id"], detail=detail, org=discom.get()["short_name"]),
+            "text": TEXT[code][kind].format(id=ticket["id"], detail=detail, org=discom.get()["short_name"])
+                    + contact_line(kind, ticket, code),
             "to": ticket.get("phone", ""), "status": "DRAFTED", "drafted_at": now_iso()}
 
 

@@ -32,6 +32,8 @@ def get(path):
 reviews = ({r["call_id"]: r for r in SNAP["reviews"].values()} if SNAP
            else {r["call_id"]: r for r in get("/api/reviews?status=all")})
 handoff_ok = handoff_n = corr_ok = corr_n = 0
+feat = {k: [0, 0] for k in ("contact", "safety", "outage", "callback")}  # [correct, labelled]
+invented = []
 labelled_false_cuts = labelled_n = auto_false_cuts = 0
 conf, false_conf, ok, n, lat, barge, failed = Counter(), 0, 0, 0, [], [], 0
 for run in runs:
@@ -57,6 +59,15 @@ for run in runs:
     if "expected_handoff" in s:
         handoff_ok += int(bool(call.get("handoff")) == s["expected_handoff"])
         handoff_n += 1
+    got_feat = {"contact": bool(call.get("contacts_given")),
+                "safety": any(l.get("need") == "safety" for l in call.get("lookups", [])),
+                "outage": any(l.get("need") == "outage" for l in call.get("lookups", [])),
+                "callback": bool(call.get("callback_time"))}
+    for k in feat:
+        if f"expected_{k}" in s:
+            feat[k][1] += 1
+            feat[k][0] += int(got_feat[k] == s[f"expected_{k}"])
+    invented += reviews.get(call["id"], {}).get("proposal", {}).get("unknown_numbers") or []
     if "expected_correction" in s:
         corr_ok += int(bool(call.get("corrections")) == s["expected_correction"])
         corr_n += 1
@@ -71,6 +82,12 @@ if handoff_n:
     print(f"Handoff to a human correct: {handoff_ok}/{handoff_n}")
 if corr_n:
     print(f"Correction recorded when expected: {corr_ok}/{corr_n}")
+names = {"contact": "Contact number given when expected", "safety": "Safety steps read on danger",
+         "outage": "Planned outage looked up", "callback": "Callback time recorded"}
+for k, (good, total) in feat.items():
+    if total:
+        print(f"{names[k]}: {good}/{total}")
+print(f"Phone numbers SAAKSHI said that are not in the contacts document: {len(invented)}{' ' + str(invented) if invented else ''}")
 print(f"Failed calls: {failed}")
 if labelled_n:
     print(f"False cut-offs in labelled scenarios: {labelled_false_cuts} over {labelled_n} calls")
