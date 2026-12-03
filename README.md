@@ -36,8 +36,8 @@ Never record the demo video with it.
 
 Each call is saved as a 16 kHz stereo WAV in `eval/results/audio/` (consumer left, agent right) and plays on
 the review card. On Cloud Run that disk is temporary. The agent says the call is recorded.
-Open http://localhost:8080, go to **Test a call**, pick TN-4471, click **Mark resolved and call me**,
-and answer as the consumer. When the call ends it appears in **Review queue**.
+Open http://localhost:8080 and sign in as L1 support. Open **Complaints**, pick a complaint under **To call**,
+click **Call consumer** and answer as the consumer. When the call ends, the supervisor finds it in **Approvals**.
 
 Check the Live model name on day one (`LIVE_MODEL` in .env) against the current Vertex AI Live API model list.
 
@@ -73,9 +73,17 @@ system, default and main languages and sections live in `backend/data/discoms/<i
 
 ## Gemini Enterprise grounding
 
-`python scripts/datastore_docs.py` writes the checklist, policy and glossary as JSONL. Import it into a
-structured Vertex AI Search data store, attach it to an engine, and set `SEARCH_SERVING_CONFIG`.
-Each proposal stores the document id and version it used.
+SAAKSHI reads its completion checklists (one document per complaint type), verification policy and consumer
+glossary from a Gemini Enterprise (Vertex AI Search) data store. `cd backend && .venv/bin/python
+scripts/setup_grounding.py PROJECT_ID` creates the data store `saakshi-grounding` and the search app
+`saakshi-search`, loads the documents from `backend/data`, and prints the `SEARCH_SERVING_CONFIG` value;
+`deploy.sh` sets it on Cloud Run. Run the script again after you edit those files.
+
+The server loads the documents when it starts and refreshes them in the background every 5 minutes, so a
+call never waits on a lookup. Each proposal lists the documents it used, with id, version and source, and
+Approvals shows them under the proposal ("Checked against checklist v1, policy v1, glossary v1 · Gemini
+Enterprise data store"). If the data store is down, the server uses the local copy and the proposal says
+"local copy".
 
 ## Exotel (phone calls)
 
@@ -85,7 +93,7 @@ Trial: 7 days, about ₹500 credit, outbound only to whitelisted numbers. Start 
 3. Set `EXOTEL_*` env vars, including `EXOTEL_SAMPLE_RATE` from your AgentStream settings.
    After the goodbye plays, the server closes the stream; check that your flow hangs up when the Voicebot
    applet ends (no applet after it).
-4. In the console, open the ticket under **Tickets and calls** and click **Phone the consumer**. The same
+4. In the console, open the complaint under **Complaints** and click **Call consumer**. The same
    live view as a browser call (checklist, transcript, interruptions) follows the phone call via `/ws/watch`.
 Message field names and chunk sizes live in `backend/app/exotel.py`; check them against Exotel's docs first.
 
@@ -99,13 +107,14 @@ be refused by the operator. Until SMS is set up the draft is kept with the revie
 
 ## Console
 
-- **Dashboard**: queue size, calls, held-out false confirmations, barge-in and reply p95 (measured at
+- **Overview**: queue size, calls, held-out false confirmations, barge-in and reply p95 (measured at
   server), false cut-offs, what was proposed, calls by language, recent activity.
-- **Review queue**: the proposal and one decision button, the call recording as a waveform with markers for
+- **Approvals** (supervisor): the proposal and one decision button, the call recording as a waveform with markers for
   each answer and interruption, the officer's claim next to the consumer's answer, a transcript that follows
   playback (click a line to jump), the ticket's audit trail, and the SMS after a decision.
-- **Complaints** (simulated complaint system, standing in for Minnagam): register a complaint, assign a crew
-  (section and lineman chosen from the address), the crew marks the work done, then SAAKSHI calls. Each
+- **Complaints** (L1 support; a simulated complaint system standing in for Minnagam): complaints to call are
+  pinned at the top. After a call, each complaint shows a read-only call summary: the items, the consumer's
+  words, the recording, the transcript, and the decision and SMS once the supervisor decides. Each
   complaint shows its stages: Registered, With crew, SAAKSHI call, Supervisor, Done. A reopened complaint goes
   back to its crew; an unverified one can be called again. None of these steps can close or reopen a ticket.
 - **Audit trail**: every step for every ticket (officer's report, call, each answer, proposal, decision,
@@ -121,9 +130,9 @@ be refused by the operator. Until SMS is set up the draft is kept with the revie
   playback (Gemini's `interrupted`, or our own clear if Gemini had already finished the turn).
 - The server stops playback itself only after 250 ms of steady speech above the noise floor, so short
   TV or traffic bursts don't cut the agent off. False cut-offs (agent stopped, no consumer words followed)
-  are counted per call and shown on the **Dashboard**; S23 checks it with a labelled TV burst.
+  are counted per call and shown on the **Overview**; S23 checks it with a labelled TV burst.
 - Both are measured at the server from audio frame arrival times, so the network leg to the phone or
-  browser is not included. Both appear per turn in `call.turns`, as p50/p95 on the **Dashboard**, and in `score.py`.
+  browser is not included. Both appear per turn in `call.turns`, as p50/p95 on the **Overview**, and in `score.py`.
 - Confirmation accuracy: run the scenarios in `eval/scenarios.json`, log each call in
   `eval/results/runs.jsonl`, then `python eval/score.py http://localhost:8080 holdout`.
   There are 2 dev and 21 held-out scenarios; press **Reset ticket (dev)** before each call.

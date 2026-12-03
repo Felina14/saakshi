@@ -692,6 +692,7 @@ body.signed-out .side,body.signed-out .app,body.signed-out main,body.signed-out 
 .cs-prop .k{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .cs-prop .what{font-weight:600;font-size:1.02rem;margin-top:2px}
 .cs-prop .why{color:var(--muted);font-size:.88rem}
+.srcs{margin-top:6px;font-size:.76rem;color:var(--muted)}
 .cs-dec{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--line-2);font-size:.9rem;color:var(--ink-2)}
 .cs-dec svg{width:16px;height:16px;margin-top:3px;color:var(--muted)}
 .cs-dec.ok{background:var(--brand-soft)}.cs-dec.ok svg{color:var(--brand)}
@@ -1217,6 +1218,13 @@ async function openReview(id){ Q.filter = "all"; await go("queue"); await loadQu
 
 /* one call, read-only: what the consumer said per item, notes, recording, transcript.
    Used by Approvals (with the decision bar) and by the complaint view (without it). */
+const SRC_NAME = {checklist: "checklist", policy: "policy", glossary: "glossary"};
+function sourcesHTML(p){
+  const src = (p.sources || []).filter(x => x && x.doc_id);
+  if (!src.length) return "";
+  const ge = src.some(x => x.via === "gemini-enterprise");
+  return `<div class="srcs" title="${esc(src.map(x => `${x.doc_id} ${x.version} (${x.via === "gemini-enterprise" ? "Gemini Enterprise data store" : "local copy"})`).join("\n"))}">Checked against ${esc(src.map(x => `${SRC_NAME[x.name] || x.name || x.doc_id} ${x.version}`).join(", "))} · ${ge ? "Gemini Enterprise data store" : "local copy"}</div>`;
+}
 function evidenceHTML(c, p = {}, code = "en"){
   const ev = c.evidence || {};
   const items = c.checklist?.items || Object.keys(p.items || ev).map(k => ({key:k, label:k}));
@@ -1249,7 +1257,7 @@ function showReview(r){
       <div><div class="k">${r.status === "APPROVED" ? "Approved" : "Rejected"} by ${esc(r.decided_by)}, ${esc(when(r.decided_at))}</div>
       <div class="what">${r.status === "APPROVED" ? esc(a.say(p)) : "Kept open"}</div></div></div>`
     : `<div class="card decide" data-tone="${p.call_error ? "disputed" : a.tone}">
-      <div><div class="k">SAAKSHI proposes</div><div class="what">${esc(a.say(p))}</div><div class="why">${esc(a.why(p))}</div></div>
+      <div><div class="k">SAAKSHI proposes</div><div class="what">${esc(a.say(p))}</div><div class="why">${esc(a.why(p))}</div>${sourcesHTML(p)}</div>
       <div class="acts"><button class="btn lg ${a.tone === "urgent" ? "disputed" : a.tone || "primary"}" id="approve">${esc(a.btn)}</button><button class="btn lg" id="reject">Reject</button></div></div>`;
   $("#qDetail").innerHTML = `
     <div class="dhead">
@@ -1398,7 +1406,7 @@ function callSummaryHTML(list, k, t){
         <div class="right">${c.test_call ? '<span class="chip plain">Test call</span>' : ""}</div></div>
       <div class="bd">
         ${p.call_error ? `<div class="alert">${I("alert")}<div><b>Call failed</b>${esc(p.call_error_explained || "The call stopped because of an error.")}</div></div>` : ""}
-        ${a ? `<div class="cs-prop" data-tone="${p.call_error ? "disputed" : a.tone || ""}"><div class="k">SAAKSHI proposed</div><div class="what">${esc(a.say(p))}</div><div class="why">${esc(a.why(p))}</div></div>` : ""}
+        ${a ? `<div class="cs-prop" data-tone="${p.call_error ? "disputed" : a.tone || ""}"><div class="k">SAAKSHI proposed</div><div class="what">${esc(a.say(p))}</div><div class="why">${esc(a.why(p))}</div>${sourcesHTML(p)}</div>` : ""}
         ${decision}${sms}
         ${recordingHTML(c)}
         <h4 class="cs-h">What the consumer said</h4>

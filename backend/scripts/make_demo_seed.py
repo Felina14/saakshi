@@ -131,7 +131,7 @@ def main():
     os.makedirs(os.path.join(OUT, "audio"), exist_ok=True)
     for f in os.listdir(os.path.join(OUT, "audio")):
         os.remove(os.path.join(OUT, "audio", f))
-    c = TestClient(app)
+    c = TestClient(app, headers=SUP)
     report = []
     for spec in CALLS:
         tid = spec["ticket"]

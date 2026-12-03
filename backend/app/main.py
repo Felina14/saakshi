@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+import threading
 import statistics
 
 import logging
@@ -24,6 +25,7 @@ log = logging.getLogger("saakshi")
 
 @asynccontextmanager
 async def lifespan(app):
+    threading.Thread(target=grounding.warm, daemon=True).start()  # data store lookups off the first call
     yield
     persist = getattr(get_store(), "persist", None)  # save the memory store snapshot on shutdown
     if persist:

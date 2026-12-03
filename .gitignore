@@ -5,6 +5,6 @@ __pycache__/
 .DS_Store
 eval/results/*.jsonl
 eval/results/store.json
-datastore_docs.jsonl
 eval/results/audio/
 ui-review/
+eval/results/*/audio/

@@ -47,3 +47,24 @@ def test_profile_must_be_complete(tmp_path, monkeypatch):
             discom.get()
     finally:
         discom.get.cache_clear()
+
+
+def test_grounding_uses_data_store_and_falls_back(monkeypatch):
+    from app import commit, config, grounding
+    monkeypatch.setattr(grounding, "_cache", {})
+    monkeypatch.setattr(config, "SEARCH_SERVING_CONFIG", "projects/p/servingConfigs/x")
+    docs = [d["structData"] for d in grounding.documents()]
+    monkeypatch.setattr(grounding, "_search", lambda q: docs)
+    c = grounding.get_checklist("METER_FAULT", "single_phase")
+    assert c["source"]["via"] == "gemini-enterprise" and [i["key"] for i in c["items"]][0] == "meter_replaced"
+    assert {s["name"]: s["via"] for s in grounding.sources(c)} == {
+        "checklist": "gemini-enterprise", "policy": "gemini-enterprise", "glossary": "gemini-enterprise"}
+    assert commit.build_proposal({"evidence": {}}, c)["sources"][0]["name"] == "checklist"
+
+    def down(q):
+        raise TimeoutError("data store down")
+    monkeypatch.setattr(grounding, "_cache", {})
+    monkeypatch.setattr(grounding, "_search", down)
+    c = grounding.get_checklist("METER_FAULT", "single_phase")
+    assert c["source"] == {"doc_id": "tnpdcl-completion-checklists", "version": "v1", "via": "local"}
+    assert grounding.get_policy()["rules"]

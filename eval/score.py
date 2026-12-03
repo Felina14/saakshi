@@ -3,6 +3,8 @@
 After each test call, add a line to eval/results/runs.jsonl:
   {"scenario": "S01", "call_id": "call-..."}
 Then run from the repo root:  python eval/score.py http://localhost:8080 holdout
+Or score a run of backend/scripts/run_eval.py from its saved store (runs.jsonl next to it):
+  python eval/score.py eval/results/synthetic-holdout/store.json holdout
 Prints per-item outcomes, false confirmations, proposed-action accuracy and reply latency.
 """
 import json
@@ -13,17 +15,22 @@ from collections import Counter
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
 SET = sys.argv[2] if len(sys.argv) > 2 else "holdout"   # dev | holdout | all
 scen = {s["id"]: s for s in json.load(open("eval/scenarios.json"))["scenarios"]}
+SNAP = json.load(open(BASE)) if BASE.endswith(".json") else None
+RUNS = BASE.rsplit("/", 1)[0] + "/runs.jsonl" if SNAP else "eval/results/runs.jsonl"
 try:
-    runs = [json.loads(l) for l in open("eval/results/runs.jsonl") if l.strip()]
+    runs = [json.loads(l) for l in open(RUNS) if l.strip()]
 except FileNotFoundError:
     sys.exit('No eval/results/runs.jsonl yet. After each test call add a line like {"scenario": "S03", "call_id": "call-..."}')
 
 
 def get(path):
+    if SNAP:  # /api/calls/<id> from the saved store
+        return SNAP["calls"][path.rsplit("/", 1)[1]]
     return json.load(urllib.request.urlopen(BASE + path))
 
 
-reviews = {r["call_id"]: r for r in get("/api/reviews?status=all")}
+reviews = ({r["call_id"]: r for r in SNAP["reviews"].values()} if SNAP
+           else {r["call_id"]: r for r in get("/api/reviews?status=all")})
 handoff_ok = handoff_n = corr_ok = corr_n = 0
 labelled_false_cuts = labelled_n = auto_false_cuts = 0
 conf, false_conf, ok, n, lat, barge, failed = Counter(), 0, 0, 0, [], [], 0

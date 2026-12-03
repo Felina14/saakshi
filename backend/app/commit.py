@@ -6,7 +6,7 @@ changed since the call (version match) and that the review has not already been 
 """
 import uuid
 
-from . import audit, messages
+from . import audit, grounding, messages
 from .store import AlreadyDecided, VersionConflict, get_store, now_iso
 
 ACTIONS = ("CLOSE", "REOPEN_ITEMS", "MARK_UNVERIFIED", "URGENT_HUMAN", "CALLBACK_REQUESTED")
@@ -40,7 +40,7 @@ def build_proposal(call: dict, checklist: dict) -> dict:
                      if action == "CALLBACK_REQUESTED" else None),
         "followups": call.get("followups", []),
         "summary_en": call.get("summary_en", ""),
-        "sources": [checklist["source"]],
+        "sources": grounding.sources(checklist),
         "call_error": call.get("error"),
         "call_error_explained": call.get("error_explained"),
         "clean": (action == "CLOSE" and not call.get("followups") and not call.get("corrections")
