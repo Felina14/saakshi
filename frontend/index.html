@@ -1220,7 +1220,7 @@ async function openReview(id){ Q.filter = "all"; await go("queue"); await loadQu
    Used by Approvals (with the decision bar) and by the complaint view (without it). */
 const SRC_NAME = {checklist: "checklist", policy: "policy", glossary: "glossary"};
 function sourcesHTML(p){
-  const src = (p.sources || []).filter(x => x && x.doc_id);
+  const src = (p.sources || []).filter(x => x && x.doc_id && x.via);  // calls made before sources were recorded show nothing
   if (!src.length) return "";
   const ge = src.some(x => x.via === "gemini-enterprise");
   return `<div class="srcs" title="${esc(src.map(x => `${x.doc_id} ${x.version} (${x.via === "gemini-enterprise" ? "Gemini Enterprise data store" : "local copy"})`).join("\n"))}">Checked against ${esc(src.map(x => `${SRC_NAME[x.name] || x.name || x.doc_id} ${x.version}`).join(", "))} · ${ge ? "Gemini Enterprise data store" : "local copy"}</div>`;

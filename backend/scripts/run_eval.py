@@ -51,6 +51,8 @@ VOICE = {"ta": "Vani", "te": "Geeta", "hi": "Lekha", "kn": "Soumya", "en": "Rish
 LANG = {"ta": "Tamil", "te": "Telugu", "hi": "Hindi", "kn": "Kannada", "en": "English"}
 SUP = {"X-Supervisor-Passcode": "eval-only"}
 rng = np.random.default_rng(7)
+SNR_DB = float(os.getenv("EVAL_SNR_DB", "20"))   # background noise this many dB below the consumer's voice
+VOICE_RMS = 0.0                                  # measured from the synthetic voice at start
 llm = genai.Client(vertexai=True, project=config.PROJECT, location=config.LOCATION)
 
 CONSUMER = """You are role-playing a consumer in India who is answering a phone call from the electricity
@@ -72,9 +74,16 @@ Reply as JSON: {{"say": "...", "hang_up": false}}"""
 
 # ---------- audio
 def tts(lang, text):
-    aiff, wav = os.path.join(WORK, "t.aiff"), os.path.join(WORK, "t.wav")
-    subprocess.run(["say", "-v", VOICE[lang], "-r", "170", "-o", aiff, text], check=True)
-    subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16@16000", "-c", "1", aiff, wav], check=True)
+    wav = os.path.join(WORK, "t.wav")
+    for attempt in range(3):   # say writes 16 kHz WAV itself; retry if the tool aborts
+        r = subprocess.run(["say", "-v", VOICE[lang], "-r", "170", "--file-format=WAVE", "--data-format=LEI16@16000",
+                            "-o", wav, text], capture_output=True)
+        if r.returncode == 0 and os.path.getsize(wav) > 1000:
+            break
+        print(f"  say failed ({r.returncode}), retrying", flush=True)
+        time.sleep(0.5)
+    else:
+        return np.zeros(RATE // 2, np.float32)
     with wave.open(wav) as w:
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     return 0.5 * x / max(1e-3, float(np.abs(x).max()))   # speech peaks at -6 dBFS
@@ -117,6 +126,8 @@ def noise_bed(kind, seconds=240):
         for start in np.arange(20, seconds, 45):
             i = int(start * RATE); k = int(1.5 * RATE)
             bed[i:i + k] += 0.08 * np.sin(2 * np.pi * 2600 * t[:k]) * np.hanning(k)
+    if bed.any():                                  # scale to SNR_DB below the consumer's voice
+        bed *= (VOICE_RMS / 10 ** (SNR_DB / 20)) / max(1e-6, float(np.sqrt(np.mean(bed ** 2))))
     bed += 0.002 * colored(n, 1.0)                 # room tone, never digital silence
     return bed.astype(np.float32)
 
@@ -158,8 +169,8 @@ def consumer_line(s, ticket, history, interrupting=False):
 
 async def run_call(s, ticket):
     lang = s["language"].split("+")[0]
-    bed = noise_bed(s.get("noise"))
-    burst = 0.25 * tv_speech(1.0) if "burst" in (s.get("noise") or "") else None
+    bed = noise_bed(os.getenv("EVAL_NOISE") or s.get("noise"))  # EVAL_NOISE=quiet to rule noise out
+    burst = VOICE_RMS * tv_speech(1.0) if "burst" in (s.get("noise") or "") else None
     wants_interrupt = "interrupt" in s["consumer_script"].lower()
     live = live_session.LiveCall(ticket["id"], "browser", Sink(), scenario=s["id"])
     live.call.update(test_call=True, voice=f"synthetic consumer: gemini-2.5-flash + macOS {VOICE[lang]} ({lang}), noise: {s.get('noise')}")
@@ -231,6 +242,12 @@ async def run_call(s, ticket):
 
 
 def main():
+    global VOICE_RMS
+    probe = np.concatenate([tts(l, t) for l, t in (("en", "Yes, the power is back and the fan is fine."),
+                                                     ("hi", "हाँ, बिजली आ गई है।"))])
+    loud = probe[np.abs(probe) > 0.02]
+    VOICE_RMS = float(np.sqrt(np.mean(loud ** 2)))
+    print(f"voice RMS {VOICE_RMS:.3f}; noise {SNR_DB:g} dB below it", flush=True)
     scen = [s for s in json.load(open(os.path.join(ROOT, "eval", "scenarios.json")))["scenarios"]
             if (SET == "all" or s["set"] == SET) and (not ONLY or s["id"] in ONLY)]
     c = TestClient(app, headers=SUP)
@@ -244,7 +261,12 @@ def main():
         c.post(f"/api/tickets/{tid}/work-done", json={}).raise_for_status()
         c.post(f"/api/tickets/{tid}/call", json={"channel": "browser"}).raise_for_status()
         print(f"{s['id']} {tid} [{s['language']}] noise={s.get('noise')}: {s['consumer_script']}", flush=True)
-        call = asyncio.run(run_call(s, store.get_store().get_ticket(tid)))
+        try:
+            call = asyncio.run(run_call(s, store.get_store().get_ticket(tid)))
+        except Exception as e:  # a harness failure (voice tool, network): record it, go on
+            print(f"  HARNESS FAILURE: {type(e).__name__}: {e}", flush=True)
+            report.append({"scenario": s["id"], "harness_error": f"{type(e).__name__}: {e}"})
+            continue
         got = {k: e["outcome"] for k, e in call.get("evidence", {}).items()}
         rv = store.get_store().get_review(call["review_id"]) if call.get("review_id") else None
         action = rv["proposal"]["action"] if rv else None
@@ -264,7 +286,8 @@ def main():
         old = [r for r in json.load(open(rp))["calls"] if r["scenario"] not in ONLY]
     with open(rp, "w", encoding="utf-8") as f:
         json.dump({"about": "Real Gemini Live calls through the SAAKSHI ADK agent. Consumer simulated: "
-                            "gemini-2.5-flash from the scenario card (no expected outcomes), macOS say voice, synthetic noise.",
+                            "gemini-2.5-flash from the scenario card (no expected outcomes), macOS say voice, synthetic noise "
+                            f"{SNR_DB:g} dB below the voice.", "snr_db": SNR_DB,
                    "set": SET, "calls": sorted(old + report, key=lambda r: r["scenario"])}, f, ensure_ascii=False, indent=1)
 
 

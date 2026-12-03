@@ -4,6 +4,7 @@ Every tool is bound to one call (CallContext). None of them can close a ticket o
 they only read the ticket, record evidence, and draft a proposal for supervisor review.
 """
 import logging
+import re
 
 from . import grounding
 from .store import get_store, now_iso
@@ -11,6 +12,24 @@ from .store import get_store, now_iso
 log = logging.getLogger("saakshi.tools")
 
 OUTCOMES = ("confirmed", "disputed", "unclear")
+_PUNCT = re.compile(r"[\s\.,!?;:'\"()\[\]{}\-\u0964\u0965\u2026\u201c\u201d\u2018\u2019]+")
+
+
+def _words(text: str) -> list[str]:
+    return [w for w in _PUNCT.split((text or "").lower()) if w]
+
+
+def quote_line(quote: str, consumer_lines: list[str]) -> int | None:
+    """Index of the consumer line the quote comes from, or None if the consumer never said it.
+    A quote counts when most of its words (70%) appear in one line, or in that line plus the next."""
+    q = _words(quote)
+    if not q:
+        return None
+    for i in range(len(consumer_lines) - 1, -1, -1):
+        for heard in (_words(consumer_lines[i]), _words(" ".join(consumer_lines[i:i + 2]))):
+            if sum(1 for w in q if w in heard) >= max(1, round(0.7 * len(q))):
+                return i
+    return None
 
 DECLARATIONS = [
     {"name": "get_ticket",
@@ -24,7 +43,7 @@ DECLARATIONS = [
      "parameters": {"type": "OBJECT", "properties": {
          "item_key": {"type": "STRING", "description": "Checklist item key"},
          "outcome": {"type": "STRING", "enum": list(OUTCOMES)},
-         "consumer_said": {"type": "STRING", "description": "Short quote of what the consumer said, in their language"},
+         "consumer_said": {"type": "STRING", "description": "The consumer's own words about this item, copied from what they said, in their language"},
          "summary_en": {"type": "STRING", "description": "One-line English summary for the supervisor"}},
          "required": ["item_key", "outcome", "consumer_said", "summary_en"]}},
     {"name": "propose_followup",
@@ -98,8 +117,28 @@ class CallContext:
             return {"error": f"unknown item_key; use one of {sorted(valid)}"}
         if outcome not in OUTCOMES:
             return {"error": f"outcome must be one of {OUTCOMES}"}
+        if outcome == "confirmed":
+            # Zero false confirmations: "confirmed" must rest on words the consumer said on this call,
+            # and one short "yes" cannot confirm two items.
+            lines = [t["text"] for t in self.call.get("transcript", []) if t["role"] == "consumer"]
+            i = quote_line(consumer_said, lines)
+            heard = lines[-3:]
+            if i is None:
+                self.call.setdefault("guard", []).append({"item_key": item_key, "quote": consumer_said, "why": "not said"})
+                return {"error": "Not recorded: the consumer did not say these words on this call. Quote their exact "
+                                 "words from what they said about this item. If they have not answered this item, ask it now.",
+                        "consumer_said_so_far": heard}
+            used = [k for k, e in self.call.get("evidence", {}).items()
+                    if e.get("line") == i and e["outcome"] == "confirmed" and k != item_key]
+            if used and len(_words(lines[i])) <= 4:
+                self.call.setdefault("guard", []).append({"item_key": item_key, "quote": consumer_said, "why": "reused"})
+                return {"error": f"Not recorded: that short answer already confirmed {used[0]}. Ask about this item on "
+                                 "its own and record their answer to that question."}
+        else:
+            lines = [t["text"] for t in self.call.get("transcript", []) if t["role"] == "consumer"]
+            i = quote_line(consumer_said, lines)
         self.call.setdefault("evidence", {})[item_key] = {
-            "outcome": outcome, "consumer_said": consumer_said, "summary_en": summary_en, "t": now_iso()}
+            "outcome": outcome, "consumer_said": consumer_said, "summary_en": summary_en, "t": now_iso(), "line": i}
         remaining = [k for k in valid if k not in self.call["evidence"]]
         return {"recorded": item_key, "remaining_items": remaining}
 

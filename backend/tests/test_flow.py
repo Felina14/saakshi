@@ -419,7 +419,8 @@ def test_memory_store_snapshot_survives_restart(tmp_path):
 def test_asks_for_a_person_proposes_callback_and_keeps_ticket_open():
     script = [
         [msg(audio=agent_audio(0.1), said="வணக்கம்"), msg(turn_complete=True)],
-        [msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
+        [msg(heard="ஆமா, மோட்டார் ஓடுது."),
+         msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
                                         "consumer_said": "மோட்டார் ஓடுது", "summary_en": "Motor runs on all phases"})])],
         [msg(heard="AE-கிட்ட பேசணும்."),
          msg(tool=[("request_human", {"reason": "wants to speak to the AE", "urgent": False, "language": "ta"})])],
@@ -589,10 +590,11 @@ def test_metrics_skip_scripted_calls_and_count_false_confirmations(monkeypatch):
     from app import config
     s = store.get_store()
     # a labelled held-out call where the agent wrongly confirmed a disputed item
-    live, _ = run_call([[msg(tool=[("record_evidence", {"item_key": "voltage_ok", "outcome": "confirmed",
-                                                         "consumer_said": "हाँ", "summary_en": "ok"}),
+    live, _ = run_call([[msg(heard="हाँ, बिजली आ गई है और पंखे भी ठीक चल रहे हैं"),
+                         msg(tool=[("record_evidence", {"item_key": "voltage_ok", "outcome": "confirmed",
+                                                         "consumer_said": "पंखे भी ठीक चल रहे हैं", "summary_en": "ok"}),
                                     ("record_evidence", {"item_key": "supply_restored", "outcome": "confirmed",
-                                                         "consumer_said": "हाँ", "summary_en": "ok"})])]] + END,
+                                                         "consumer_said": "हाँ, बिजली आ गई है", "summary_en": "ok"})])]] + END,
                        ticket="TN-4460")
     c = s.get_call(live.call["id"]); c["scenario"] = "S03"; s.put_call(c)
     fake = live_session.new_call("TN-4452", "browser"); fake.update(scripted=True, latency_ms=[5]); s.put_call(fake)
@@ -887,3 +889,36 @@ def test_ticket_calls_are_readable_by_l1_and_change_nothing(monkeypatch):
     assert c.get("/api/tickets/TN-0000/calls", headers={"Authorization": "Bearer tok"}).status_code == 404
     assert c.get("/api/tickets/TN-4460/calls").status_code == 401
     assert s.get_ticket("TN-4460") == before
+
+
+def test_confirmed_needs_the_consumers_own_words():
+    """Zero false confirmations: no confirm from words never said, and one short yes confirms one item."""
+    from app import tools
+    assert tools.quote_line("Haan, chal rahe hain", ["Haan, hai.", "Haan, lights aa gayi hain."]) is None
+    assert tools.quote_line("lights aa gayi", ["Haan, hai.", "Haan, lights aa gayi hain."]) == 1
+    script = [
+        [msg(heard="ஆமா, சொல்லுங்க."),
+         msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
+                                        "consumer_said": "மோட்டார் நல்லா ஓடுது", "summary_en": "invented"}),
+                   ("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
+                                        "consumer_said": "ஆமா", "summary_en": "yes"}),
+                   ("record_evidence", {"item_key": "fault_location_fixed", "outcome": "confirmed",
+                                        "consumer_said": "ஆமா", "summary_en": "same yes"})])],
+    ] + END
+    live, _ = run_call(script)
+    ev = live.call["evidence"]
+    assert ev["all_phases"]["outcome"] == "confirmed" and "fault_location_fixed" not in ev
+    assert [g["why"] for g in live.call["guard"]] == ["not said", "reused"]
+
+
+def test_noise_gate_turns_down_background_not_the_consumer():
+    from app.audio import NoiseGate, SpeechDetector, rms
+    vad = SpeechDetector(16000)
+    gate = NoiseGate(vad)
+    tv = np.full(1600, 400, np.int16).tobytes()
+    voice = np.full(1600, 6000, np.int16).tobytes()
+    out = []
+    for t, f in enumerate([tv] * 10 + [voice] * 8 + [tv] * 10):
+        vad.feed(f, t * 0.1)
+        out.append(rms(gate.apply(f)))
+    assert out[-1] < 40 and min(out[10:18]) > 5000 and out[5] < 40

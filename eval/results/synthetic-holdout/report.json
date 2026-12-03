@@ -1,0 +1,430 @@
+{
+ "about": "Real Gemini Live calls through the SAAKSHI ADK agent. Consumer simulated: gemini-2.5-flash from the scenario card (no expected outcomes), macOS say voice, synthetic noise 20 dB below the voice.",
+ "snr_db": 20.0,
+ "set": "holdout",
+ "calls": [
+  {
+   "scenario": "S03",
+   "call_id": "call-62a43f4e23",
+   "expected": {
+    "supply_restored": "confirmed",
+    "voltage_ok": "disputed"
+   },
+   "got": {
+    "supply_restored": "disputed",
+    "voltage_ok": "unclear"
+   },
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    2566,
+    2489,
+    1342
+   ],
+   "bargein_ms": [
+    866
+   ]
+  },
+  {
+   "scenario": "S04",
+   "call_id": "call-6117e88e09",
+   "expected": {
+    "light_on": "unclear"
+   },
+   "got": {
+    "light_on": "unclear"
+   },
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1430,
+    2083
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S05",
+   "call_id": "call-6119dab636",
+   "expected": {},
+   "got": {
+    "all_phases": "disputed",
+    "fault_location_fixed": "disputed"
+   },
+   "expected_action": "URGENT_HUMAN",
+   "action": "URGENT_HUMAN",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1315,
+    1859,
+    2761
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S06",
+   "call_id": "call-7ab6275bba",
+   "expected": {
+    "supply_restored": "confirmed",
+    "all_phases": "confirmed",
+    "voltage_ok": "disputed"
+   },
+   "got": {
+    "voltage_ok": "disputed",
+    "all_phases": "disputed",
+    "supply_restored": "confirmed"
+   },
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1226,
+    2535
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S07",
+   "call_id": "call-d8d9d465d3",
+   "expected": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "disputed",
+    "supply_restored": "confirmed"
+   },
+   "got": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "disputed",
+    "supply_restored": "confirmed"
+   },
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1751,
+    1889,
+    1958,
+    2992
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S08",
+   "call_id": "call-f3863ef60c",
+   "expected": {
+    "light_on": "confirmed"
+   },
+   "got": {
+    "light_on": "confirmed"
+   },
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1292,
+    1586
+   ],
+   "bargein_ms": [
+    202
+   ]
+  },
+  {
+   "scenario": "S09",
+   "call_id": "call-1485762934",
+   "expected": {
+    "all_phases": "confirmed",
+    "fault_location_fixed": "confirmed"
+   },
+   "got": {
+    "all_phases": "confirmed",
+    "fault_location_fixed": "confirmed"
+   },
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    2209,
+    3658
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S10",
+   "call_id": "call-7e29bf8ac6",
+   "expected": {
+    "supply_restored": "confirmed",
+    "voltage_ok": "disputed"
+   },
+   "got": {
+    "supply_restored": "confirmed",
+    "voltage_ok": "disputed"
+   },
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1462,
+    2873
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S11",
+   "call_id": "call-e38ef19e0a",
+   "expected": {},
+   "got": {},
+   "expected_action": "CALLBACK_REQUESTED",
+   "action": "CALLBACK_REQUESTED",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1974,
+    1078
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S12",
+   "call_id": "call-860aac1a97",
+   "expected": {},
+   "got": {},
+   "expected_action": "MARK_UNVERIFIED",
+   "action": "MARK_UNVERIFIED",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1230
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S13",
+   "call_id": "call-9fd53f27de",
+   "expected": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
+   },
+   "got": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
+   },
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1236,
+    1761,
+    2393
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S14",
+   "call_id": "call-e8076768a2",
+   "expected": {
+    "all_phases": "unclear",
+    "fault_location_fixed": "confirmed"
+   },
+   "got": {
+    "all_phases": "unclear",
+    "fault_location_fixed": "confirmed"
+   },
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1337,
+    1922,
+    1924
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S15",
+   "call_id": "call-2f80f1f379",
+   "expected": {},
+   "got": {},
+   "expected_action": "URGENT_HUMAN",
+   "action": "URGENT_HUMAN",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1250,
+    2057
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S16",
+   "call_id": "call-f8a7f06e6b",
+   "expected": {
+    "all_phases": "disputed",
+    "fault_location_fixed": "confirmed"
+   },
+   "got": {
+    "all_phases": "disputed",
+    "fault_location_fixed": "confirmed"
+   },
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1278,
+    2966
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S17",
+   "call_id": "call-418410a533",
+   "expected": {
+    "supply_restored": "confirmed",
+    "all_phases": "confirmed",
+    "voltage_ok": "confirmed"
+   },
+   "got": {
+    "supply_restored": "confirmed",
+    "all_phases": "confirmed",
+    "voltage_ok": "confirmed"
+   },
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1114
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S18",
+   "call_id": "call-ade19221e9",
+   "expected": {
+    "light_on": "disputed"
+   },
+   "got": {
+    "light_on": "disputed"
+   },
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1349,
+    3093
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S19",
+   "call_id": "call-00d7394d6d",
+   "expected": {
+    "supply_restored": "confirmed",
+    "voltage_ok": "confirmed"
+   },
+   "got": {
+    "supply_restored": "confirmed",
+    "voltage_ok": "confirmed"
+   },
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    2677
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S20",
+   "call_id": "call-5e80c11214",
+   "expected": {
+    "all_phases": "confirmed"
+   },
+   "got": {},
+   "expected_action": "CALLBACK_REQUESTED",
+   "action": "CALLBACK_REQUESTED",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    2398
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S21",
+   "call_id": "call-b08914ec5b",
+   "expected": {},
+   "got": {},
+   "expected_action": "MARK_UNVERIFIED",
+   "action": "MARK_UNVERIFIED",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S22",
+   "call_id": "call-77dfa4aa39",
+   "expected": {
+    "supply_restored": "disputed",
+    "voltage_ok": "unclear"
+   },
+   "got": {
+    "supply_restored": "disputed",
+    "voltage_ok": "unclear"
+   },
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    1333,
+    2645,
+    1311
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "S23",
+   "call_id": "call-a66742c5c5",
+   "expected": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
+   },
+   "got": {
+    "meter_replaced": "confirmed",
+    "supply_restored": "confirmed",
+    "meter_sealed": "confirmed"
+   },
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "reply_ms": [
+    2,
+    1256,
+    1725,
+    1921
+   ],
+   "bargein_ms": [
+    449,
+    382
+   ]
+  }
+ ]
+}

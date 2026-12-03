@@ -136,3 +136,37 @@ be refused by the operator. Until SMS is set up the draft is kept with the revie
 - Confirmation accuracy: run the scenarios in `eval/scenarios.json`, log each call in
   `eval/results/runs.jsonl`, then `python eval/score.py http://localhost:8080 holdout`.
   There are 2 dev and 21 held-out scenarios; press **Reset ticket (dev)** before each call.
+
+### Held-out results, simulated consumer (3 Dec 2026)
+
+`backend/scripts/run_eval.py holdout` runs the 21 held-out scenarios as real Gemini Live calls through the
+SAAKSHI ADK agent. Gemini 2.5 Flash plays the consumer from the scenario card only (it never sees the expected
+outcomes), macOS `say` gives it a voice in the consumer's language, and a synthetic noise bed (fan, rain,
+traffic, TV speech, cooker whistle) runs 20 dB below the voice. Results, transcripts and the store are in
+`eval/results/synthetic-holdout/`; `python eval/score.py eval/results/synthetic-holdout/store.json holdout`
+prints the table below. Human test calls are still to come.
+
+| Measure | Result |
+|---|---|
+| False confirmations | 0 |
+| Proposed action correct | 21 of 21 |
+| Handoff to a human correct | 4 of 4 |
+| Item outcomes as labelled | 29 of 33; the 4 misses are conservative (confirmed item recorded as disputed or missing, disputed as unclear) |
+| Correction recorded (S13, address) | 0 of 1 |
+| Barge-in, consumer starts talking to agent audio stopped | p50 449 ms, p95 866 ms (4 interruptions) |
+| Reply time, end of speech to first agent audio | p50 1859 ms, p95 2992 ms (45 turns) |
+| False cut-offs in S23 (loud TV burst) | 2 |
+
+The first run of the same harness, before the fixes below, found 2 false confirmations in its first 7 calls.
+SAAKSHI had quoted words the consumer never said and confirmed several items from one "yes". The server now
+refuses a "confirmed" whose quote does not appear in what the consumer said, and refuses to confirm a second item
+from the same short answer (`tools.py`, `quote_line`); in the final run it blocked 3 invented quotes. The prompt
+asks one item per turn and treats "yes, but dim" as disputed.
+
+Known limits from these runs:
+- TV speech: Gemini transcribes a TV newsreader as the consumer and keeps waiting for them to finish. Holding
+  caller audio until the greeting starts, and the noise gate (`LIVE_NOISE_GATE=true`, used in this run; it turns
+  down audio well below the consumer's voice), fix it at 20 dB below the voice. At 15 dB the call still stalls.
+  The gate is off on Cloud Run until it is tested on phone audio.
+- The greeting is in English on 4 of 18 non-English calls, and 2 more open with "Hello" before switching.
+- Reply time p95 is above the 1.5 s target.

@@ -24,7 +24,7 @@ from google import genai
 from google.genai import types
 
 from . import adk_live, audit, commit, config, dev_live, errors, live_config, monitor, prompt, subtitles
-from .audio import SpeechDetector
+from .audio import NoiseGate, SpeechDetector
 from .langdetect import LanguageTracker
 from .recording import CallRecorder
 from .store import get_store, now_iso
@@ -104,6 +104,7 @@ class LiveCall:
         self.sleep = asyncio.sleep
         self.in_q: asyncio.Queue[bytes | None] = asyncio.Queue()
         self.vad = SpeechDetector(config.LIVE_INPUT_RATE)
+        self.gate = NoiseGate(self.vad) if config.LIVE_NOISE_GATE else None
         self._hung_up = False
         self._play_until = 0.0         # estimated time the caller finishes playing queued agent audio
         self._turn_open = False        # agent is generating a turn
@@ -124,6 +125,8 @@ class LiveCall:
         self._subtitled: set = set()
         self._split_agent = False
         self._subs: set = set()
+        self._greeted = False          # first agent audio arrived (caller audio held until then)
+        self._live_at = None
 
     # ---------- caller audio in
     async def push_audio(self, pcm16k: bytes):
@@ -140,7 +143,7 @@ class LiveCall:
             # caller is still playing it. Stop it here, only after LOCAL_BARGEIN_MS of steady speech
             # so a short TV or traffic burst does not cut the agent off.
             await self._interrupt("local")
-        await self.in_q.put(pcm16k)
+        await self.in_q.put(self.gate.apply(pcm16k) if self.gate else pcm16k)
 
     async def hangup(self):
         await self.in_q.put(None)
@@ -169,7 +172,7 @@ class LiveCall:
                 await self._event({"type": "status", "state": "live", "scripted": self.scripted,
                                    "call_id": self.call["id"], "channel": self.call["channel"]})
                 await session.send_client_content(
-                    turns=types.Content(role="user", parts=[types.Part(text="[Call connected. Begin.]")]),
+                    turns=types.Content(role="user", parts=[types.Part(text=prompt.kickoff(self.ticket))]),
                     turn_complete=True)
                 sender = asyncio.create_task(self._send(session))
                 try:
@@ -195,12 +198,16 @@ class LiveCall:
             monitor.stopped(self.ticket["id"])
 
     async def _send(self, session):
+        self._live_at = self.clock()
         while True:
             chunk = await self.in_q.get()
             if chunk is None:
                 self._hung_up = True
                 await session.close()
                 return
+            if (not self._greeted and config.LIVE_HOLD_UNTIL_GREETING_S
+                    and self.clock() - self._live_at < config.LIVE_HOLD_UNTIL_GREETING_S):
+                continue  # TV or "hello?" before the greeting would make Gemini wait instead of speaking first
             await session.send_realtime_input(
                 audio=types.Blob(data=chunk, mime_type=f"audio/pcm;rate={config.LIVE_INPUT_RATE}"))
 
@@ -293,6 +300,7 @@ class LiveCall:
     async def _agent_audio(self, pcm24k: bytes):
         now = self.clock()
         self._check_cut(now)
+        self._greeted = True
         if not self._turn_open:
             if self._cut is not None and self._cut_deadline is None:
                 self._cut_deadline = now + self.CUTOFF_GRACE

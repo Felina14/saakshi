@@ -49,7 +49,7 @@ async def record_evidence(item_key: str, outcome: str, consumer_said: str, summa
     Args:
       item_key: Checklist item key.
       outcome: One of confirmed, disputed, unclear. Confirmed only when the consumer clearly says it works.
-      consumer_said: Short quote of what the consumer said, in their language.
+      consumer_said: The consumer's own words about this item, copied from what they said, in their language.
       summary_en: One-line English summary for the supervisor.
     """
     return await _run(tool_context, "record_evidence", {"item_key": item_key, "outcome": outcome,

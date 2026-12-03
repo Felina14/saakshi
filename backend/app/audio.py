@@ -78,3 +78,36 @@ class SpeechDetector:
                 self.speech_ended_at = self.last_loud
                 return "end"
         return None
+
+
+class NoiseGate:
+    """Turn down caller audio that is well below the consumer's own voice before it reaches Gemini.
+
+    A TV, fan or traffic never stops, so Gemini can hear a "speaker" who never finishes; it even writes the
+    TV newsreader into the transcript. The consumer speaks into the phone and is much louder than a TV across
+    the room. The gate keeps a slowly decaying peak of the caller's loud frames (the consumer's voice) and
+    lowers any frame below RATIO of it by ATTEN (-26 dB). Before the consumer has spoken it uses START_BAR.
+    Frames above the bar pass at once, so word onsets are not clipped. The call recording keeps the raw audio.
+    """
+    ATTEN = 0.05
+    RATIO = 0.2          # -14 dB below the consumer's voice peak
+    START_BAR = 700.0    # about -33 dBFS RMS; phone speech sits around -20 dBFS
+    DECAY = 0.998        # per 100 ms frame: the peak halves in about 35 s of no speech
+
+    def __init__(self, vad: SpeechDetector):
+        self.vad = vad
+        self.peak = None
+
+    def bar(self) -> float:
+        return max(self.vad.threshold(), self.START_BAR, self.RATIO * (self.peak or 0.0))
+
+    def apply(self, pcm: bytes) -> bytes:
+        r = rms(pcm)
+        if self.peak is not None:
+            self.peak *= self.DECAY
+        if r > max(self.vad.threshold(), self.START_BAR) * 2:   # clearly a voice close to the phone
+            self.peak = r if self.peak is None else max(self.peak, r)
+        if r >= self.bar():
+            return pcm
+        x = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) * self.ATTEN
+        return x.astype(np.int16).tobytes()
