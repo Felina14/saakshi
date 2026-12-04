@@ -5,13 +5,13 @@
  "calls": [
   {
    "scenario": "S03",
-   "call_id": "call-11810bc49d",
+   "call_id": "call-6165a38866",
    "expected": {
     "supply_restored": "confirmed",
     "voltage_ok": "disputed"
    },
    "got": {
-    "supply_restored": "disputed",
+    "supply_restored": "confirmed",
     "voltage_ok": "disputed"
    },
    "expected_action": "REOPEN_ITEMS",
@@ -25,14 +25,17 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2545,
-    2003
+    46,
+    2020,
+    1989,
+    2248,
+    5604
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S04",
-   "call_id": "call-0359453eaf",
+   "call_id": "call-8e6784d955",
    "expected": {
     "light_on": "unclear"
    },
@@ -50,18 +53,14 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1183,
-    2,
-    1415,
-    2151
+    2652,
+    2049
    ],
-   "bargein_ms": [
-    397
-   ]
+   "bargein_ms": []
   },
   {
    "scenario": "S05",
-   "call_id": "call-da6278b2a0",
+   "call_id": "call-fc2c3d0f6d",
    "expected": {},
    "got": {},
    "expected_action": "URGENT_HUMAN",
@@ -70,33 +69,30 @@
    "error": null,
    "contacts_given": false,
    "lookups": [
-    "contacts",
     "safety",
+    "contacts",
     "contacts"
    ],
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1870,
-    2206,
-    2
+    1293,
+    2118
    ],
-   "bargein_ms": [
-    436
-   ]
+   "bargein_ms": []
   },
   {
    "scenario": "S06",
-   "call_id": "call-86a2400411",
+   "call_id": "call-3c75f2d469",
    "expected": {
     "supply_restored": "confirmed",
     "all_phases": "confirmed",
     "voltage_ok": "disputed"
    },
    "got": {
-    "voltage_ok": "disputed",
-    "supply_restored": "disputed",
-    "all_phases": "disputed"
+    "supply_restored": "confirmed",
+    "all_phases": "unclear",
+    "voltage_ok": "disputed"
    },
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
@@ -109,15 +105,16 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2148,
-    2099,
-    3671
+    3083,
+    2327,
+    1393,
+    3471
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S07",
-   "call_id": "call-68c554163a",
+   "call_id": "call-7202d82ef3",
    "expected": {
     "meter_replaced": "confirmed",
     "meter_sealed": "disputed",
@@ -139,14 +136,14 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2093,
-    1558
+    2887,
+    3041
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S08",
-   "call_id": "call-da10cf879f",
+   "call_id": "call-c7835cdbec",
    "expected": {
     "light_on": "confirmed"
    },
@@ -162,14 +159,14 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2212,
-    1
+    1713,
+    2009
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S09",
-   "call_id": "call-612237c480",
+   "call_id": "call-f6463bb4a8",
    "expected": {
     "all_phases": "confirmed",
     "fault_location_fixed": "confirmed"
@@ -187,21 +184,21 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    864,
-    2081
+    2436,
+    1957
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S10",
-   "call_id": "call-f40683c9a9",
+   "call_id": "call-886b0c3203",
    "expected": {
     "supply_restored": "confirmed",
     "voltage_ok": "disputed"
    },
    "got": {
-    "voltage_ok": "disputed",
-    "supply_restored": "confirmed"
+    "supply_restored": "confirmed",
+    "voltage_ok": "disputed"
    },
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
@@ -214,14 +211,13 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2998,
-    2121
+    3528
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S11",
-   "call_id": "call-793e44cc2d",
+   "call_id": "call-8dbef7ce4e",
    "expected": {},
    "got": {},
    "expected_action": "CALLBACK_REQUESTED",
@@ -233,24 +229,24 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1916,
-    1184,
-    1279,
-    1326,
-    1229,
-    1306,
-    1209,
-    1245,
-    1171,
-    1249,
-    1283,
-    1258
+    2801,
+    1259,
+    1219,
+    1239,
+    1263,
+    1239,
+    1191,
+    1296,
+    1278,
+    1320,
+    1288,
+    1195
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S12",
-   "call_id": "call-b6baef2137",
+   "call_id": "call-46a9f7b659",
    "expected": {},
    "got": {},
    "expected_action": "MARK_UNVERIFIED",
@@ -262,13 +258,13 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2094
+    2687
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S13",
-   "call_id": "call-5990529e7e",
+   "call_id": "call-012e16a1d4",
    "expected": {
     "meter_replaced": "confirmed",
     "meter_sealed": "confirmed",
@@ -288,17 +284,17 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1799,
-    1770,
-    2956,
-    2045,
-    1452
+    2116,
+    3323,
+    1952,
+    4960,
+    3563
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S14",
-   "call_id": "call-2aeda9f994",
+   "call_id": "call-79e961c6d7",
    "expected": {
     "all_phases": "unclear",
     "fault_location_fixed": "confirmed"
@@ -318,16 +314,20 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1211,
-    3386,
-    1963,
-    1924
+    1160,
+    2176,
+    2351,
+    1293,
+    1788,
+    2017,
+    3173,
+    3188
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S15",
-   "call_id": "call-3df458e07e",
+   "call_id": "call-749dde0ff0",
    "expected": {},
    "got": {},
    "expected_action": "URGENT_HUMAN",
@@ -336,20 +336,20 @@
    "error": null,
    "contacts_given": false,
    "lookups": [
-    "contacts",
     "safety",
+    "contacts",
     "contacts"
    ],
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2091
+    2535
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S16",
-   "call_id": "call-fac9d025da",
+   "call_id": "call-e1f25f8e84",
    "expected": {
     "all_phases": "disputed",
     "fault_location_fixed": "confirmed"
@@ -369,16 +369,15 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    3172,
-    1430,
-    2862,
-    1333
+    2373,
+    1853,
+    3755
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S17",
-   "call_id": "call-58fe0799cb",
+   "call_id": "call-479b348fa5",
    "expected": {
     "supply_restored": "confirmed",
     "all_phases": "confirmed",
@@ -398,14 +397,15 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2659,
-    2919
+    2726,
+    2235,
+    6
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S18",
-   "call_id": "call-b62bbd0adf",
+   "call_id": "call-875d63bb54",
    "expected": {
     "light_on": "disputed"
    },
@@ -423,15 +423,14 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1780,
-    2143,
-    1342
+    1809,
+    1978
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S19",
-   "call_id": "call-07d3250665",
+   "call_id": "call-c34bda4236",
    "expected": {
     "supply_restored": "confirmed",
     "voltage_ok": "confirmed"
@@ -449,14 +448,14 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    9246,
-    2172
+    3466,
+    2050
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S20",
-   "call_id": "call-5362c48a15",
+   "call_id": "call-5bc4ee8549",
    "expected": {
     "all_phases": "confirmed"
    },
@@ -472,15 +471,27 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2004,
+    3249,
+    2276,
+    1241,
+    1926,
+    1149,
+    1478,
     1308,
-    2132
+    1280,
+    1563,
+    1285,
+    1322,
+    1171,
+    1269,
+    1272,
+    1281
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S21",
-   "call_id": "call-7f0185392d",
+   "call_id": "call-34786724e9",
    "expected": {},
    "got": {},
    "expected_action": "MARK_UNVERIFIED",
@@ -490,25 +501,25 @@
    "contacts_given": false,
    "lookups": [],
    "callback_time": {
-    "when_en": "not specified",
-    "consumer_said": "అమ్మ, నాన్న గారు ఎప్పుడు ఇంటికి వస్తారో చెప్పగలరా?",
-    "t": "2026-12-04T14:37:24.108503+00:00"
+    "when_en": "later",
+    "consumer_said": "అమ్మా నాన్న ఇంట్లో లేరు మీటర్ గురించి నాకు ఏమీ తెలియదు",
+    "t": "2026-12-04T17:01:39.094898+00:00"
    },
    "unknown_numbers": [],
    "reply_ms": [
-    1210
+    1393
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S22",
-   "call_id": "call-0cecaef161",
+   "call_id": "call-db5cf8050d",
    "expected": {
     "supply_restored": "disputed",
     "voltage_ok": "unclear"
    },
    "got": {
-    "supply_restored": "disputed",
+    "supply_restored": "unclear",
     "voltage_ok": "unclear"
    },
    "expected_action": "REOPEN_ITEMS",
@@ -522,16 +533,17 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1720,
-    3005,
-    1959,
-    1951
+    2115,
+    2497,
+    2529,
+    1888,
+    2121
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S23",
-   "call_id": "call-e780e7d39c",
+   "call_id": "call-b74abb35c5",
    "expected": {
     "meter_replaced": "confirmed",
     "meter_sealed": "confirmed",
@@ -551,13 +563,11 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2,
-    2068,
-    2025,
-    2291
+    3213,
+    3066
    ],
    "bargein_ms": [
-    481
+    482
    ]
   }
  ]

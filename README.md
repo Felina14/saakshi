@@ -186,20 +186,21 @@ earlier runs of these scenarios, so the human test calls are the clean held-out 
 | Reply time, end of speech to first agent audio | p50 1924 ms, p95 3172 ms | p50 1310 ms, p95 2608 ms |
 
 How SAAKSHI keeps false confirmations at 0. Every "confirmed" passes these checks, in code:
-1. `record_evidence` (`tools.py`) refuses a confirmation whose quote the consumer never said, a second item from
-   one short yes, a "go ahead" or the reply to "do you have a minute?", and any hedge in the answer ("I think so",
-   "seems", "शायद", "நினைக்கிறேன்", "ಅನ್ಸುತ್ತೆ", "didn't notice"). After three refusals on one item it records
-   "unclear" and moves on, so the call never loops. A quote in another script (English said, Tamil letters
-   transcribed) is matched to the latest answer and left to the second check.
-2. The second check (`verify.py`, Gemini 2.5 Flash) reads each confirmed item against the checklist (including
-   its "not confirmed if" line from the data store) and the whole call, during the call. If it is not a clear yes,
-   SAAKSHI asks once more before closing; an item gets one re-ask, never a third. If the answer to "anything
-   else?" holds doubt, the confirmed items are checked again before the goodbye.
+1. Facts, in code (`record_evidence`, `tools.py`): the quoted words were said on the call, one short yes cannot
+   confirm two items, every item is asked before the call closes, and after three refusals an item is recorded
+   "unclear" so the call never loops.
+2. Meaning, by a second model (`verify.py`, Gemini 2.5 Flash): during the call it reads each confirmed item
+   against the checklist (with its "not confirmed if" line from the data store) and the whole call. A hedge
+   ("I think so"), a "go ahead" or the reply to "do you have a minute?" is not a yes. If it is not a clear yes,
+   SAAKSHI asks once more before closing; an item gets one re-ask, never a third.
 3. The goodbye comes from the server (`closing()`), built from the same rules as the supervisor's proposal, so
    SAAKSHI never says "will be closed" when the proposal is a reopen.
 4. The supervisor approves every close or reopen.
 
-Line guardrails, all exercised in these runs: the fixed greeting per language, caller audio held until it starts,
-greeting resent after 8 s, one reconnect if Gemini drops the session, a nudge to ask the consumer to turn the TV
-down after 12 s of silence on a busy line, the noise gate (stricter while SAAKSHI speaks), and low start-of-speech
-sensitivity. Thinking time cannot be set for this project (Vertex replies "not allowlisted"), which bounds reply time.
+The prompt follows Google's Live API guidance (persona, conversation rules, steps, guardrails; tool conditions in
+the tool descriptions). Live settings from the same guidance: proactive audio, transcription with the consumer's
+language and a word list, session resumption, 40 ms audio chunks. Line guardrails: the fixed greeting per language,
+caller audio held until it starts, greeting resent after 8 s, one reconnect if Gemini drops the session, a nudge to
+ask the consumer to turn the TV down after 12 s of silence on a busy line, the noise gate (stricter while SAAKSHI
+speaks; TV calls stall without it, even with proactive audio), and low start-of-speech sensitivity.
+gemini-3.8-live does not support thinking settings, which bounds reply time.

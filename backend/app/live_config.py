@@ -29,3 +29,26 @@ def thinking() -> types.ThinkingConfig | None:
     if lvl == "off":
         return types.ThinkingConfig(thinking_budget=0)
     return None
+
+
+# BCP-47 codes for the transcriber: the consumer's language plus Indian English (people mix them).
+BCP47 = {"ta": "ta-IN", "te": "te-IN", "kn": "kn-IN", "ml": "ml-IN", "hi": "hi-IN", "mr": "mr-IN", "bn": "bn-IN",
+         "gu": "gu-IN", "pa": "pa-IN", "or": "or-IN", "ur": "ur-IN", "kok": "kok-IN", "mai": "mai-IN", "en": "en-IN"}
+
+
+def input_transcription(ticket: dict) -> types.AudioTranscriptionConfig:
+    """Tell the transcriber which languages to expect and which words matter (Google's Live API guidance:
+    custom_vocabulary biases recognition; listing words in the prompt does not)."""
+    from . import grounding
+    code = ticket.get("language", "en")
+    codes = list(dict.fromkeys([BCP47.get(code, "en-IN"), "en-IN"]))
+    glossary = grounding.get_glossary()
+    vocab = [ticket["id"], ticket["id"].replace("-", " "), "phase", "three phase", "meter", "meter box", "seal",
+             "pole", "service wire", "lineman", "motor", "fuse", "voltage", "street light", "transformer"]
+    vocab += [v[code] for v in glossary.get("terms", {}).values() if code in v]
+    return types.AudioTranscriptionConfig(language_codes=codes, custom_vocabulary=list(dict.fromkeys(vocab))[:200])
+
+
+def proactivity() -> types.ProactivityConfig | None:
+    """Proactive audio: Gemini ignores background noise and chatter not meant for it (TV, other people)."""
+    return types.ProactivityConfig(proactive_audio=True) if config.LIVE_PROACTIVE else None

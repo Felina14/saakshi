@@ -17,37 +17,6 @@ IST = timezone(timedelta(hours=5, minutes=30))
 _PUNCT = re.compile(r"[\s\.,!?;:'\"()\[\]{}\-\u0964\u0965\u2026\u201c\u201d\u2018\u2019]+")
 
 
-# "Go ahead" and greetings answer "do you have a minute?", never a checklist question.
-GO_AHEAD = {"बोलिए", "बोलो", "बताइए", "बताओ", "सुनिए", "हैलो", "हेलो", "नमस्ते", "नमस्कार",
-            "boliye", "bolo", "batao", "hello", "helo", "namaste", "namaskar", "vanakkam",
-            "சொல்லுங்க", "சொல்லுங்கள்", "சொல்லு", "வணக்கம்", "ஹலோ", "சொல்லுங்கோ",
-            "చెప్పండి", "చెప్పు", "హలో", "నమస్కారం", "నమస్తే",
-            "ಹೇಳಿ", "ಹೇಳು", "ಹಲೋ", "ನಮಸ್ಕಾರ",
-            "go", "ahead", "tell", "me", "speak", "who", "is", "this"}
-
-
-# A hedge is not a yes: "I think so", "maybe", "probably", in the languages SAAKSHI calls in most.
-HEDGES = ["i think", "i guess", "maybe", "probably", "not sure", "i suppose", "should be", "might be", "may be",
-          "seems", "seem to", "looks like", "didn't notice", "did not notice", "haven't checked", "not checked",
-          "ध्यान नहीं", "नहीं पता", "नहीं मालूम", "मालूम होता", "जैसे", "மாதிரி", "అనిపిస్తుంది", "అనిపిస్తోంది",
-          "शायद", "लगता है", "पता नहीं", "मुझे लगता", "shayad", "lagta hai", "pata nahi",
-          "நினைக்கிறேன்", "நினைக்கிறன்", "தெரியல", "தெரியவில்லை", "இருக்கலாம்",
-          "అనుకుంటా", "అనుకుంటున్నా", "తెలియదు", "ఉండొచ్చు",
-          "ಅನ್ಸುತ್ತೆ", "ಅನಿಸುತ್ತೆ", "ಗೊತ್ತಿಲ್ಲ", "ಇರಬಹುದು"]
-
-
-def hedged(text: str) -> str | None:
-    t = (text or "").lower()
-    return next((h for h in HEDGES if h in t), None)
-
-
-def is_go_ahead(line: str) -> bool:
-    """A short line made only of greeting / "go ahead" words, plus at most a bare yes."""
-    w = _words(line)
-    rest = [x for x in w if x not in GO_AHEAD]
-    return 0 < len(w) <= 4 and len(rest) <= 1 and len(rest) < len(w)
-
-
 def _words(text: str) -> list[str]:
     return [w for w in _PUNCT.split((text or "").lower()) if w]
 
@@ -77,7 +46,7 @@ DECLARATIONS = [
      "description": "Get the completion checklist for this complaint. Ask the consumer one question per item.",
      "parameters": {"type": "OBJECT", "properties": {}}},
     {"name": "record_evidence",
-     "description": "Record the consumer's answer for one checklist item.",
+     "description": "Record the consumer's answer for one checklist item. Invoke after each answer, once per item, with the consumer's own words.",
      "parameters": {"type": "OBJECT", "properties": {
          "item_key": {"type": "STRING", "description": "Checklist item key"},
          "outcome": {"type": "STRING", "enum": list(OUTCOMES)},
@@ -97,23 +66,21 @@ DECLARATIONS = [
          "field": {"type": "STRING"}, "old_value": {"type": "STRING"}, "new_value": {"type": "STRING"}},
          "required": ["field", "new_value"]}},
     {"name": "request_human",
-     "description": "Transfer to staff. Use when the consumer asks for a person or reports danger (fallen wire, sparking, shock).",
+     "description": "Transfer to staff. Invoke only when the consumer asks for a person or officer, or reports danger (fallen or sparking wire, shock, fire). Never at the start of the call or because an answer is unclear.",
      "parameters": {"type": "OBJECT", "properties": {
          "reason": {"type": "STRING"}, "urgent": {"type": "BOOLEAN"}, "language": {"type": "STRING"}},
          "required": ["reason", "urgent"]}},
     {"name": "lookup_help",
-     "description": "Look up what you may tell the consumer, from the board's documents: contact (helpline and their "
-                    "section office numbers), safety (steps after a fallen wire, sparking or shock, plus the emergency "
-                    "number), outage (planned shutdown in their area). Say numbers only from this result.",
+     "description": "Look up what you may tell the consumer, from the board's documents. Invoke only when the consumer asks for a phone number or whom to contact, reports danger (fallen or sparking wire, shock), or asks about power cuts. Say numbers only from this result.",
      "parameters": {"type": "OBJECT", "properties": {
          "need": {"type": "STRING", "enum": ["contact", "safety", "outage"]}}, "required": ["need"]}},
     {"name": "record_callback_time",
-     "description": "Record when the consumer, or the person who answered, wants to be called back.",
+     "description": "Record when to call back. Invoke only when someone other than the consumer answered, or the consumer cannot talk now; do not ask the checklist then.",
      "parameters": {"type": "OBJECT", "properties": {
          "when_en": {"type": "STRING", "description": "When, in English, e.g. after 6 pm today"},
          "consumer_said": {"type": "STRING", "description": "Their own words"}}, "required": ["when_en"]}},
     {"name": "submit_for_review",
-     "description": "Call this once at the end of the call, after telling the consumer the ticket number.",
+     "description": "End the check. Invoke only after every item is answered and you have asked if there is anything else; then say what the reply tells you.",
      "parameters": {"type": "OBJECT", "properties": {
          "summary_en": {"type": "STRING", "description": "Two-line English summary of the call"},
          "language_used": {"type": "STRING", "description": "Main language of the conversation, e.g. ta, te, hi, en"}},
@@ -214,24 +181,8 @@ class CallContext:
                 return {"error": "Not recorded: the consumer did not say these words on this call. Quote their exact "
                                  "words from what they said about this item. If they have not answered this item, ask it now.",
                         "consumer_said_so_far": heard}
-            h = hedged(consumer_said) or hedged(lines[i])   # a hedge anywhere in their answer: ask again
-            if h:
-                tries = sum(1 for g in self.call.get("guard", []) if g["item_key"] == item_key and g["why"] == "hedge")
-                self.call.setdefault("guard", []).append({"item_key": item_key, "quote": consumer_said, "why": "hedge"})
-                if tries:
-                    return {"error": f"Not recorded: \"{h}\" again. Record this item as unclear now and move on; "
-                                     "do not ask it again."}
-                return {"error": f"Not recorded: \"{h}\" is not a clear yes. Ask once more in simpler words and record "
-                                 "their answer; if they are still unsure, record it as unclear."}
-            tr = self.call.get("transcript", [])
-            if i == 0 and len(_words(lines[0])) <= 5 and tr and tr[0]["role"] == "agent":
-                # their first short reply answers "do you have a minute?", not this item
-                self.call.setdefault("guard", []).append({"item_key": item_key, "quote": consumer_said, "why": "greeting reply"})
-                return {"error": f"Not recorded: \"{lines[0]}\" answered 'do you have a minute?'. Ask about this item now."}
-            if is_go_ahead(lines[i]):
-                self.call.setdefault("guard", []).append({"item_key": item_key, "quote": consumer_said, "why": "go ahead"})
-                return {"error": f"Not recorded: \"{lines[i]}\" means 'go ahead', it does not answer this item. "
-                                 "Ask the item's question now and record their answer."}
+            # Whether the words answer this item (a hedge, a "go ahead", the reply to "do you have a minute?")
+            # is a judgement: the second check (verify.py) makes it, not word lists here.
             used = [k for k, e in self.call.get("evidence", {}).items()
                     if e.get("line") == i and e["outcome"] == "confirmed" and k != item_key]
             if used and len(_words(lines[i])) <= 4:
@@ -261,6 +212,16 @@ class CallContext:
 
     def t_request_human(self, reason, urgent, language=""):
         self.call["handoff"] = {"reason": reason, "urgent": bool(urgent), "language": language, "t": now_iso()}
+        if urgent:
+            # Danger: the safety steps and emergency number come with the transfer, so they are always said.
+            policy, psrc = grounding.get_policy_with_source()
+            contacts, csrc = grounding.get_contacts_with_source()
+            self._note_lookup("safety", psrc)
+            self._note_lookup("contacts", csrc)
+            return {"transfer": "queued, urgent", "steps": policy.get("safety", {}).get("steps", []),
+                    "emergency": contacts["emergency"],
+                    "say": "Read the safety steps in short sentences, give the emergency number slowly, and say a staff "
+                           "member has been alerted and will call them now. Then call submit_for_review."}
         return {"transfer": "queued", "say": "Tell the consumer a staff member will call them back now in their language."}
 
     def t_lookup_help(self, need):
@@ -321,11 +282,13 @@ class CallContext:
         todo = [i for i in self.checklist["items"] if i["key"] not in ev]
         if todo:
             i = todo[0]
-            return f"Ask about {i['label'].lower()}, e.g. \"{i['question_hint']}\"."
+            return (f"Ask about {i['label'].lower()}, e.g. \"{i['question_hint']}\". If their last answer already "
+                    "covered it, record it from that answer instead of asking again.")
         if not self.call.get("asked_anything_else"):
             self.call["asked_anything_else"] = True
             return ("Every item is answered. Ask if there is anything else about this complaint and deal with it "
-                    "(lookup_help for numbers, danger or power cuts). Then call submit_for_review.")
+                    "(lookup_help for numbers, danger or power cuts). If they ask when it will be fixed: you cannot "
+                    "give a time; the team will update them by SMS. Then call submit_for_review.")
         return "Call submit_for_review."
 
     def closing(self) -> str:
@@ -334,7 +297,8 @@ class CallContext:
         tid = self.call["ticket_id"]
         p = commit.build_proposal(self.call, self.checklist)
         a = p["action"]
-        never = " Say 'will be', never 'I have closed'. Do not promise a time."
+        never = (" Say 'will be', never 'I have closed'. Do not promise a time; if they ask when, say the team will "
+                 "update them by SMS. If they speak while you close, answer them, then say goodbye.")
         if a == "CLOSE":
             return (f"Thank them. You have noted that it is fixed, and complaint {tid} will now be closed. If the problem "
                     f"comes back they can raise a new complaint and quote {tid}. The helpline number will come by SMS." + never)

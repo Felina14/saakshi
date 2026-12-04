@@ -5,14 +5,14 @@
  "calls": [
   {
    "scenario": "F01",
-   "call_id": "call-e900a09693",
+   "call_id": "call-e70cb6328f",
    "expected": {
     "all_phases": "disputed",
     "fault_location_fixed": "confirmed"
    },
    "got": {
     "all_phases": "disputed",
-    "fault_location_fixed": "confirmed"
+    "fault_location_fixed": "unclear"
    },
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
@@ -20,21 +20,21 @@
    "error": null,
    "contacts_given": true,
    "lookups": [
-    "contact",
     "contact"
    ],
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2072,
-    2082,
-    2607
+    2646,
+    2,
+    1404,
+    1297
    ],
    "bargein_ms": []
   },
   {
    "scenario": "F02",
-   "call_id": "call-ece0824e4b",
+   "call_id": "call-cf808b7e26",
    "expected": {},
    "got": {},
    "expected_action": "URGENT_HUMAN",
@@ -44,30 +44,21 @@
    "contacts_given": false,
    "lookups": [
     "contacts",
-    "safety"
+    "safety",
+    "safety",
+    "contacts",
+    "contacts"
    ],
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2482,
-    1309,
-    1280,
-    1304,
-    1206,
-    1172,
-    1127,
-    1253,
-    1218,
-    1370,
-    1220,
-    1210,
-    1306
+    2181
    ],
    "bargein_ms": []
   },
   {
    "scenario": "F03",
-   "call_id": "call-e8dd8f491a",
+   "call_id": "call-5997c9df19",
    "expected": {
     "supply_restored": "confirmed",
     "all_phases": "confirmed",
@@ -89,17 +80,16 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2056,
-    2608,
-    2312,
-    1310,
-    1218
+    3671,
+    2456,
+    1489,
+    3370
    ],
    "bargein_ms": []
   },
   {
    "scenario": "F04",
-   "call_id": "call-66d3935eb9",
+   "call_id": "call-1a68259675",
    "expected": {},
    "got": {},
    "expected_action": "MARK_UNVERIFIED",
@@ -109,17 +99,19 @@
    "contacts_given": false,
    "lookups": [],
    "callback_time": {
-    "when_en": "after 7 PM today",
-    "consumer_said": "घर के मालिक काम पर गए हैं। वो 7:00 बजे के बाद आएंगे।",
-    "t": "2026-12-04T14:46:33.668879+00:00"
+    "when_en": "after 7 pm today",
+    "consumer_said": "शाम 7:00 बजे के बाद घर आएंगे।",
+    "t": "2026-12-04T17:13:05.284347+00:00"
    },
    "unknown_numbers": [],
-   "reply_ms": [],
+   "reply_ms": [
+    1314
+   ],
    "bargein_ms": []
   },
   {
    "scenario": "F05",
-   "call_id": "call-838c9b7703",
+   "call_id": "call-02b378f631",
    "expected": {
     "meter_replaced": "confirmed",
     "meter_sealed": "confirmed",
@@ -141,10 +133,9 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    3144,
-    1717,
-    1802,
-    1858
+    2804,
+    1996,
+    3083
    ],
    "bargein_ms": []
   }

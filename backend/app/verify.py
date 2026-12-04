@@ -25,6 +25,8 @@ INSTRUCTION = """You check one checklist item from a phone call where an electri
 India whether a repair worked. Judge against the CHECKLIST ITEM, not against the agent's wording: if the agent
 asked something broader or different (for example "are your appliances working?" for "lights and fans at normal
 brightness and speed"), a yes to that does not confirm the item. Read the whole call.
+- Never yes: a "go ahead" ("sollunga", "boliye", "hello"), or their reply to "do you have a minute?" ("yes, all fine"),
+  unless they also said something about this item.
 - yes: the consumer clearly says this item works now. A short yes counts only if the question just before it
   asked about this item itself. The example question shows what counts: a clear answer to it confirms the item
   (for "all three phases restored", "the motor runs" is enough).

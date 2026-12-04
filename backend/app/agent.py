@@ -44,7 +44,7 @@ async def get_checklist(tool_context: ToolContext) -> dict:
 
 async def record_evidence(item_key: str, outcome: str, consumer_said: str, summary_en: str,
                           tool_context: ToolContext) -> dict:
-    """Record the consumer's answer for one checklist item.
+    """Record the consumer's answer for one checklist item. Invoke after each answer, once per item, with the consumer's own words.
 
     Args:
       item_key: Checklist item key.
@@ -82,7 +82,7 @@ async def record_correction(field: str, new_value: str, tool_context: ToolContex
 
 
 async def request_human(reason: str, urgent: bool, tool_context: ToolContext, language: str = "") -> dict:
-    """Transfer to staff. Use when the consumer asks for a person or reports danger (fallen wire, sparking, shock).
+    """Transfer to staff. Invoke only when the consumer asks for a person or officer, or reports danger (fallen or sparking wire, shock, fire). Never at the start of the call or because an answer is unclear.
 
     Args:
       reason: Why, in English.
@@ -93,7 +93,7 @@ async def request_human(reason: str, urgent: bool, tool_context: ToolContext, la
 
 
 async def lookup_help(need: str, tool_context: ToolContext) -> dict:
-    """Look up what you may tell the consumer, from the board's documents. Say numbers only from this result.
+    """Look up what you may tell the consumer, from the board's documents. Invoke only when the consumer asks for a phone number or whom to contact, reports danger (fallen or sparking wire, shock), or asks about power cuts. Say numbers only from this result.
 
     Args:
       need: contact (helpline and their section office numbers), safety (steps after a fallen wire, sparking or
@@ -103,7 +103,7 @@ async def lookup_help(need: str, tool_context: ToolContext) -> dict:
 
 
 async def record_callback_time(when_en: str, tool_context: ToolContext, consumer_said: str = "") -> dict:
-    """Record when the consumer, or the person who answered, wants to be called back.
+    """Record when to call back. Invoke only when someone other than the consumer answered, or the consumer cannot talk now; do not ask the checklist then.
 
     Args:
       when_en: When, in English, e.g. after 6 pm today.
@@ -113,7 +113,7 @@ async def record_callback_time(when_en: str, tool_context: ToolContext, consumer
 
 
 async def submit_for_review(summary_en: str, language_used: str, tool_context: ToolContext) -> dict:
-    """Call this once at the end of the call, after telling the consumer the ticket number.
+    """End the check. Invoke only after every item is answered and you have asked if there is anything else; then say what the reply tells you.
 
     Args:
       summary_en: Two-line English summary of the call.

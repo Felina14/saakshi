@@ -25,7 +25,7 @@ from google import genai
 from google.genai import types
 
 from . import adk_live, audit, commit, config, dev_live, errors, live_config, monitor, prompt, subtitles, verify
-from .audio import NoiseGate, SpeechDetector
+from .audio import NoiseGate, SpeechDetector, rms
 from .langdetect import LanguageTracker
 from .recording import CallRecorder
 from .store import get_store, now_iso
@@ -40,7 +40,7 @@ _NOISE = re.compile(r"<!--.*?-->|<\s*[a-z][a-z _:-]{1,30}\s*>|\{\s*pause\s*\}", 
 
 def clean_line(text: str) -> str:
     """Drop transcription artefacts (<no speech>, {pause}) and the doubled spaces or stops they leave."""
-    t = _NOISE.sub(" ", text)
+    t = _NOISE.sub(" ", text).replace("«", "").replace("»", "")
     t = re.sub(r"\s+([.,?!।])", r"\1", t)
     t = re.sub(r"([.?!।])\1+", r"\1", t)
     return re.sub(r"\s{2,}", " ", t).strip()
@@ -76,10 +76,10 @@ def _config(ticket: dict, checklist: dict) -> types.LiveConnectConfig:
         response_modalities=[types.Modality.AUDIO],
         system_instruction=types.Content(parts=[types.Part(text=prompt.system_instruction(ticket, checklist))]),
         tools=[types.Tool(function_declarations=[types.FunctionDeclaration(**d) for d in DECLARATIONS])],
-        input_audio_transcription=types.AudioTranscriptionConfig(),
+        input_audio_transcription=live_config.input_transcription(ticket),
         output_audio_transcription=types.AudioTranscriptionConfig(),
         realtime_input_config=live_config.realtime_input(),
-        thinking_config=live_config.thinking(),
+        proactivity=live_config.proactivity(),
     )
 
 
@@ -137,7 +137,9 @@ class LiveCall:
         self._checks: dict = {}        # item key -> running second check of its "confirmed"
         self._final_checks: list = []  # whole-call re-checks started when every item is answered
         self._final_check_at = 0       # transcript length when they started
+        self._late_checks: list = []   # re-checks after "anything else?" that the goodbye did not wait for
         self._session_ref = None       # the open Live session (for server nudges)
+        self._last_voice_at = None     # last frame at the consumer's voice level (reply time)
         self._loud = collections.deque()  # (time, line busy) over the last NOISE_NUDGE_S
         self._last_agent_at = 0.0      # when SAAKSHI last produced audio
         self._live_at = None
@@ -147,6 +149,13 @@ class LiveCall:
         now = self.clock()
         self._check_cut(now)
         self.recorder.consumer(pcm16k, now)
+        # The end of the consumer's speech, for reply time: the last frame at their own voice level while SAAKSHI
+        # is silent. Phone-line noise and SAAKSHI's echo stay below it, so they no longer hide the real end.
+        r = rms(pcm16k)
+        peak = self.gate.peak if self.gate else None
+        if (r >= max(self.vad.threshold(), 0.3 * peak if peak else 0.0) and not self._turn_open
+                and now >= self._play_until):
+            self._last_voice_at = now
         if self.vad.feed(pcm16k, now) == "start":
             self._pending_reply = True
             if now < self._play_until:
@@ -314,8 +323,10 @@ class LiveCall:
             if (not self._greeted and config.LIVE_HOLD_UNTIL_GREETING_S
                     and self.clock() - self._live_at < config.LIVE_HOLD_UNTIL_GREETING_S):
                 continue  # TV or "hello?" before the greeting would make Gemini wait instead of speaking first
-            await session.send_realtime_input(
-                audio=types.Blob(data=chunk, mime_type=f"audio/pcm;rate={config.LIVE_INPUT_RATE}"))
+            step = int(config.LIVE_INPUT_RATE * 2 * 0.04)   # Google: send 20-40 ms chunks, do not buffer
+            for k in range(0, len(chunk), step):
+                await session.send_realtime_input(
+                    audio=types.Blob(data=chunk[k:k + step], mime_type=f"audio/pcm;rate={config.LIVE_INPUT_RATE}"))
 
     async def _receive(self, session):
         while not (self.ctx.submitted_and_said_bye() or self._hung_up):
@@ -438,7 +449,7 @@ class LiveCall:
             if self._pending_reply and self._turn["n"] == 1:
                 self._pending_reply = False  # the greeting answers our "call connected" cue, not the consumer
             if self._pending_reply:
-                ended = self.vad.last_loud if self.vad.speaking else self.vad.speech_ended_at
+                ended = self._last_voice_at or (self.vad.last_loud if self.vad.speaking else self.vad.speech_ended_at)
                 if ended is not None:
                     ms = round((now - ended) * 1000)
                     self._turn["reply_ms"] = ms
@@ -491,7 +502,11 @@ class LiveCall:
         self._turn_plays_at = None
         await self.sink.flush()
         if self.ctx.submitted:
-            self.ctx.turns_after_submit += 1
+            # An interrupted goodbye is not a goodbye: the consumer is still talking, so SAAKSHI answers first.
+            # After three turns past the goodbye the call ends anyway.
+            self.ctx.turns_after_closing = getattr(self.ctx, "turns_after_closing", 0) + 1
+            if not (self._turn and self._turn.get("interrupted")) or self.ctx.turns_after_closing >= 3:
+                self.ctx.turns_after_submit += 1
         if (self._barge_start is not None and self.clock() < self._play_until
                 and self.vad.speaking and self.vad.loud_ms >= self.LOCAL_BARGEIN_MS):
             await self._interrupt("local")  # consumer is talking over audio Gemini did not cut
@@ -575,14 +590,16 @@ class LiveCall:
         pending = [t for t in [*self._checks.values(), *self._final_checks] if not t.done()]
         if pending:
             await asyncio.wait(pending, timeout=4)
-        # The answer to "anything else?" came after those checks. If it holds doubt ("not sure about the motor"),
-        # check the confirmed items again against the whole call before the goodbye; otherwise close at once.
-        from .tools import hedged
+        # The answer to "anything else?" came after those checks. If they said more than a short "no", check the
+        # confirmed items again against the whole call before the goodbye ("not sure about the motor").
+        from .tools import _words
         later = " ".join(t["text"] for t in self.call.get("transcript", [])[self._final_check_at:] if t["role"] == "consumer")
-        if hedged(later) and not self.scripted:
+        if len(_words(later)) > 3 and not self.scripted:   # they said more than "no, nothing else"
             keys = [k for k, e in self.call.get("evidence", {}).items() if e.get("outcome") == "confirmed"]
             if keys:
-                await asyncio.wait([asyncio.create_task(verify.check_item(self.call, self.ctx.checklist, k)) for k in keys], timeout=6)
+                # wait a moment only; a slower result still lands in the proposal (_second_check waits for it)
+                self._late_checks = [asyncio.create_task(verify.check_item(self.call, self.ctx.checklist, k)) for k in keys]
+                await asyncio.wait(self._late_checks, timeout=1.0)
         self.call["closing_wait_ms"] = round((self.clock() - t0) * 1000)
         asked = self.call.setdefault("rechecked", [])
         already = set(asked) | set(self.call.get("asked_again", []))   # one re-ask per item, never a third
@@ -602,6 +619,9 @@ class LiveCall:
     async def _second_check(self):
         if self.scripted or not self.call.get("evidence"):
             return
+        pending = [t for t in [*self._late_checks, *self._final_checks, *self._checks.values()] if not t.done()]
+        if pending:   # the proposal must include every check, even ones the goodbye did not wait for
+            await asyncio.wait(pending, timeout=10)
         try:
             lowered = await asyncio.wait_for(verify.check(self.call, self.ctx.checklist), timeout=15)
         except Exception as e:  # never lose the call over the check; the proposal notes it was not run

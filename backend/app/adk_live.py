@@ -20,7 +20,7 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from . import agent as saakshi_agent
-from . import live_config
+from . import config, live_config
 
 log = logging.getLogger("saakshi.adk")
 NS = pytypes.SimpleNamespace
@@ -129,9 +129,12 @@ class _Connect:
             state={"call_id": call["id"], "ticket": self.live_call.ticket, "checklist": self.live_call.ctx.checklist})
         run_config = RunConfig(
             streaming_mode=StreamingMode.BIDI, response_modalities=["AUDIO"],
-            input_audio_transcription=types.AudioTranscriptionConfig(),
+            input_audio_transcription=live_config.input_transcription(self.live_call.ticket),
             output_audio_transcription=types.AudioTranscriptionConfig(),
-            realtime_input_config=live_config.realtime_input())
+            realtime_input_config=live_config.realtime_input(),
+            proactivity=live_config.proactivity(),
+            # Gemini's own resumption: after a drop the session carries on with its context (ADK reconnects)
+            session_resumption=types.SessionResumptionConfig() if config.LIVE_RESUMPTION else None)
         self.session = AdkSession(runner, session, run_config)
         return self.session
 

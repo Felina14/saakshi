@@ -969,19 +969,17 @@ def test_proposal_flags_invented_numbers_and_shows_history_and_callback():
     assert commit.build_proposal(dict(call, transcript=[]), grounding.get_checklist("PHASE_FAULT", "three_phase"))["unknown_numbers"] == []
 
 
-def test_go_ahead_never_confirms_an_item_and_callback_means_call_again():
+def test_callback_time_means_call_again():
     from app import commit, grounding
-    script = [
-        [msg(heard="जी, बोलिए।"),
-         msg(tool=[("record_evidence", {"item_key": "supply_restored", "outcome": "confirmed",
-                                        "consumer_said": "जी", "summary_en": "go ahead taken as yes"})])],
-    ] + END
-    live, _ = run_call(script, ticket="TN-4460")
-    assert "supply_restored" not in live.call["evidence"] and live.call["guard"][0]["why"] == "go ahead"
     call = live_session.new_call("TN-4460", "browser")
     call.update(evidence={"supply_restored": {"outcome": "unclear"}}, callback_time={"when_en": "after 7 pm"})
     assert commit.build_proposal(call, grounding.get_checklist("NO_SUPPLY", "single_phase"))["action"] == "MARK_UNVERIFIED"
 
+
+def test_second_check_judges_hedges_go_ahead_and_greeting_replies():
+    from app import verify
+    t = verify.INSTRUCTION
+    assert "hedge" in t and "go ahead" in t and "do you have a minute" in t and "can only lower" not in t
 
 def test_second_check_lowers_unsupported_confirmations(monkeypatch):
     import asyncio
@@ -1118,21 +1116,6 @@ def test_empty_greeting_line_is_filled_in():
     assert agent[0]["text"] == prompt.greeting_text(live.ticket) and len([t for t in agent if not t["text"].strip()]) == 0
 
 
-def test_hedge_is_not_a_yes():
-    script = [
-        [msg(heard="Yes. I think so."),
-         msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
-                                        "consumer_said": "Yes", "summary_en": "hedged yes"})])],
-        [msg(audio=agent_audio(0.1), said="Is the motor running on all three phases?"), msg(turn_complete=True)],
-        [msg(heard="Yes, the motor is running on all three phases now."),
-         msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
-                                        "consumer_said": "the motor is running on all three phases", "summary_en": "clear"})])],
-    ] + END
-    live, _ = run_call(script)
-    assert live.call["guard"][0]["why"] == "hedge"
-    assert live.call["evidence"]["all_phases"]["outcome"] == "confirmed"   # the long clear answer is accepted
-
-
 def test_quote_guard_never_loops():
     from app.tools import CallContext
     ctx = CallContext(live_session.new_call("TN-4471", "browser"))
@@ -1193,13 +1176,26 @@ def test_quote_in_another_script_is_matched_to_the_latest_answer():
                                                   "consumer_said": "Power is back fully", "summary_en": "x"})
 
 
-def test_reply_to_the_greeting_is_not_evidence():
+def test_interrupted_goodbye_lets_the_consumer_finish():
+    ev = lambda k, said: ("record_evidence", {"item_key": k, "outcome": "disputed", "consumer_said": said, "summary_en": "x"})
+    script = [
+        [msg(audio=agent_audio(0.1), said="வணக்கம்"), msg(turn_complete=True)],
+        [msg(heard="சொல்லுங்க."), msg(audio=agent_audio(0.1), said="மோட்டார் ஓடுதா?"), msg(turn_complete=True)],
+        [msg(heard="இல்ல, ஓடல. தப்பான கம்பம்."),
+         msg(tool=[ev("all_phases", "இல்ல, ஓடல"), ev("fault_location_fixed", "தப்பான கம்பம்")])],
+        [msg(tool=[("submit_for_review", {"summary_en": "x", "language_used": "ta"})])],
+        [msg(audio=agent_audio(0.1), said="மன்னிக்கவும், உங்கள் புகார்"), msg(interrupted=True), msg(turn_complete=True)],
+        [msg(heard="சீக்கிரம் சரி பண்ணுவீங்களா?"),
+         msg(audio=agent_audio(0.1), said="நேரம் சொல்ல முடியாது, SMS வரும். நன்றி."), msg(turn_complete=True)],
+    ]
+    live, _ = run_call(script)
+    said = [t["text"] for t in live.call["transcript"] if t["role"] == "agent"]
+    assert any("SMS வரும்" in s for s in said)          # SAAKSHI answered before the call ended
+
+
+def test_urgent_handoff_carries_the_safety_steps():
     from app.tools import CallContext
-    ctx = CallContext(live_session.new_call("TN-4460", "browser"))
-    ctx.call["transcript"] = [{"role": "agent", "text": "क्या आपके पास एक मिनट है?"},
-                              {"role": "consumer", "text": "हां-हां, सब ठीक है।"},
-                              {"role": "agent", "text": "क्या बिजली वापस आ गई है?"},
-                              {"role": "consumer", "text": "आ गई है, पर सुबह से दो बार गई।"}]
-    r = ctx.run("record_evidence", {"item_key": "supply_restored", "outcome": "confirmed",
-                                    "consumer_said": "सब ठीक है", "summary_en": "x"})
-    assert "error" in r and ctx.call["guard"][0]["why"] == "greeting reply"
+    ctx = CallContext(live_session.new_call("TN-4471", "browser"))
+    r = ctx.run("request_human", {"reason": "sparking wire", "urgent": True, "language": "ta"})
+    assert r["steps"] and r["emergency"]["number"] == "1800-000-0199"
+    assert {l["need"] for l in ctx.call["lookups"]} == {"safety", "contacts"}
