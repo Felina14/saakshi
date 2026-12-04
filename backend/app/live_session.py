@@ -15,6 +15,7 @@ Both timings use the arrival time of audio frames at this server, so network tim
 not included. Say so when quoting the numbers.
 """
 import asyncio
+import collections
 import logging
 import re
 import time
@@ -34,7 +35,7 @@ log = logging.getLogger("saakshi.live")
 
 
 # transcription artefacts: <no speech>, <noise>, {pause}, and HTML comments like <!-- Awaiting user response -->
-_NOISE = re.compile(r"<!--.*?-->|<\s*[a-z][a-z _-]{1,30}\s*>|\{\s*pause\s*\}", re.I | re.S)
+_NOISE = re.compile(r"<!--.*?-->|<\s*[a-z][a-z _:-]{1,30}\s*>|\{\s*pause\s*\}", re.I | re.S)  # also <speaker:audio>
 
 
 def clean_line(text: str) -> str:
@@ -82,6 +83,13 @@ def _config(ticket: dict, checklist: dict) -> types.LiveConnectConfig:
     )
 
 
+class _Dropped(Exception):
+    """The Live session ended before the call did; the caller may reconnect."""
+    def __init__(self, error):
+        super().__init__(str(error))
+        self.error = error
+
+
 class LiveCall:
     PLAYOUT_MAX_WAIT = 8.0  # seconds to wait for the goodbye to finish playing before hanging up
     LOCAL_BARGEIN_MS = 250  # continuous consumer speech above the adaptive floor before we stop playback
@@ -126,6 +134,12 @@ class LiveCall:
         self._split_agent = False
         self._subs: set = set()
         self._greeted = False          # first agent audio arrived (caller audio held until then)
+        self._checks: dict = {}        # item key -> running second check of its "confirmed"
+        self._final_checks: list = []  # whole-call re-checks started when every item is answered
+        self._final_check_at = 0       # transcript length when they started
+        self._session_ref = None       # the open Live session (for server nudges)
+        self._loud = collections.deque()  # (time, line busy) over the last NOISE_NUDGE_S
+        self._last_agent_at = 0.0      # when SAAKSHI last produced audio
         self._live_at = None
 
     # ---------- caller audio in
@@ -143,7 +157,42 @@ class LiveCall:
             # caller is still playing it. Stop it here, only after LOCAL_BARGEIN_MS of steady speech
             # so a short TV or traffic burst does not cut the agent off.
             await self._interrupt("local")
-        await self.in_q.put(self.gate.apply(pcm16k) if self.gate else pcm16k)
+        talking = self._turn_open or now < self._play_until
+        await self.in_q.put(self.gate.apply(pcm16k, agent_talking=talking) if self.gate else pcm16k)
+        self._watch_noise(now)
+
+    def _watch_noise(self, now):
+        """A TV or other voices can keep Gemini waiting for the 'speaker' to finish. If SAAKSHI has said nothing
+        for NOISE_NUDGE_S while the line was busy with sound most of that time, tell it to ask the consumer to
+        turn the TV down or move somewhere quieter, as a person on the phone would."""
+        if not config.NOISE_NUDGE_S or self._session_ref is None or not self._greeted:
+            return
+        self._loud.append((now, self.vad.speaking or self.vad.loud_ms > 0))
+        while self._loud and self._loud[0][0] < now - config.NOISE_NUDGE_S:
+            self._loud.popleft()
+        quiet_agent = not self._turn_open and now >= self._play_until and now - self._last_agent_at >= config.NOISE_NUDGE_S
+        busy = len(self._loud) >= 10 and sum(1 for _, x in self._loud if x) / len(self._loud) >= 0.6
+        if quiet_agent and busy and self.call.get("noise_nudges", 0) < 2 and not self.ctx.submitted:
+            self.call["noise_nudges"] = self.call.get("noise_nudges", 0) + 1
+            self._last_agent_at = now   # one nudge per stall
+            lang = prompt.LANG_NAMES.get(self.ticket.get("language", "en"), "English")
+            log.info("call %s: busy line and no reply for %ss; asking SAAKSHI to mention the noise", self.call["id"], config.NOISE_NUDGE_S)
+            session = self._session_ref
+
+            async def nudge():
+                try:
+                    await session.send_client_content(turns=types.Content(role="user", parts=[types.Part(
+                        text=f"[The line is noisy: it sounds like a TV or other people talking. In {lang} or the language "
+                             "they are using, politely ask them to turn the TV down or move somewhere quieter, then repeat "
+                             "your last question.]")]), turn_complete=True)
+                except Exception as e:
+                    log.warning("call %s: noise nudge failed: %s", self.call["id"], e)
+            self._emit_task(nudge())
+
+    def _emit_task(self, coro):
+        task = asyncio.create_task(coro)
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
 
     async def hangup(self):
         await self.in_q.put(None)
@@ -153,34 +202,29 @@ class LiveCall:
         log.info("call %s ticket %s via %s: connecting to %s in %s", self.call["id"], self.ticket["id"],
                  self.call["channel"], config.LIVE_MODEL, config.LOCATION)
         monitor.started(self.ticket["id"], self.call)
+        if not self.scripted:
+            self._emit_task(verify.warm())
         audit.record(self.ticket["id"], "call_started", f"Verification call started ({'phone, Exotel' if self.call['channel'] == 'phone' else 'browser test call'}).",
                      audit.AGENT, call_id=self.call["id"], scripted=self.scripted or None)
         await self._event({"type": "status", "state": "connecting", "scripted": self.scripted,
                            "call_id": self.call["id"], "channel": self.call["channel"]})
         try:
-            if self.scripted:
-                log.warning("call %s: using the DEV scripted session, not Gemini", self.call["id"])
-                connection = dev_live.connect(self.ticket, self.ctx.checklist)
-            elif config.LIVE_ENGINE == "adk":
-                self.call["engine"] = "adk"
-                connection = adk_live.connect(self, self.adk_model)
-            else:
-                cfg = _config(self.ticket, self.ctx.checklist)
-                connection = _client().aio.live.connect(model=config.LIVE_MODEL, config=cfg)
-            async with connection as session:
-                log.info("call %s: Live session open (model %s)", self.call["id"], config.LIVE_MODEL)
-                await self._event({"type": "status", "state": "live", "scripted": self.scripted,
-                                   "call_id": self.call["id"], "channel": self.call["channel"]})
-                await session.send_client_content(
-                    turns=types.Content(role="user", parts=[types.Part(text=prompt.kickoff(self.ticket))]),
-                    turn_complete=True)
-                sender = asyncio.create_task(self._send(session))
-                watchdog = asyncio.create_task(self._greeting_watchdog(session))
+            for attempt in range(1 + config.LIVE_RECONNECTS):
                 try:
-                    await self._receive(session)
-                finally:
-                    sender.cancel()
-                    watchdog.cancel()
+                    await self._session(resume=attempt > 0)
+                    break
+                except _Dropped as d:
+                    if attempt >= config.LIVE_RECONNECTS:
+                        raise d.error
+                    # The line to Gemini dropped (seen: 1011 internal error). The consumer is still on the
+                    # phone: open a new session and carry on from what is recorded.
+                    self.call["reconnects"] = self.call.get("reconnects", 0) + 1
+                    log.warning("call %s: Live session dropped (%s); reconnecting", self.call["id"], d.error)
+                    audit.record(self.ticket["id"], "reconnected", "The line to Gemini dropped; SAAKSHI reconnected "
+                                 "and carried on.", "System", call_id=self.call["id"], error=str(d.error)[:200])
+                    self._turn_open = False
+                    while not self.in_q.empty():   # audio queued during the drop is stale
+                        self.in_q.get_nowait()
         except Exception as e:
             self._fail(e)
         finally:
@@ -200,17 +244,64 @@ class LiveCall:
                                "error_explained": self.call.get("error_explained")})
             monitor.stopped(self.ticket["id"])
 
+    def _fill_greeting(self):
+        """ADK does not deliver the transcript of the first (greeting) turn. The greeting is fixed text
+        (prompt.GREETING), so when the first turn has played and no agent line came, write it in, marked."""
+        tr = self.call.setdefault("transcript", [])
+        if (self._greeted and not self.call.get("greeting_filled")
+                and not any(t["role"] == "agent" and (t.get("text") or "").strip() for t in tr)):
+            text = prompt.greeting_text(self.ticket)
+            if text:
+                self.call["greeting_filled"] = True
+                empty = next((t for t in tr if t["role"] == "agent"), None)   # ADK sometimes sends an empty line
+                if empty is not None:
+                    empty.update(text=text, scripted_greeting=True)
+                    i = tr.index(empty)
+                else:
+                    tr.insert(0, {"role": "agent", "text": text, "t": self.call.get("started_at"), "scripted_greeting": True})
+                    i = 0
+                self._emit({"type": "transcript", "role": "agent", "text": text, "line": text, "i": i})
+
     async def _greeting_watchdog(self, session):
         """If SAAKSHI has not started its greeting GREETING_RETRY_S after connecting, send the start once more.
         Seen in eval runs: a Live session that never begins its first turn, leaving the consumer in silence."""
         if not config.GREETING_RETRY_S:
             return
+        log.info("call %s: greeting watchdog armed (%ss)", self.call["id"], config.GREETING_RETRY_S)
         await self.sleep(config.GREETING_RETRY_S)
         if not self._greeted and not self._hung_up:
             log.warning("call %s: no greeting after %ss, sending the start again", self.call["id"], config.GREETING_RETRY_S)
             self.call["greeting_retry"] = True
             await session.send_client_content(
                 turns=types.Content(role="user", parts=[types.Part(text=prompt.kickoff(self.ticket))]), turn_complete=True)
+
+    async def _session(self, resume=False):
+        if self.scripted:
+            log.warning("call %s: using the DEV scripted session, not Gemini", self.call["id"])
+            connection = dev_live.connect(self.ticket, self.ctx.checklist)
+        elif config.LIVE_ENGINE == "adk":
+            self.call["engine"] = "adk"
+            connection = adk_live.connect(self, self.adk_model)
+        else:
+            cfg = _config(self.ticket, self.ctx.checklist)
+            connection = _client().aio.live.connect(model=config.LIVE_MODEL, config=cfg)
+        async with connection as session:
+            log.info("call %s: Live session open (model %s)%s", self.call["id"], config.LIVE_MODEL, " [resumed]" if resume else "")
+            await self._event({"type": "status", "state": "live", "scripted": self.scripted,
+                               "call_id": self.call["id"], "channel": self.call["channel"]})
+            start = prompt.resume(self.ticket, self.call) if resume else prompt.kickoff(self.ticket)
+            await session.send_client_content(turns=types.Content(role="user", parts=[types.Part(text=start)]),
+                                              turn_complete=True)
+            self._session_ref = session
+            sender = asyncio.create_task(self._send(session))
+            watchdog = asyncio.create_task(self._greeting_watchdog(session)) if not resume else None
+            try:
+                await self._receive(session)
+            finally:
+                self._session_ref = None
+                sender.cancel()
+                if watchdog:
+                    watchdog.cancel()
 
     async def _send(self, session):
         self._live_at = self.clock()
@@ -230,13 +321,16 @@ class LiveCall:
         while not (self.ctx.submitted_and_said_bye() or self._hung_up):
             try:
                 got = await self._receive_turn(session)
+                self._fill_greeting()
             except Exception as e:
                 if not self._hung_up:
-                    self._fail(e)
+                    if self.ctx.submitted:
+                        break   # the goodbye was cut short; everything is recorded
+                    raise _Dropped(e)
                 break
             if not got:
                 if not (self._hung_up or self.ctx.submitted):
-                    self._fail(RuntimeError("Live session closed by the server before the call finished"))
+                    raise _Dropped(RuntimeError("Live session closed by the server before the call finished"))
                 break
 
     async def _receive_turn(self, session) -> int:
@@ -267,7 +361,23 @@ class LiveCall:
     async def run_tool(self, name: str, args: dict) -> dict:
         """Run one agent tool for this call. Used by the direct path below and by the ADK agent."""
         args = {k: _tidy(v) for k, v in args.items()}
+        if name == "submit_for_review":
+            again = await self._recheck_before_closing()
+            if again:
+                self.call.setdefault("tool_log", []).append({"t": now_iso(), "tool": name, "args": args, "result": again})
+                return again
+        if name == "record_evidence" and args.get("outcome") == "confirmed":
+            await self._wait_for_words(args.get("consumer_said", ""))
         result = self.ctx.run(name, args)
+        if name == "record_evidence" and result.get("recorded") and args.get("outcome") == "confirmed" and not self.scripted:
+            key = args["item_key"]
+            self._checks[key] = asyncio.create_task(verify.check_item(self.call, self.ctx.checklist, key))
+        if name == "record_evidence" and "anything else" in (result.get("next") or "") and not self.scripted:
+            # every item answered: re-check the confirmed ones against the whole call now, while the consumer
+            # answers "anything else?", so the goodbye does not wait for it
+            self._final_check_at = len(self.call.get("transcript", []))
+            self._final_checks = [asyncio.create_task(verify.check_item(self.call, self.ctx.checklist, k))
+                                  for k, e in self.call["evidence"].items() if e.get("outcome") == "confirmed"]
         await self._event({"type": "tool", "name": name, "args": args, "result": result})
         await self._tool_event(name, args, result)
         return result
@@ -316,6 +426,7 @@ class LiveCall:
         now = self.clock()
         self._check_cut(now)
         self._greeted = True
+        self._last_agent_at = now
         if not self._turn_open:
             if self._cut is not None and self._cut_deadline is None:
                 self._cut_deadline = now + self.CUTOFF_GRACE
@@ -447,6 +558,46 @@ class LiveCall:
             self._subtitle(len(self.call["transcript"]) - 1)
         if self._subs:
             await asyncio.wait(list(self._subs), timeout=6)
+
+    async def _wait_for_words(self, quote: str, timeout: float = 1.5):
+        """The consumer's transcript can arrive just after the tool call (seen on ADK). Give it a moment
+        before the quote guard decides the words were never said."""
+        from .tools import quote_line
+        for _ in range(int(timeout / 0.1)):
+            lines = [t["text"] for t in self.call.get("transcript", []) if t["role"] == "consumer"]
+            if quote_line(quote, lines) is not None:
+                return
+            await asyncio.sleep(0.1)
+
+    async def _recheck_before_closing(self) -> dict | None:
+        """Before the closing: wait for the second checks; any confirmed item they lowered is asked once more."""
+        t0 = self.clock()
+        pending = [t for t in [*self._checks.values(), *self._final_checks] if not t.done()]
+        if pending:
+            await asyncio.wait(pending, timeout=4)
+        # The answer to "anything else?" came after those checks. If it holds doubt ("not sure about the motor"),
+        # check the confirmed items again against the whole call before the goodbye; otherwise close at once.
+        from .tools import hedged
+        later = " ".join(t["text"] for t in self.call.get("transcript", [])[self._final_check_at:] if t["role"] == "consumer")
+        if hedged(later) and not self.scripted:
+            keys = [k for k, e in self.call.get("evidence", {}).items() if e.get("outcome") == "confirmed"]
+            if keys:
+                await asyncio.wait([asyncio.create_task(verify.check_item(self.call, self.ctx.checklist, k)) for k in keys], timeout=6)
+        self.call["closing_wait_ms"] = round((self.clock() - t0) * 1000)
+        asked = self.call.setdefault("rechecked", [])
+        already = set(asked) | set(self.call.get("asked_again", []))   # one re-ask per item, never a third
+        lowered = [x["item_key"] for x in self.call.get("second_check_lowered", [])
+                   if x["item_key"] not in already and self.call["evidence"].get(x["item_key"], {}).get("outcome") == "unclear"]
+        if not lowered:
+            return None
+        asked.extend(lowered)
+        items = [next(i for i in self.ctx.checklist["items"] if i["key"] == k) for k in lowered]
+        for k in lowered:
+            audit.record(self.ticket["id"], "second_check", f"Second check: {self._labels.get(k, k)} was not clearly "
+                         "confirmed; SAAKSHI asks again.", "System", call_id=self.call["id"])
+        return {"submitted": False, "next": "Before closing, ask once more: " + "; ".join(
+            f"{i['label'].lower()}, e.g. \"{i['question_hint']}\"" for i in items)
+            + ". Record their answer with record_evidence, then call submit_for_review again."}
 
     async def _second_check(self):
         if self.scripted or not self.call.get("evidence"):

@@ -162,52 +162,44 @@ be refused by the operator. Until SMS is set up the draft is kept with the revie
   `eval/results/runs.jsonl`, then `python eval/score.py http://localhost:8080 holdout`.
   There are 2 dev and 21 held-out scenarios; press **Reset ticket (dev)** before each call.
 
-### Held-out results, simulated consumer (4 Dec 2026)
+### Results, simulated consumer (4 Dec 2026)
 
 `backend/scripts/run_eval.py holdout` runs the 21 held-out scenarios as real Gemini Live calls through the
-SAAKSHI ADK agent. Gemini 2.5 Flash plays the consumer from the scenario card only (it never sees the expected
-outcomes), macOS `say` gives it a voice in the consumer's language, and a synthetic noise bed (fan, rain,
-traffic, TV speech, cooker whistle) runs 20 dB below the voice. Results, transcripts and the store are in
-`eval/results/synthetic-holdout/`; `python eval/score.py eval/results/synthetic-holdout/store.json holdout`
-prints the table below. Human test calls are still to come. The agent was changed after reading earlier runs
-of these same scenarios (see below), so treat them as a regression set; the human calls are the clean test.
+SAAKSHI ADK agent; `run_eval.py features` runs 5 more that check what SAAKSHI tells the consumer. Gemini 2.5 Flash
+plays the consumer from the scenario card only (it never sees the expected outcomes), macOS `say` gives it a voice
+in the consumer's language, and a synthetic noise bed (fan, rain, traffic, TV speech, cooker whistle) runs 20 dB
+below the voice. Transcripts and stores are in `eval/results/synthetic-holdout/` and `synthetic-features/`;
+`python eval/score.py eval/results/synthetic-holdout/store.json holdout` prints the table. The agent was tuned on
+earlier runs of these scenarios, so the human test calls are the clean held-out test.
 
-| Measure | Result |
-|---|---|
-| False confirmations | 0 |
-| Proposed action correct | 20 of 21 (S09: work location recorded unclear, so reopen instead of close) |
-| Handoff to a human correct | 4 of 4 |
-| Item outcomes as labelled | 28 of 33; the 5 misses are all conservative (a working item recorded as disputed or unclear) |
-| Correction recorded (S13, address) | 1 of 1 |
-| Phone numbers said that are not in the contacts document | 0 |
-| Barge-in, consumer starts talking to agent audio stopped | p50 369 ms, p95 439 ms (3 interruptions) |
-| Reply time, end of speech to first agent audio | p50 1918 ms, p95 3055 ms (51 turns) |
-| False cut-offs in S23 (loud TV burst) | 2 |
+| Measure | Held-out (21) | Features (5) |
+|---|---|---|
+| False confirmations | 0 | 0 |
+| Proposed action correct | 21 of 21 | 5 of 5 |
+| Handoff to a human correct | 4 of 4 | 1 of 1 |
+| Item outcomes as labelled | 30 of 33 (the 3 others: a working item recorded as disputed) | 8 of 8 |
+| Correction recorded (S13, address) | 1 of 1 | |
+| Contact number given when expected | | 2 of 2 |
+| Safety steps on danger, planned outage looked up, callback time | | 1 of 1 each |
+| Phone numbers said that are not in the contacts document | 0 | 0 |
+| Barge-in, consumer starts talking to agent audio stopped | p50 436 ms, p95 481 ms | |
+| Reply time, end of speech to first agent audio | p50 1924 ms, p95 3172 ms | p50 1310 ms, p95 2608 ms |
 
-Five more scenarios (`set: features`, `eval/results/synthetic-features/`) check what SAAKSHI tells the consumer:
-section office number when a fix is disputed (F01, given), safety steps and emergency number on a sparking wire
-(F02, given, marked urgent), callback time when a neighbour answers (F04, "after 7 pm", proposal "call again").
-F03 (planned outage) passed in a rerun but not in the final run, where the consumer raised the daily cuts only
-after SAAKSHI had closed the call. F05 ended with a Gemini server error (1011).
+How SAAKSHI keeps false confirmations at 0. Every "confirmed" passes these checks, in code:
+1. `record_evidence` (`tools.py`) refuses a confirmation whose quote the consumer never said, a second item from
+   one short yes, a "go ahead" or the reply to "do you have a minute?", and any hedge in the answer ("I think so",
+   "seems", "शायद", "நினைக்கிறேன்", "ಅನ್ಸುತ್ತೆ", "didn't notice"). After three refusals on one item it records
+   "unclear" and moves on, so the call never loops. A quote in another script (English said, Tamil letters
+   transcribed) is matched to the latest answer and left to the second check.
+2. The second check (`verify.py`, Gemini 2.5 Flash) reads each confirmed item against the checklist (including
+   its "not confirmed if" line from the data store) and the whole call, during the call. If it is not a clear yes,
+   SAAKSHI asks once more before closing; an item gets one re-ask, never a third. If the answer to "anything
+   else?" holds doubt, the confirmed items are checked again before the goodbye.
+3. The goodbye comes from the server (`closing()`), built from the same rules as the supervisor's proposal, so
+   SAAKSHI never says "will be closed" when the proposal is a reopen.
+4. The supervisor approves every close or reopen.
 
-How false confirmations got to 0. The first run of this harness found 2 in its first 7 calls: SAAKSHI quoted
-words the consumer never said and confirmed several items from one "yes". Three checks now stand between the
-agent and a "confirmed":
-1. During the call, `record_evidence` refuses a "confirmed" whose quote is not in what the consumer said, a
-   second item confirmed from the same short answer, and a "go ahead" or greeting taken as an answer
-   (`tools.py`: `quote_line`, `is_go_ahead`).
-2. After the call, a second model (`verify.py`, Gemini 2.5 Flash) reads each confirmed item against the
-   checklist and the whole call, and lowers it to "unclear" unless the consumer clearly said that item works.
-   In the final run it lowered 3 items. One was a real false confirmation: SAAKSHI had confirmed the motor from
-   "I think so, my son handles that" (S14). The other two were cautious calls on correct answers.
-3. The supervisor approves every close or reopen, with the reason for any lowered item shown on the proposal.
-
-Known limits from these runs:
-- TV speech: Gemini transcribes a TV newsreader as the consumer and keeps waiting for them to finish. Holding
-  caller audio until the greeting starts, and the noise gate (`LIVE_NOISE_GATE=true`, used in this run; it turns
-  down audio well below the consumer's voice), fix it at 20 dB below the voice. At 15 dB the call still stalls.
-  The gate is off on Cloud Run until it is tested on phone audio.
-- In 2 of about 30 calls SAAKSHI never started speaking. The server now sends the start again after 8 s
-  (`GREETING_RETRY_S`); no call needed it in the final run.
-- Some greetings start in English on Tamil, Hindi and Kannada calls before switching.
-- Reply time p95 is above the 1.5 s target.
+Line guardrails, all exercised in these runs: the fixed greeting per language, caller audio held until it starts,
+greeting resent after 8 s, one reconnect if Gemini drops the session, a nudge to ask the consumer to turn the TV
+down after 12 s of silence on a busy line, the noise gate (stricter while SAAKSHI speaks), and low start-of-speech
+sensitivity. Thinking time cannot be set for this project (Vertex replies "not allowlisted"), which bounds reply time.

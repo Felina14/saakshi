@@ -1,34 +1,80 @@
 {
   "doc_id": "tnpdcl-completion-checklists",
-  "version": "v1",
+  "version": "v2",
   "types": {
     "NO_SUPPLY": {
       "label": "No power supply",
       "items": [
-        {"key": "supply_restored", "question_hint": "Is power back in the house?", "label": "Supply restored to the premises"},
-        {"key": "all_phases", "question_hint": "Are heavy loads like the motor or AC running? Are all three phases coming?", "label": "All three phases restored", "applies_if": "three_phase"},
-        {"key": "voltage_ok", "question_hint": "Are lights and fans running at normal brightness and speed?", "label": "Voltage normal"}
+        {
+          "key": "supply_restored",
+          "question_hint": "Is power back in the house?",
+          "label": "Supply restored to the premises",
+          "not_confirmed_if": "power went off again after the repair, or keeps going off"
+        },
+        {
+          "key": "all_phases",
+          "question_hint": "Are heavy loads like the motor or AC running? Are all three phases coming?",
+          "label": "All three phases restored",
+          "applies_if": "three_phase",
+          "not_confirmed_if": "the motor or AC does not run, or a phase is still missing"
+        },
+        {
+          "key": "voltage_ok",
+          "question_hint": "Are lights and fans running at normal brightness and speed?",
+          "label": "Voltage normal",
+          "not_confirmed_if": "lights are dim, fans slow, or appliances trip"
+        }
       ]
     },
     "PHASE_FAULT": {
       "label": "Single-phase or phase missing",
       "items": [
-        {"key": "all_phases", "question_hint": "Is the motor or AC running now? Are all three phases coming?", "label": "All three phases restored"},
-        {"key": "fault_location_fixed", "question_hint": "Was the work done at the right pole or service wire?", "label": "Fault fixed at the reported location"}
+        {
+          "key": "all_phases",
+          "question_hint": "Is the motor or AC running now? Are all three phases coming?",
+          "label": "All three phases restored",
+          "not_confirmed_if": "the motor or AC does not run, or a phase is still missing"
+        },
+        {
+          "key": "fault_location_fixed",
+          "question_hint": "Was the work done at the right pole or service wire?",
+          "label": "Fault fixed at the reported location",
+          "not_confirmed_if": "the work was done at a different pole or wire"
+        }
       ]
     },
     "METER_FAULT": {
       "label": "Meter not working or burnt",
       "items": [
-        {"key": "meter_replaced", "question_hint": "Was the meter replaced or repaired?", "label": "Meter replaced or repaired"},
-        {"key": "meter_sealed", "question_hint": "Did the lineman seal the meter box?", "label": "Meter sealed"},
-        {"key": "supply_restored", "question_hint": "Is power back after the meter work?", "label": "Supply restored"}
+        {
+          "key": "meter_replaced",
+          "question_hint": "Was the meter replaced or repaired?",
+          "label": "Meter replaced or repaired",
+          "not_confirmed_if": "the old meter is still there or the new one does not work"
+        },
+        {
+          "key": "meter_sealed",
+          "question_hint": "Did the lineman seal the meter box?",
+          "label": "Meter sealed",
+          "not_confirmed_if": "the meter box is open or the cover is hanging"
+        },
+        {
+          "key": "supply_restored",
+          "question_hint": "Is power back after the meter work?",
+          "label": "Supply restored",
+          "not_confirmed_if": "power went off again after the repair, or keeps going off"
+        }
       ]
     },
     "STREET_LIGHT": {
       "label": "Street light not working",
       "items": [
-        {"key": "light_on", "question_hint": "Is the street light on at night now?", "label": "Street light working"}
+        {
+          "key": "light_on",
+          "question_hint": "Is the street light on at night now?",
+          "label": "Street light working",
+          "not_confirmed_if": "the light flickers, goes off after a while, or is not on every night"
+        }
       ]
     }
   }

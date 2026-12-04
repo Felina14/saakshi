@@ -5,7 +5,7 @@
  "calls": [
   {
    "scenario": "F01",
-   "call_id": "call-f74349851a",
+   "call_id": "call-e900a09693",
    "expected": {
     "all_phases": "disputed",
     "fault_location_fixed": "confirmed"
@@ -20,20 +20,21 @@
    "error": null,
    "contacts_given": true,
    "lookups": [
+    "contact",
     "contact"
    ],
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1139,
-    2270,
-    2587
+    2072,
+    2082,
+    2607
    ],
    "bargein_ms": []
   },
   {
    "scenario": "F02",
-   "call_id": "call-077fafd6b7",
+   "call_id": "call-ece0824e4b",
    "expected": {},
    "got": {},
    "expected_action": "URGENT_HUMAN",
@@ -48,14 +49,25 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1699,
-    1293
+    2482,
+    1309,
+    1280,
+    1304,
+    1206,
+    1172,
+    1127,
+    1253,
+    1218,
+    1370,
+    1220,
+    1210,
+    1306
    ],
    "bargein_ms": []
   },
   {
    "scenario": "F03",
-   "call_id": "call-975335bbcd",
+   "call_id": "call-e8dd8f491a",
    "expected": {
     "supply_restored": "confirmed",
     "all_phases": "confirmed",
@@ -71,18 +83,23 @@
    "false_confirmations": [],
    "error": null,
    "contacts_given": false,
-   "lookups": [],
+   "lookups": [
+    "outage"
+   ],
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1200,
-    2895
+    2056,
+    2608,
+    2312,
+    1310,
+    1218
    ],
    "bargein_ms": []
   },
   {
    "scenario": "F04",
-   "call_id": "call-ff5f2330b6",
+   "call_id": "call-66d3935eb9",
    "expected": {},
    "got": {},
    "expected_action": "MARK_UNVERIFIED",
@@ -92,21 +109,17 @@
    "contacts_given": false,
    "lookups": [],
    "callback_time": {
-    "when_en": "after 7 pm",
-    "consumer_said": "वे शाम 7:00 बजे के बाद घर पर होंगे।",
-    "t": "2026-12-03T19:51:03.615020+00:00"
+    "when_en": "after 7 PM today",
+    "consumer_said": "घर के मालिक काम पर गए हैं। वो 7:00 बजे के बाद आएंगे।",
+    "t": "2026-12-04T14:46:33.668879+00:00"
    },
    "unknown_numbers": [],
-   "reply_ms": [
-    3,
-    1305,
-    2981
-   ],
+   "reply_ms": [],
    "bargein_ms": []
   },
   {
    "scenario": "F05",
-   "call_id": "call-7155f0851c",
+   "call_id": "call-838c9b7703",
    "expected": {
     "meter_replaced": "confirmed",
     "meter_sealed": "confirmed",
@@ -114,20 +127,24 @@
    },
    "got": {
     "meter_replaced": "confirmed",
-    "meter_sealed": "confirmed"
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
    },
    "expected_action": "CLOSE",
-   "action": "MARK_UNVERIFIED",
+   "action": "CLOSE",
    "false_confirmations": [],
-   "error": "ConnectionClosedError: received 1011 (internal error) The service is temporarily overloaded. Please reconnect and try again.; then sent 1011 (internal error) The service is temporarily overloaded. Please reconnect and try again.",
-   "contacts_given": false,
-   "lookups": [],
+   "error": null,
+   "contacts_given": true,
+   "lookups": [
+    "contact"
+   ],
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    3055,
-    1827,
-    1725
+    3144,
+    1717,
+    1802,
+    1858
    ],
    "bargein_ms": []
   }

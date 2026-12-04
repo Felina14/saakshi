@@ -58,7 +58,7 @@ def _search(query: str) -> list[dict]:
     from google.cloud import discoveryengine_v1 as de
 
     global _client
-    _client = _client or de.SearchServiceClient()
+    _client = _client or de.SearchServiceClient(transport="rest")  # REST, not gRPC: no fork deadlocks, no stuck channel
     client = _client
     req = de.SearchRequest(serving_config=config.SEARCH_SERVING_CONFIG, query=query, page_size=5)
     return [dict(r.document.struct_data or {}) for r in client.search(req, timeout=4).results]

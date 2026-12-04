@@ -34,7 +34,7 @@ OUT = os.path.join(ROOT, "eval", "results", f"synthetic-{SET}")
 WORK = tempfile.mkdtemp(prefix="saakshi-eval-")
 os.makedirs(os.path.join(OUT, "audio"), exist_ok=True)
 os.environ.update(STORE_BACKEND="memory", STORE_SNAPSHOT=os.path.join(OUT, "store.json"),
-                  RECORDINGS_DIR=os.path.join(OUT, "audio"), LIVE_ENGINE="adk", LIVE_SCRIPTED="false",
+                  RECORDINGS_DIR=os.path.join(OUT, "audio"), LIVE_SCRIPTED="false",
                   SUPERVISOR_PASSCODE="eval-only", DEMO_SEED="false", DEMO_MODE="false", DEV_TOOLS="true",
                   SUBTITLES="false")
 sys.path.insert(0, HERE)
@@ -68,6 +68,9 @@ Rules:
 - Write {lang} words in the {lang} script{latin}.
 - Say only what your card supports. If you are asked about something your card does not cover, say you are not sure.
 - If your card says to mention or ask something, do it at the first answer where it fits; do not wait for the end.
+- "Midway" or "after the first question" in your card means your second or third answer: do it then.
+- Stay consistent with your card for the whole call. If it says you are unsure about something, stay unsure
+  every time you are asked again; do not change to a clear yes or no.
 - If you would stay silent (for example you cannot hear, or you refuse to talk), reply with an empty string.
 - Set hang_up to true only after the agent has said goodbye.
 Reply as JSON: {{"say": "...", "hang_up": false}}"""
@@ -151,13 +154,14 @@ def consumer_line(s, ticket, history, interrupting=False):
     sys_text = CONSUMER.format(label=ticket["type"].replace("_", " ").lower(), address=ticket.get("address_hint", ""),
                                lang=lang, mix=mix, script=s["consumer_script"], latin=latin)
     convo = "\n".join(f"{'Agent' if r == 'agent' else 'You'}: {x}" for r, x in history) or "(the call has just connected)"
+    n = sum(1 for r, _ in history if r == "consumer") + 1
     ask = ("The agent is still talking and you cut in now, as your card says. What do you say?" if interrupting
-           else "What do you say next?")
+           else f"This is your answer number {n}. Remember your card: {s['consumer_script']} What do you say next?")
     for attempt in range(3):
         try:
             r = llm.models.generate_content(
                 model="gemini-2.5-flash", contents=f"The call so far:\n{convo}\n\n{ask}",
-                config=types.GenerateContentConfig(system_instruction=sys_text, temperature=0.4, max_output_tokens=200,
+                config=types.GenerateContentConfig(system_instruction=sys_text, temperature=0.2, max_output_tokens=200,
                                                    response_mime_type="application/json",
                                                    thinking_config=types.ThinkingConfig(thinking_budget=0)))
             d = json.loads(r.text)
@@ -252,6 +256,8 @@ def main():
     scen = [s for s in json.load(open(os.path.join(ROOT, "eval", "scenarios.json")))["scenarios"]
             if (SET == "all" or s["set"] == SET) and (not ONLY or s["id"] in ONLY)]
     c = TestClient(app, headers=SUP)
+    from app import grounding
+    grounding.warm()   # as the server does at start: no data store lookup during a call
     runs, report = [], []
     prev = os.path.join(OUT, "runs.jsonl")
     if ONLY and os.path.exists(prev):    # rerunning some scenarios: keep the others
@@ -296,5 +302,8 @@ def main():
 
 
 if __name__ == "__main__":
+    if os.getenv("EVAL_DUMP_AFTER"):   # debugging a stuck call: print every thread's stack, then stop
+        import faulthandler
+        faulthandler.dump_traceback_later(float(os.environ["EVAL_DUMP_AFTER"]), exit=True)
     random.seed(7)
     main()

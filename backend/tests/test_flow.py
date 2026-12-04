@@ -124,6 +124,8 @@ def fresh(monkeypatch, tmp_path):
     def connect(**kw):
         if "error" in SESSION:
             raise SESSION["error"]
+        if SESSION.get("queue"):            # several sessions in a row (reconnect tests)
+            return FakeConnect(SESSION["queue"].pop(0))
         return FakeConnect(SESSION["session"])
     fake = pytypes.SimpleNamespace(aio=pytypes.SimpleNamespace(live=pytypes.SimpleNamespace(connect=connect)))
     monkeypatch.setattr(live_session, "_client", lambda: fake)
@@ -425,6 +427,7 @@ def test_memory_store_snapshot_survives_restart(tmp_path):
 def test_asks_for_a_person_proposes_callback_and_keeps_ticket_open():
     script = [
         [msg(audio=agent_audio(0.1), said="வணக்கம்"), msg(turn_complete=True)],
+        [msg(heard="சொல்லுங்க."), msg(audio=agent_audio(0.1), said="மோட்டார் ஓடுதா?"), msg(turn_complete=True)],
         [msg(heard="ஆமா, மோட்டார் ஓடுது."),
          msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
                                         "consumer_said": "மோட்டார் ஓடுது", "summary_en": "Motor runs on all phases"})])],
@@ -999,3 +1002,204 @@ def test_second_check_lowers_unsupported_confirmations(monkeypatch):
     assert [c["item_key"] for c in changed] == ["voltage_ok"]
     assert call["evidence"]["voltage_ok"]["outcome"] == "unclear" and call["evidence"]["supply_restored"]["outcome"] == "confirmed"
     assert "क्या सारे उपकरण" in asked[1]   # the model sees the question the consumer was answering
+
+
+def test_server_drives_the_call_and_the_closing_matches_the_proposal():
+    from app import prompt
+    from app.tools import CallContext
+    ctx = CallContext(live_session.new_call("TN-4484", "browser"))      # PHASE_FAULT, Adyar
+    ctx.call["transcript"] = [{"role": "agent", "text": "क्या मोटर चल रही है?"},
+                              {"role": "consumer", "text": "नहीं, एक फेज़ अभी भी नहीं आ रहा।"},
+                              {"role": "agent", "text": "क्या सही खंभे पर काम हुआ?"},
+                              {"role": "consumer", "text": "पता नहीं।"}]
+    r = ctx.run("record_evidence", {"item_key": "all_phases", "outcome": "disputed",
+                                    "consumer_said": "एक फेज़ अभी भी नहीं आ रहा", "summary_en": "one phase missing"})
+    assert r["next"].startswith("Ask about fault fixed at the reported location")
+    r = ctx.run("record_evidence", {"item_key": "fault_location_fixed", "outcome": "unclear",
+                                    "consumer_said": "पता नहीं", "summary_en": "does not know"})
+    assert r["next"].startswith("Ask once more")
+    r = ctx.run("record_evidence", {"item_key": "fault_location_fixed", "outcome": "unclear",
+                                    "consumer_said": "पता नहीं", "summary_en": "still does not know"})
+    assert "anything else" in r["next"]
+    done = ctx.run("submit_for_review", {"summary_en": "x", "language_used": "hi"})
+    assert "044-0000-1002" in done["say"] and "go back to the team" in done["say"] and ctx.call["contacts_given"]
+    assert "word for word" in prompt.kickoff({"id": "TN-4484", "language": "hi"}) and "TN-4484" in prompt.kickoff({"id": "TN-4484", "language": "hi"})
+    assert len(prompt.system_instruction(ctx.store.get_ticket("TN-4484"), ctx.checklist).split()) < 450
+
+
+def test_second_check_during_the_call_makes_saakshi_ask_again(monkeypatch):
+    from app import config, verify
+    monkeypatch.setattr(config, "VERIFY_CONFIRMATIONS", True)
+    verdicts = iter(["unsure", "yes"])
+
+    async def fake(contents):
+        return {"verdict": next(verdicts), "why": "answer was about appliances, not brightness"}
+    monkeypatch.setattr(verify, "ask", fake)
+    ev = lambda said: ("record_evidence", {"item_key": "voltage_ok", "outcome": "confirmed", "consumer_said": said, "summary_en": "ok"})
+    script = [
+        [msg(heard="हाँ, बिजली आ गई है।"), msg(tool=[("record_evidence", {"item_key": "supply_restored", "outcome": "disputed",
+                                                                         "consumer_said": "बिजली आ गई", "summary_en": "x"})])],
+        [msg(audio=agent_audio(0.1), said="लाइट और पंखे?"), msg(turn_complete=True)],
+        [msg(heard="हाँ, उपकरण चल रहे हैं।"), msg(tool=[ev("उपकरण चल रहे हैं")])],
+        [msg(tool=[("submit_for_review", {"summary_en": "first try", "language_used": "hi"})])],
+        [msg(heard="हाँ, लाइट और पंखे बिल्कुल ठीक हैं।"), msg(tool=[ev("लाइट और पंखे बिल्कुल ठीक हैं")])],
+    ] + END
+    live, _ = run_call(script, ticket="TN-4460")
+    first_submit = [x for x in live.call["tool_log"] if x["tool"] == "submit_for_review"][0]
+    assert first_submit["result"]["submitted"] is False and "ask once more" in first_submit["result"]["next"]
+    assert live.call["rechecked"] == ["voltage_ok"] and live.call["submitted"]
+    assert live.call["evidence"]["voltage_ok"]["outcome"] == "confirmed"   # the clear second answer
+
+
+
+def test_dropped_gemini_session_reconnects_and_the_call_carries_on():
+    class Recording(FakeSession):
+        sent = []
+        async def send_client_content(self, **kw):
+            Recording.sent.append(kw["turns"].parts[0].text)
+
+    async def drop(live):
+        raise ConnectionError("received 1011 (internal error)")
+    live = live_session.LiveCall("TN-4471", "browser", Sink())
+
+    async def no_sleep(s): pass
+    live.sleep = no_sleep
+    first = Recording([[msg(heard="ஆமா, மோட்டார் ஓடுது."),
+                        msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
+                                                       "consumer_said": "மோட்டார் ஓடுது", "summary_en": "motor runs"})]),
+                        drop]], live)
+    second = Recording([[msg(heard="ஆமா, சரியான கம்பம் தான்."),
+                         msg(tool=[("record_evidence", {"item_key": "fault_location_fixed", "outcome": "confirmed",
+                                                        "consumer_said": "சரியான கம்பம் தான்", "summary_en": "right pole"})])]] + END, live)
+    SESSION["queue"] = [first, second]
+    asyncio.run(live.run())
+    c = live.call
+    assert c["reconnects"] == 1 and not c.get("error") and c["submitted"]
+    assert set(c["evidence"]) == {"all_phases", "fault_location_fixed"}
+    assert "line dropped" in Recording.sent[-1] and "all_phases: confirmed" in Recording.sent[-1]
+    assert store.get_store().get_review(c["review_id"])["proposal"]["action"] == "CLOSE"
+
+
+def test_silent_start_gets_the_greeting_sent_again():
+    class Recording(FakeSession):
+        sent = []
+        async def send_client_content(self, **kw):
+            Recording.sent.append(kw["turns"].parts[0].text)
+
+    async def wait_for_watchdog(live):
+        for _ in range(20):
+            await asyncio.sleep(0)
+    live = live_session.LiveCall("TN-4471", "browser", Sink())
+
+    async def no_sleep(s): pass
+    live.sleep = no_sleep       # the 8 s watchdog fires at once
+    SESSION["session"] = Recording([[wait_for_watchdog, msg(audio=agent_audio(0.1), said="வணக்கம்"),
+                                     msg(turn_complete=True)]] + END, live)
+    asyncio.run(live.run())
+    assert live.call["greeting_retry"] and len([t for t in Recording.sent if "Call connected" in t]) == 2
+
+
+def test_greeting_line_is_filled_in_when_the_engine_sends_no_transcript():
+    from app import prompt
+    script = [[msg(audio=agent_audio(0.2)), msg(turn_complete=True)],
+              [msg(heard="ஆமா, பேசலாம்."), msg(audio=agent_audio(0.1), said="மோட்டார் ஓடுதா?"), msg(turn_complete=True)]] + END
+    live, _ = run_call(script)
+    first = live.call["transcript"][0]
+    assert first["role"] == "agent" and first.get("scripted_greeting") and first["text"] == prompt.greeting_text(live.ticket)
+    assert [t["role"] for t in live.call["transcript"][:3]] == ["agent", "consumer", "agent"]
+
+
+def test_empty_greeting_line_is_filled_in():
+    from app import prompt
+    script = [[msg(audio=agent_audio(0.2), said=" "), msg(turn_complete=True)],
+              [msg(heard="ஆமா."), msg(audio=agent_audio(0.1), said="மோட்டார் ஓடுதா?"), msg(turn_complete=True)]] + END
+    live, _ = run_call(script)
+    agent = [t for t in live.call["transcript"] if t["role"] == "agent"]
+    assert agent[0]["text"] == prompt.greeting_text(live.ticket) and len([t for t in agent if not t["text"].strip()]) == 0
+
+
+def test_hedge_is_not_a_yes():
+    script = [
+        [msg(heard="Yes. I think so."),
+         msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
+                                        "consumer_said": "Yes", "summary_en": "hedged yes"})])],
+        [msg(audio=agent_audio(0.1), said="Is the motor running on all three phases?"), msg(turn_complete=True)],
+        [msg(heard="Yes, the motor is running on all three phases now."),
+         msg(tool=[("record_evidence", {"item_key": "all_phases", "outcome": "confirmed",
+                                        "consumer_said": "the motor is running on all three phases", "summary_en": "clear"})])],
+    ] + END
+    live, _ = run_call(script)
+    assert live.call["guard"][0]["why"] == "hedge"
+    assert live.call["evidence"]["all_phases"]["outcome"] == "confirmed"   # the long clear answer is accepted
+
+
+def test_quote_guard_never_loops():
+    from app.tools import CallContext
+    ctx = CallContext(live_session.new_call("TN-4471", "browser"))
+    ctx.call["transcript"] = [{"role": "consumer", "text": "சரி."}]
+    args = {"item_key": "all_phases", "outcome": "confirmed", "consumer_said": "மோட்டார் நல்லா ஓடுது", "summary_en": "x"}
+    assert "error" in ctx.run("record_evidence", args) and "error" in ctx.run("record_evidence", args)
+    third = ctx.run("record_evidence", args)
+    assert third["outcome"] == "unclear" and ctx.call["evidence"]["all_phases"]["outcome"] == "unclear"
+
+
+def test_submit_waits_for_unanswered_items_once():
+    from app.tools import CallContext
+    ctx = CallContext(live_session.new_call("TN-4478", "browser"))        # METER_FAULT: 3 items
+    ctx.call["transcript"] = [{"role": "agent", "text": "Was the meter replaced?"},
+                              {"role": "consumer", "text": "Yes, the meter was replaced and power is fine."}]
+    ctx.run("record_evidence", {"item_key": "meter_replaced", "outcome": "confirmed",
+                                "consumer_said": "the meter was replaced", "summary_en": "replaced"})
+    first = ctx.run("submit_for_review", {"summary_en": "x", "language_used": "en"})
+    assert first["submitted"] is False and "meter sealed" in first["next"] and "supply restored" in first["next"]
+    second = ctx.run("submit_for_review", {"summary_en": "x", "language_used": "en"})
+    assert second["submitted"] is True    # asked once; the proposal shows what is still open
+
+
+def test_doubt_after_anything_else_triggers_a_recheck(monkeypatch):
+    from app import config, verify
+    monkeypatch.setattr(config, "VERIFY_CONFIRMATIONS", True)
+    seen = []
+
+    async def fake(contents):
+        seen.append(contents)
+        return {"verdict": "unsure" if "not sure about the motor" in contents else "yes", "why": "unsure about the motor"}
+    monkeypatch.setattr(verify, "ask", fake)
+    rec = lambda k, said: ("record_evidence", {"item_key": k, "outcome": "confirmed", "consumer_said": said, "summary_en": "x"})
+    script = [
+        [msg(heard="Yes, the motor runs now."), msg(tool=[rec("all_phases", "the motor runs now")])],
+        [msg(audio=agent_audio(0.1), said="Right pole?"), msg(turn_complete=True)],
+        [msg(heard="Yes, the right pole."), msg(tool=[rec("fault_location_fixed", "the right pole")])],
+        [msg(audio=agent_audio(0.1), said="Anything else?"), msg(turn_complete=True)],
+        [msg(heard="I think so. I am not sure about the motor."),
+         msg(tool=[("submit_for_review", {"summary_en": "x", "language_used": "en"})])],
+    ] + END
+    live, _ = run_call(script)
+    first = [x for x in live.call["tool_log"] if x["tool"] == "submit_for_review"][0]["result"]
+    assert first["submitted"] is False and "all three phases" in first["next"]
+
+
+def test_quote_in_another_script_is_matched_to_the_latest_answer():
+    from app.tools import CallContext
+    ctx = CallContext(live_session.new_call("TN-4487", "browser"))
+    ctx.call["transcript"] = [{"role": "agent", "text": "Lights and fans normal?"},
+                              {"role": "consumer", "text": "எஸ். லைட்ஸ் அண்ட் ஃபேன்ஸ் ஆர் நார்மல்."}]
+    r = ctx.run("record_evidence", {"item_key": "voltage_ok", "outcome": "confirmed",
+                                    "consumer_said": "Yes, lights and fans are normal", "summary_en": "normal"})
+    assert r["recorded"] == "voltage_ok" and ctx.call["script_mismatch"] == ["voltage_ok"]
+    # an invented English quote against an English transcript is still refused
+    ctx.call["transcript"].append({"role": "consumer", "text": "Okay."})
+    assert "error" in ctx.run("record_evidence", {"item_key": "supply_restored", "outcome": "confirmed",
+                                                  "consumer_said": "Power is back fully", "summary_en": "x"})
+
+
+def test_reply_to_the_greeting_is_not_evidence():
+    from app.tools import CallContext
+    ctx = CallContext(live_session.new_call("TN-4460", "browser"))
+    ctx.call["transcript"] = [{"role": "agent", "text": "क्या आपके पास एक मिनट है?"},
+                              {"role": "consumer", "text": "हां-हां, सब ठीक है।"},
+                              {"role": "agent", "text": "क्या बिजली वापस आ गई है?"},
+                              {"role": "consumer", "text": "आ गई है, पर सुबह से दो बार गई।"}]
+    r = ctx.run("record_evidence", {"item_key": "supply_restored", "outcome": "confirmed",
+                                    "consumer_said": "सब ठीक है", "summary_en": "x"})
+    assert "error" in r and ctx.call["guard"][0]["why"] == "greeting reply"

@@ -98,16 +98,19 @@ class NoiseGate:
         self.vad = vad
         self.peak = None
 
-    def bar(self) -> float:
-        return max(self.vad.threshold(), self.START_BAR, self.RATIO * (self.peak or 0.0))
+    TALKING_RATIO = 0.45  # while SAAKSHI speaks, only a voice near the consumer's own level may cut in
 
-    def apply(self, pcm: bytes) -> bytes:
+    def bar(self, agent_talking: bool = False) -> float:
+        ratio = self.TALKING_RATIO if agent_talking and self.peak else self.RATIO
+        return max(self.vad.threshold(), self.START_BAR, ratio * (self.peak or 0.0))
+
+    def apply(self, pcm: bytes, agent_talking: bool = False) -> bytes:
         r = rms(pcm)
         if self.peak is not None:
             self.peak *= self.DECAY
         if r > max(self.vad.threshold(), self.START_BAR) * 2:   # clearly a voice close to the phone
             self.peak = r if self.peak is None else max(self.peak, r)
-        if r >= self.bar():
+        if r >= self.bar(agent_talking):
             return pcm
         x = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) * self.ATTEN
         return x.astype(np.int16).tobytes()

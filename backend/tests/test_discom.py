@@ -66,5 +66,5 @@ def test_grounding_uses_data_store_and_falls_back(monkeypatch):
     monkeypatch.setattr(grounding, "_cache", {})
     monkeypatch.setattr(grounding, "_search", down)
     c = grounding.get_checklist("METER_FAULT", "single_phase")
-    assert c["source"] == {"doc_id": "tnpdcl-completion-checklists", "version": "v1", "via": "local"}
+    assert c["source"] == {"doc_id": "tnpdcl-completion-checklists", "version": "v2", "via": "local"}
     assert grounding.get_policy()["rules"]

@@ -26,6 +26,21 @@ GO_AHEAD = {"बोलिए", "बोलो", "बताइए", "बताओ"
             "go", "ahead", "tell", "me", "speak", "who", "is", "this"}
 
 
+# A hedge is not a yes: "I think so", "maybe", "probably", in the languages SAAKSHI calls in most.
+HEDGES = ["i think", "i guess", "maybe", "probably", "not sure", "i suppose", "should be", "might be", "may be",
+          "seems", "seem to", "looks like", "didn't notice", "did not notice", "haven't checked", "not checked",
+          "ध्यान नहीं", "नहीं पता", "नहीं मालूम", "मालूम होता", "जैसे", "மாதிரி", "అనిపిస్తుంది", "అనిపిస్తోంది",
+          "शायद", "लगता है", "पता नहीं", "मुझे लगता", "shayad", "lagta hai", "pata nahi",
+          "நினைக்கிறேன்", "நினைக்கிறன்", "தெரியல", "தெரியவில்லை", "இருக்கலாம்",
+          "అనుకుంటా", "అనుకుంటున్నా", "తెలియదు", "ఉండొచ్చు",
+          "ಅನ್ಸುತ್ತೆ", "ಅನಿಸುತ್ತೆ", "ಗೊತ್ತಿಲ್ಲ", "ಇರಬಹುದು"]
+
+
+def hedged(text: str) -> str | None:
+    t = (text or "").lower()
+    return next((h for h in HEDGES if h in t), None)
+
+
 def is_go_ahead(line: str) -> bool:
     """A short line made only of greeting / "go ahead" words, plus at most a bare yes."""
     w = _words(line)
@@ -35,6 +50,11 @@ def is_go_ahead(line: str) -> bool:
 
 def _words(text: str) -> list[str]:
     return [w for w in _PUNCT.split((text or "").lower()) if w]
+
+
+def _latin(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    return bool(letters) and sum(1 for c in letters if c.isascii()) / len(letters) > 0.5
 
 
 def quote_line(quote: str, consumer_lines: list[str]) -> int | None:
@@ -162,17 +182,52 @@ class CallContext:
             return {"error": f"unknown item_key; use one of {sorted(valid)}"}
         if outcome not in OUTCOMES:
             return {"error": f"outcome must be one of {OUTCOMES}"}
+        if outcome == "confirmed" and sum(1 for g in self.call.get("guard", []) if g["item_key"] == item_key) >= 3:
+            # never loop on refusals: after three for this item, it is unclear and the call moves on
+            self.call.setdefault("evidence", {})[item_key] = {
+                "outcome": "unclear", "consumer_said": consumer_said, "summary_en": summary_en, "t": now_iso(),
+                "line": None, "refused_three_times": True}
+            return {"recorded": item_key, "outcome": "unclear", "note": "Recorded as unclear. Do not ask it again.",
+                    "next": self.next_step()}
         if outcome == "confirmed":
             # Zero false confirmations: "confirmed" must rest on words the consumer said on this call,
             # and one short "yes" cannot confirm two items.
             lines = [t["text"] for t in self.call.get("transcript", []) if t["role"] == "consumer"]
             i = quote_line(consumer_said, lines)
             heard = lines[-3:]
+            if i is None and lines and _latin(consumer_said) != _latin(lines[-1]):
+                # Same words, other script: speech recognition often writes English in Tamil or Hindi letters
+                # ("எஸ். லைட்ஸ் ஆர் நார்மல்"). Words cannot be compared, so the quote stands for their latest
+                # answer, and the second check (verify.py), which reads the transcript itself, must confirm it.
+                i = len(lines) - 1
+                self.call.setdefault("script_mismatch", []).append(item_key)
             if i is None:
+                refused = sum(1 for g in self.call.get("guard", []) if g["item_key"] == item_key and g["why"] == "not said")
                 self.call.setdefault("guard", []).append({"item_key": item_key, "quote": consumer_said, "why": "not said"})
+                if refused >= 2:   # never loop: the third time, record it as unclear and move on
+                    self.call.setdefault("evidence", {})[item_key] = {
+                        "outcome": "unclear", "consumer_said": consumer_said, "summary_en": summary_en, "t": now_iso(),
+                        "line": None, "quote_not_found": True}
+                    return {"recorded": item_key, "outcome": "unclear",
+                            "note": "Recorded as unclear: their words could not be matched. Do not ask again.",
+                            "next": self.next_step()}
                 return {"error": "Not recorded: the consumer did not say these words on this call. Quote their exact "
                                  "words from what they said about this item. If they have not answered this item, ask it now.",
                         "consumer_said_so_far": heard}
+            h = hedged(consumer_said) or hedged(lines[i])   # a hedge anywhere in their answer: ask again
+            if h:
+                tries = sum(1 for g in self.call.get("guard", []) if g["item_key"] == item_key and g["why"] == "hedge")
+                self.call.setdefault("guard", []).append({"item_key": item_key, "quote": consumer_said, "why": "hedge"})
+                if tries:
+                    return {"error": f"Not recorded: \"{h}\" again. Record this item as unclear now and move on; "
+                                     "do not ask it again."}
+                return {"error": f"Not recorded: \"{h}\" is not a clear yes. Ask once more in simpler words and record "
+                                 "their answer; if they are still unsure, record it as unclear."}
+            tr = self.call.get("transcript", [])
+            if i == 0 and len(_words(lines[0])) <= 5 and tr and tr[0]["role"] == "agent":
+                # their first short reply answers "do you have a minute?", not this item
+                self.call.setdefault("guard", []).append({"item_key": item_key, "quote": consumer_said, "why": "greeting reply"})
+                return {"error": f"Not recorded: \"{lines[0]}\" answered 'do you have a minute?'. Ask about this item now."}
             if is_go_ahead(lines[i]):
                 self.call.setdefault("guard", []).append({"item_key": item_key, "quote": consumer_said, "why": "go ahead"})
                 return {"error": f"Not recorded: \"{lines[i]}\" means 'go ahead', it does not answer this item. "
@@ -188,8 +243,12 @@ class CallContext:
             i = quote_line(consumer_said, lines)
         self.call.setdefault("evidence", {})[item_key] = {
             "outcome": outcome, "consumer_said": consumer_said, "summary_en": summary_en, "t": now_iso(), "line": i}
-        remaining = [k for k in valid if k not in self.call["evidence"]]
-        return {"recorded": item_key, "remaining_items": remaining}
+        if outcome == "unclear" and item_key not in self.call.setdefault("asked_again", []):
+            self.call["asked_again"].append(item_key)
+            item = self._item(item_key)
+            return {"recorded": item_key, "next": f"Ask once more about {item['label'].lower()}, in simpler words, "
+                                                  f"e.g. \"{item['question_hint']}\". Then record their answer."}
+        return {"recorded": item_key, "next": self.next_step()}
 
     def t_propose_followup(self, item_key, description, location_hint=""):
         self.call.setdefault("followups", []).append(
@@ -235,11 +294,72 @@ class CallContext:
 
     def t_record_callback_time(self, when_en, consumer_said=""):
         self.call["callback_time"] = {"when_en": when_en, "consumer_said": consumer_said, "t": now_iso()}
-        return {"recorded": True, "say": "Thank them, say the team will call back then, give the complaint number."}
+        return {"recorded": True, "next": "Do not ask the checklist. Call submit_for_review now."}
 
     def t_submit_for_review(self, summary_en, language_used):
+        ev = self.call.get("evidence", {})
+        todo = [i for i in self.checklist["items"] if i["key"] not in ev]
+        blocked = self.call.setdefault("submit_blocked", [])
+        ask = [i for i in todo if i["key"] not in blocked]
+        if ask and not self.call.get("handoff") and not self.call.get("callback_time") and ev:
+            blocked.extend(i["key"] for i in ask)   # once per item: never a loop
+            return {"submitted": False, "next": "Not yet: " + "; ".join(
+                f"ask about {i['label'].lower()}, e.g. \"{i['question_hint']}\"" for i in ask)
+                + ". Record the answer, then call submit_for_review again."}
         self.call["summary_en"] = summary_en
         self.call["language_used"] = language_used
         self.call["submitted"] = True
         self.submitted = True
-        return {"submitted": True, "ticket": self.call["ticket_id"]}
+        return {"submitted": True, "ticket": self.call["ticket_id"], "say": self.closing(), "next": "Say that, then goodbye."}
+
+    # ---------- the call's order, decided here so the prompt can stay short
+    def _item(self, key):
+        return next(i for i in self.checklist["items"] if i["key"] == key)
+
+    def next_step(self) -> str:
+        ev = self.call.get("evidence", {})
+        todo = [i for i in self.checklist["items"] if i["key"] not in ev]
+        if todo:
+            i = todo[0]
+            return f"Ask about {i['label'].lower()}, e.g. \"{i['question_hint']}\"."
+        if not self.call.get("asked_anything_else"):
+            self.call["asked_anything_else"] = True
+            return ("Every item is answered. Ask if there is anything else about this complaint and deal with it "
+                    "(lookup_help for numbers, danger or power cuts). Then call submit_for_review.")
+        return "Call submit_for_review."
+
+    def closing(self) -> str:
+        """What SAAKSHI tells the consumer at the end, from the same rules the supervisor's proposal uses."""
+        from . import commit
+        tid = self.call["ticket_id"]
+        p = commit.build_proposal(self.call, self.checklist)
+        a = p["action"]
+        never = " Say 'will be', never 'I have closed'. Do not promise a time."
+        if a == "CLOSE":
+            return (f"Thank them. You have noted that it is fixed, and complaint {tid} will now be closed. If the problem "
+                    f"comes back they can raise a new complaint and quote {tid}. The helpline number will come by SMS." + never)
+        if a == "URGENT_HUMAN":
+            contacts, src = grounding.get_contacts_with_source()
+            self._note_lookup("contacts", src)
+            return (f"Tell them staff have been alerted now. Repeat: stay away from the wire or pole. Emergency line: "
+                    f"{contacts['emergency']['number']}. Complaint {tid}.")
+        if a == "CALLBACK_REQUESTED":
+            return f"A staff member will call them back about complaint {tid}." + never
+        if a == "MARK_UNVERIFIED":
+            when = (self.call.get("callback_time") or {}).get("when_en")
+            return (f"Thank them. The team will call back {when}. Complaint {tid}." if when else
+                    f"Thank them. A staff member will follow up about complaint {tid}.") + never
+        # REOPEN_ITEMS: what is not fixed, and whom to contact
+        t = self.store.get_ticket(tid)
+        contacts, src = grounding.get_contacts_with_source()
+        self._note_lookup("contact", src)
+        self.call["contacts_given"] = True
+        sec = contacts["sections"].get(t.get("section", "")) or contacts["helpline"]
+        ev = self.call.get("evidence", {})
+        bad = [self._item(k)["label"].lower() for k in p["open_items"] if ev.get(k, {}).get("outcome") == "disputed"]
+        unsure = [self._item(k)["label"].lower() for k in p["open_items"] if ev.get(k, {}).get("outcome") != "disputed"]
+        what = "; ".join(x for x in (f"they are telling you {', '.join(bad)} is not right" if bad else "",
+                                     f"{', '.join(unsure)} could not be confirmed on this call" if unsure else "") if x)
+        return (f"Say sorry. The lineman marked it done, but {what}; you have recorded that, and complaint {tid} will "
+                f"go back to the team to check. Their contact: {sec['office']}, "
+                f"{sec['number']}; say the number slowly, once, and that it will also come by SMS." + never)
