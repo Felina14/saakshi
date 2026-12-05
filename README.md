@@ -196,7 +196,7 @@ earlier runs of these scenarios, so the human test calls are the clean held-out 
 | Safety steps on danger, planned outage looked up, callback time | | 1 of 1 each | |
 | Call label as expected (e.g. not attended) | | | 2 of 2 |
 | Phone numbers said that are not in the contacts document | 0 | 0 | 0 |
-| Call quality, judge mean (listened / mood / answered / natural / closing) | 3.5 / 3.6 / 3.8 / 3.3 / 3.8 | 4.4 / 4.2 / 4.4 / 3.8 / 3.8 | 3.5 / 3.5 / 3.8 / 3.1 / 3.2 |
+| Call quality, judge mean (listened / mood / answered / natural / closing) | 3.4 / 3.5 / 3.7 / 3.3 / 3.7 | 4.4 / 4.2 / 4.4 / 3.8 / 3.8 | 3.5 / 3.5 / 3.8 / 3.1 / 3.2 |
 | Reply time, end of speech to first agent audio | p50 1967 ms, p95 3939 ms | p50 1938 ms, p95 4163 ms | p50 1824 ms, p95 2909 ms |
 | Barge-in, consumer starts talking to agent audio stopped | p50 416 ms | | p50 163 ms, p95 363 ms |
 
