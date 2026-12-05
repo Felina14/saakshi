@@ -1,3 +1,3 @@
 {"about": "Results of eval/score.py on eval/results/synthetic-*/ (real Gemini Live calls, simulated consumers), 5 Dec 2026. Shown on the Overview because the eval files are not deployed.",
- "date": "2026-12-05", "calls": 36, "actions_correct": 36, "false_confirmations": 0,
+ "date": "5 Dec 2026", "calls": 36, "actions_correct": 36, "false_confirmations": 0,
  "holdout_calls": 21, "holdout_false_confirmations": 0, "languages": 5}
