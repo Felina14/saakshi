@@ -1187,29 +1187,36 @@ async function loadDashboard(){
   const recent = rv.filter(r => r.status === "APPROVED" || r.status === "REJECTED").sort((a, b) => (b.decided_at || "").localeCompare(a.decided_at || "")).slice(0, 5);
   const stages = [["Registered", 0], ["With crew", 1], ["Ready to call", 2], ["With supervisor", 3], ["Done", 4]].map(([l, n]) => [l, tk.filter(t => (STAGE[t.status] ?? 2) === n).length]);
   const langs = Object.entries(m.languages).sort((a, b) => b[1] - a[1]), lmax = Math.max(1, ...langs.map(x => x[1]));
-  const rp95 = m.latency_p95_ms, bp95 = m.bargein_p95_ms;
+  // speed on a live phone line is what matters: use real Exotel calls when there are any, and say so
+  const onPhone = (m.phone_latency_samples || 0) > 0;
+  const rp95 = onPhone ? m.phone_latency_p95_ms : m.latency_p95_ms, rp50 = onPhone ? m.phone_latency_p50_ms : m.latency_p50_ms;
+  const rn = onPhone ? m.phone_latency_samples : m.latency_samples, rall = onPhone ? m.phone_latency_all_ms : m.latency_all_ms;
+  const bp95 = (m.phone_bargein_samples || 0) > 0 ? m.phone_bargein_p95_ms : m.bargein_p95_ms;
+  const bn = (m.phone_bargein_samples || 0) > 0 ? m.phone_bargein_samples : m.bargein_samples;
+  const E = m.eval;
   $("#v-dashboard").innerHTML = `
     ${HEALTH.live === "scripted" ? `<div style="display:flex;justify-content:flex-end;margin:0 0 14px"><div class="seg" id="inclSeg"><button aria-pressed="${!INCL}" data-i="0">Real calls only</button><button aria-pressed="${INCL}" data-i="1">Include scripted (dev)</button></div></div>` : ""}
     <div class="kpis">
       ${kpi("Caught before closing", verif.length ? `${caught.length}<small>of ${verif.length}</small>` : null, verif.length ? `jobs marked done that the consumer said were not fixed (${Math.round(caught.length / verif.length * 100)}%)` : "No verification calls yet", {cls: caught.length ? "bad" : "", go:"queue"})}
       ${kpi("Waiting for a supervisor", pend.length, pend.length ? "Nothing closes or reopens until they decide" : "Nothing to decide", {go:"queue", cls: pend.length ? "warn" : ""})}
-      ${kpi("Reply time, p95", rp95, rp95 != null ? `target 1.5 s · median ${m.latency_p50_ms} ms · ${m.latency_samples} turns` : "Measured on every call", {unit:"ms", cls: rp95 == null ? "" : rp95 <= 1500 ? "good" : "warn"})}
-      ${kpi("Barge-in stop, p95", bp95, bp95 != null ? `target under 1 s · ${plural(m.bargein_samples, "interruption", "interruptions")}` : "Talk over SAAKSHI on a call", {unit:"ms", cls: bp95 == null ? "" : bp95 < 1000 ? "good" : "bad"})}
+      ${kpi(onPhone ? "Reply time on phone calls, p95" : "Reply time, p95", rp95, rp95 != null ? `target 1.5 s · median ${rp50} ms · ${rn} turns` : "Measured on every call", {unit:"ms", cls: rp95 == null ? "" : rp95 <= 1500 ? "good" : "warn"})}
+      ${kpi((m.phone_bargein_samples || 0) > 0 ? "Barge-in stop on phone calls, p95" : "Barge-in stop, p95", bp95, bp95 != null ? `target under 1 s · ${plural(bn, "interruption", "interruptions")}` : "Talk over SAAKSHI on a call", {unit:"ms", cls: bp95 == null ? "" : bp95 < 1000 ? "good" : "bad"})}
     </div>
     <div class="card" style="margin-top:20px"><div class="hd"><h3>Ask SAAKSHI</h3><span class="muted small">questions about complaints, calls and the board's documents · read only</span></div>
       <div class="bd"><form class="ask" id="askForm"><input class="inp" id="askQ" maxlength="500" placeholder="Which complaints did consumers say were not fixed this week?" aria-label="Question"><button class="btn primary" id="askGo">Ask</button></form>
         <div class="ask-ex">${["Which crews have the most jobs not fixed?", "Who should L1 call back, and when?", "Any repeat faults at the same connection?", "What is the Adyar section office number?"].map(q => `<button class="btn sm ghost" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>
         <div class="ask-out" id="askOut" aria-live="polite"></div></div></div>
     <div class="grid2 g-chart" style="margin-top:20px">
-      <div class="card"><div class="hd"><h3>Reply time per turn</h3><span class="muted small">end of the consumer's speech to SAAKSHI's first word</span></div>
-        <div class="bd">${histogram(m.latency_all_ms || [], {p50: m.latency_p50_ms, p95: m.latency_p95_ms})}
+      <div class="card"><div class="hd"><h3>Reply time per turn${onPhone ? " · phone calls" : ""}</h3><span class="muted small">end of the consumer's speech to SAAKSHI's first word</span></div>
+        <div class="bd">${histogram(rall || [], {p50: rp50, p95: rp95})}
           <h4 class="sub-h">SAAKSHI's stop time when the consumer talks over it</h4>${strip(m.bargein_all_ms || [])}</div></div>
       <div class="card"><div class="hd"><h3>Calls</h3></div>
         <div class="bd"><div class="kv">
           <span>Verification calls</span><b class="num">${m.calls}</b>
           <span>Over the phone (Exotel)</span><b class="num">${m.phone_calls ?? 0}</b>
           <span>Failed calls</span><b class="num">${m.failed_calls}</b>
-          <span>False confirmations, held-out set</span><b class="num">${L.holdout_calls ? `${L.holdout_false_confirmations} in ${L.holdout_calls}` : "Not run yet"}</b></div>
+          <span>False confirmations, held-out set</span><b class="num">${L.holdout_calls ? `${L.holdout_false_confirmations} in ${L.holdout_calls}` : E ? `${E.holdout_false_confirmations} in ${E.holdout_calls}` : "Not run yet"}</b>
+          ${E ? `<span>Test calls, all sets (${esc(E.date)})</span><b class="num">${E.actions_correct} of ${E.calls} right · ${E.false_confirmations} false yes</b>` : ""}</div>
           <h4 class="sub-h">By language</h4>
           ${langs.length ? `<div class="bars">${langs.map(([c, n]) => `<div class="bar" data-tip="${esc(lang(c))}: ${n} ${n === 1 ? "call" : "calls"}"><span class="bl">${esc(lang(c))}</span><span class="bt"><i style="width:${Math.round(n / lmax * 100)}%"></i></span><span class="bn num">${n}</span></div>`).join("")}</div>` : '<p class="muted small">No calls yet.</p>'}</div></div>
     </div>
@@ -1297,7 +1304,7 @@ function factsHTML(p){
                not_verified: ["Could not verify", false], danger: ["Danger reported", true], wants_person: ["Wants a person", false]};
   if (p.call_label && LBL[p.call_label.label]) { const [t, bad] = LBL[p.call_label.label];
     out.unshift(`<div class="fact ${bad ? "bad" : ""}">${I(bad ? "alert" : "check")}<span><b>${esc(t)}${p.call_label.label === "not_attended" ? ": marked done, but the consumer says nobody came" : ""}.</b> ${esc(p.call_label.why)}</span></div>`); }
-  (p.second_check_lowered || []).forEach(x => out.push(`<div class="fact">${I("alert")}<span><b>Second check: ${esc(x.item_key.replace(/_/g, " "))} is unclear, not confirmed.</b> ${esc(x.why)}</span></div>`));
+  [...new Map((p.second_check_lowered || []).map(x => [x.item_key, x])).values()].forEach(x => out.push(`<div class="fact">${I("alert")}<span><b>Second check: ${esc(x.item_key.replace(/_/g, " "))} is unclear, not confirmed.</b> ${esc(x.why)}</span></div>`));
   if (p.callback_time) out.push(`<div class="fact">${I("phone")}<span><b>Call back ${esc(p.callback_time.when_en)}</b>${p.callback_time.consumer_said ? `, as they said: <q>${esc(p.callback_time.consumer_said)}</q>` : ""}</span></div>`);
   if (p.contacts_given) out.push(`<div class="fact">${I("msg")}<span>SAAKSHI gave the consumer their section office number (from the contacts document); the SMS repeats it.</span></div>`);
   return out.length ? `<div class="facts">${out.join("")}</div>` : "";

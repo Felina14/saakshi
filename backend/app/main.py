@@ -364,6 +364,15 @@ def metrics(include_scripted: bool = False):
     ids = {c["id"] for c in calls}
     lat = [ms for c in calls for ms in c.get("latency_ms", [])]
     barge = [ms for c in calls for ms in c.get("bargein_ms", [])]
+    # the judges' ask is speed on a live phone line: real Exotel calls, kept apart from simulated test calls
+    phone = [c for c in calls if c.get("channel") == "phone"]
+    plat = [ms for c in phone for ms in c.get("latency_ms", [])]
+    pbarge = [ms for c in phone for ms in c.get("bargein_ms", [])]
+    try:
+        with open(os.path.join(config.DATA_DIR, "eval_summary.json"), encoding="utf-8") as f:
+            eval_summary = json.load(f)
+    except (OSError, ValueError):
+        eval_summary = None
     by_action, by_lang = {}, {}
     for r in store.list_reviews(None):
         if r["status"] != "SUPERSEDED" and r["call_id"] in ids:
@@ -398,7 +407,9 @@ def metrics(include_scripted: bool = False):
             "bargein_samples": len(barge), "bargein_p50_ms": percentile(barge, 50),
             "bargein_p95_ms": percentile(barge, 95), "labelled": labelled,
             "latency_all_ms": sorted(lat), "bargein_all_ms": sorted(barge),
-            "phone_calls": sum(1 for c in calls if c.get("channel") == "phone"),
+            "phone_calls": len(phone), "phone_latency_samples": len(plat), "phone_latency_p50_ms": percentile(plat, 50),
+            "phone_latency_p95_ms": percentile(plat, 95), "phone_latency_all_ms": sorted(plat),
+            "phone_bargein_samples": len(pbarge), "phone_bargein_p95_ms": percentile(pbarge, 95), "eval": eval_summary,
             "outcomes": by_action, "languages": by_lang, "by_day": dict(sorted(by_day.items())),
             "crews": crew_scorecard(store, ids)}
 
