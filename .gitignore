@@ -9,3 +9,10 @@ eval/results/audio/
 ui-review/
 eval/results/*/audio/
 video/
+
+# Not part of the submission
+ugc/
+runner-look-test.html
+eval/results/synthetic-showcase/
+.claude/
+_to_delete/

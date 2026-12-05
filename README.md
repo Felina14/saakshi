@@ -10,11 +10,20 @@ section supervisor for approval. Built for Build with Gemini: Shape What's Next 
   accounts: **L1 support** (starts the calls) and **Supervisor** (approves or rejects each close or reopen).
   Phone calls ring a single tester's phone in this prototype; the console, call records, recordings, Approvals,
   Overview and Ask SAAKSHI are open to try.
-- **Demo video (2 min):** [PLACEHOLDER: video link]
+- **Demo video (2 min):** https://youtu.be/PDZ9eItPjEQ
 - **Results:** 36 simulated calls in five languages, 21 of them held out: every proposed action correct, zero false
   confirmations (see *Results* below). On real Exotel phone calls on 5 Dec 2026, SAAKSHI stopped talking within 450 ms
   in 6 of 7 interruptions (8, 138, 151, 212, 273 and 450 ms); the seventh, 1,991 ms, came during the greeting, which
   now plays to the end by design so the AI and recording notice is always heard.
+
+## Architecture
+
+![SAAKSHI architecture on Google Cloud](docs/architecture/SAAKSHI_architecture.png)
+
+One Cloud Run service sits between the phone line and Gemini: the media bridge, the ADK agent, the console, the
+commit check and the audit trail. It calls the Gemini Live API, Gemini 2.5 Flash and the Gemini Enterprise data
+store, and keeps its records in Firestore and Cloud Storage. The draw.io source is
+`docs/architecture/SAAKSHI_architecture.drawio`.
 
 ## Run locally (no Google Cloud needed for the UI and tests)
 
