@@ -730,7 +730,8 @@ body.signed-out .side,body.signed-out .app,body.signed-out main,body.signed-out 
 .qi.todo::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
 .qi.todo:hover{background:var(--brand-soft)}
 .qi.todo[aria-current=true]{background:var(--brand-soft);border-color:var(--brand)}
-.todo-tag{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--brand);color:#fff;font-size:.76rem;font-weight:600}
+.todo-tag{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:0;background:none;color:var(--brand-ink);font-size:.78rem;font-weight:600;cursor:inherit}
+.todo-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand)}
 .todo-tag svg{width:12px;height:12px}
 .qi .r4{display:block;margin-top:6px;font-size:.78rem;color:var(--muted)}
 /* ===== corporate palette: neutral greys, one blue accent, red only for problems ===== */
@@ -1522,7 +1523,7 @@ const TODO = {
        tag: t => t.status === "UNVERIFIED" ? "Call again" : "Call now", title:"To call", none:"Nothing to call right now",
        when: t => t.status === "UNVERIFIED" ? lastCall(t) && (lastCall(t).callback_time ? `Call back ${lastCall(t).callback_time.when_en}` : `Last call ${when(lastCall(t).started_at)}`) : t.work_done_at && `Work done ${when(t.work_done_at)}`},
   supervisor: {has: t => t.status === "AWAITING_REVIEW", icon:"check", always:true,
-       tag: () => "Decide", title:"Waiting for your decision", none:"Nothing waiting for you",
+       tag: () => "Needs your decision", title:"Waiting for your decision", none:"Nothing waiting for you",
        when: t => lastCall(t) && `Called ${when(lastCall(t).started_at)}`},
 };
 TODO.dev = TODO.l1;
@@ -1542,7 +1543,7 @@ async function loadTickets(selectId){
   const list = [...mine, ...rest];
   const row = t => { const st = STATUS[t.status] || [t.status, ""], m = todo.has(t);
     return `<button class="qi ${m ? "todo" : ""}" data-tid="${esc(t.id)}" ${current?.id === t.id ? 'aria-current="true"' : ""}>
-      <span class="r1"><span class="id">${esc(t.id)}</span>${isLive(t.id) ? '<span class="chip live">Live</span>' : ""}${m ? `<span class="todo-tag">${I(todo.icon)}${esc(todo.tag(t))}</span>` : `<time>${esc(TYPE[t.type]||t.type)}</time>`}</span>
+      <span class="r1"><span class="id">${esc(t.id)}</span>${isLive(t.id) ? '<span class="chip live">Live</span>' : ""}${m ? `<span class="todo-tag">${esc(todo.tag(t))}</span>` : `<time>${esc(TYPE[t.type]||t.type)}</time>`}</span>
       <div class="nm">${esc(t.consumer_name)}${m ? ` <span class="muted">· ${esc(TYPE[t.type]||t.type)}</span>` : ""}</div>
       <span class="r3"><span class="chip ${st[1]}">${esc(st[0])}</span><span>${esc(lang(t.language))}</span></span>${m && todo.when(t) ? `<span class="r4">${esc(todo.when(t))}</span>` : ""}</button>`; };
   const head = (txt, n) => `<div class="qgroup"><span>${esc(txt)}</span>${n != null ? `<b>${n}</b>` : ""}</div>`;
