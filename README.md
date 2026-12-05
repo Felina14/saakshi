@@ -80,10 +80,12 @@ sign-in APIs and our sites) is read from `backend/.env`.
 
 ### Demo seed
 
-`DEMO_SEED=true` (on in `deploy.sh`) starts the console mid-day: 12 complaints at every stage and 6
-verification calls. The calls are real Gemini Live calls through the SAAKSHI agent, made by
-`backend/scripts/make_demo_seed.py` with a synthetic consumer voice (macOS `say`, Tamil, Telugu, Hindi
-and English). They are labelled "Test call · synthetic voice" in the console. On Firestore the seed is
+`DEMO_SEED=true` (on in `deploy.sh`) starts the console with complaints at every stage: registered, with a crew,
+ready to call, waiting for the supervisor, closed, reopened, rejected, escalated and unverified. The calls are real
+Gemini Live calls through the SAAKSHI agent, made by `backend/scripts/make_showcase.py` with a simulated consumer
+(Gemini 2.5 Flash from a scenario card, a macOS voice in Tamil, Telugu, Kannada, Hindi, Bengali or English, and
+background noise). They are labelled as test calls in the console. With `DEMO_MODE=true`, one Tamil complaint is
+always ready to call: after each call a fresh copy goes back under To call. On Firestore the seed is
 written once, into an empty database. `DEMO_MODE=true` hides the "Not set up" notices on screen.
 
 ## Another distributor

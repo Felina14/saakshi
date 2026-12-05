@@ -7,7 +7,7 @@ guard and "go ahead" check in record_evidence, the second check (verify.py), the
 """
 from . import discom, grounding
 
-# 13 Indian languages + English. Keep in sync with LANG in frontend/index.html and CLAUDE.md.
+# 13 Indian languages + English. Keep in sync with LANG in frontend/index.html.
 LANG_NAMES = {"ta": "Tamil", "te": "Telugu", "kn": "Kannada", "ml": "Malayalam", "hi": "Hindi",
               "mr": "Marathi", "bn": "Bengali", "gu": "Gujarati", "pa": "Punjabi", "or": "Odia",
               "ur": "Urdu", "kok": "Konkani", "mai": "Maithili", "en": "English"}

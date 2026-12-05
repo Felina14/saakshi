@@ -260,7 +260,7 @@ _store = None
 
 
 def demo_snapshot() -> dict | None:
-    """The demo seed from scripts/make_demo_seed.py: real Gemini test calls, synthetic consumer voice."""
+    """The demo seed from scripts/make_showcase.py: real Gemini test calls, simulated consumer."""
     path = os.path.join(config.DATA_DIR, "demo", "seed.json")
     if not os.path.exists(path):
         return None
