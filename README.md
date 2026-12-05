@@ -4,6 +4,17 @@ A Gemini Live voice agent that calls the consumer before an electricity complain
 checks each item the crew marked as fixed, in the consumer's language, and sends every outcome to a
 section supervisor for approval. Built for Build with Gemini: Shape What's Next (Track 3).
 
+## Try it
+
+- **Working prototype:** https://saakshi-789514651198.us-central1.run.app. The sign-in page lists two test
+  accounts: **L1 support** (starts the calls) and **Supervisor** (approves or rejects each close or reopen).
+  Phone calls ring a single tester's phone in this prototype; the console, call records, recordings, Approvals,
+  Overview and Ask SAAKSHI are open to try.
+- **Demo video (2 min):** [PLACEHOLDER: video link]
+- **Results:** 36 simulated calls in five languages, 21 of them held out: every proposed action correct, zero false
+  confirmations (see *Results* below). On real Exotel phone calls, SAAKSHI stopped talking 138 to 273 ms after the
+  consumer cut in.
+
 ## Run locally (no Google Cloud needed for the UI and tests)
 
 ```bash
