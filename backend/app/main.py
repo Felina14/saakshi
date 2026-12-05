@@ -26,6 +26,7 @@ log = logging.getLogger("saakshi")
 @asynccontextmanager
 async def lifespan(app):
     threading.Thread(target=grounding.warm, daemon=True).start()  # data store lookups off the first call
+    threading.Thread(target=get_store, daemon=True).start()       # open the store now (DEMO_SEED loads into an empty database)
     yield
     persist = getattr(get_store(), "persist", None)  # save the memory store snapshot on shutdown
     if persist:
