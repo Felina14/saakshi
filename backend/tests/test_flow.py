@@ -286,14 +286,27 @@ def test_bargein_measured_until_gemini_interrupts():
 def test_bargein_after_generation_finished_is_cleared_locally():
     clock = Clock()
     script = [
+        [msg(audio=agent_audio(0.1), turn_complete=True), frames(clock, QUIET, 0.0, 0.4)],   # the greeting
         [msg(audio=agent_audio(2.0), turn_complete=True),  # Gemini is done; caller is still playing
-         frames(clock, QUIET, 0.1, 0.5),
-         frames(clock, LOUD, 0.6, 0.8)],                  # 300 ms of speech by 0.8 -> we clear
+         frames(clock, QUIET, 0.5, 0.9),
+         frames(clock, LOUD, 1.0, 1.2)],                  # 300 ms of speech by 1.2 -> we clear
     ] + END
     live, sink = run_call(script, clock=clock)
     assert sink.cleared == 1
     assert live.call["bargein_ms"] == [200]
-    assert live.call["turns"][0]["interrupted_by"] == "local"
+    assert live.call["turns"][1]["interrupted_by"] == "local"
+
+
+def test_hello_over_the_greeting_does_not_cut_it():
+    # The consumer says "hello?" as they pick up: the greeting (AI + recording notice) still plays in full.
+    clock = Clock()
+    script = [
+        [msg(audio=agent_audio(3.0), turn_complete=True),
+         frames(clock, QUIET, 0.1, 0.5),
+         frames(clock, LOUD, 0.6, 1.2)],                  # 700 ms "hello? hello?" over the greeting
+    ] + END
+    live, sink = run_call(script, clock=clock)
+    assert sink.cleared == 0 and not live.call["turns"][0]["interrupted"]
 
 
 def test_short_tv_burst_does_not_cut_the_agent_off():

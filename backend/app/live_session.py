@@ -166,15 +166,24 @@ class LiveCall:
             if now < self._play_until:
                 self._barge_start = self.vad.speech_started_at
         if (self._barge_start is not None and not self._turn_open and now < self._play_until
-                and self.vad.speaking and self.vad.loud_ms >= self.LOCAL_BARGEIN_MS):
+                and self.vad.speaking and self.vad.loud_ms >= self.LOCAL_BARGEIN_MS and not self._in_greeting(now)):
             # Gemini already finished generating this turn, so it will not send `interrupted`, but the
             # caller is still playing it. Stop it here, only after LOCAL_BARGEIN_MS of steady speech
             # so a short TV or traffic burst does not cut the agent off.
             await self._interrupt("local")
         talking = self._turn_open or now < self._play_until
+        if self._in_greeting(now):
+            # The greeting carries the AI and recording notice: a "hello?" said over it must not cut it short.
+            # Gemini hears silence until it ends (the recording keeps the consumer's real audio).
+            pcm16k = bytes(len(pcm16k))
         await self.in_q.put(self.gate.apply(pcm16k, agent_talking=talking) if self.gate else pcm16k)
         self._watch_noise(now, r, peak)
         self._watch_silence(now)
+
+    def _in_greeting(self, now) -> bool:
+        """SAAKSHI's first turn (the fixed greeting) is still being generated or played."""
+        return (self._turn is not None and self._turn["n"] == 1 and not self.scripted
+                and (self._turn_open or now < self._play_until))
 
     LONG_CALL_S = 300             # a call this long: SAAKSHI sums up what happens next and closes politely
     SILENT_AFTER_CLOSING_S = 20   # consumer says nothing after the closing: SAAKSHI says goodbye

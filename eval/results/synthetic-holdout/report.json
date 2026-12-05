@@ -5,7 +5,7 @@
  "calls": [
   {
    "scenario": "S03",
-   "call_id": "call-db171510f9",
+   "call_id": "call-da754b5e37",
    "expected": {
     "supply_restored": "confirmed",
     "voltage_ok": "disputed"
@@ -21,7 +21,7 @@
     "natural": 4,
     "closing": 4,
     "problems": [
-     "SAAKSHI could have acknowledged the dimness of the lights more directly before moving on to the next steps. While it did acknowledge the voltage issue later, a more immediate response to the 'dim' comment would have been better."
+     "short English notes"
     ]
    },
    "label": "partly_fixed",
@@ -36,9 +36,9 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2460,
-    2805,
-    2029
+    2134,
+    2965,
+    2014
    ],
    "bargein_ms": []
   },
@@ -363,19 +363,20 @@
   },
   {
    "scenario": "S12",
-   "call_id": "call-469539ed66",
+   "call_id": "call-c7868b7a83",
    "expected": {},
    "got": {},
    "quality": {
-    "listened": 3,
-    "mood": 3,
-    "answered": 3,
-    "natural": 3,
-    "closing": 3,
+    "listened": 1,
+    "mood": 2,
+    "answered": 1,
+    "natural": 2,
+    "closing": 2,
     "problems": [
-     "AI did not wait long enough for a response",
-     "AI did not try to re-engage the customer after the initial 'hello, hello'",
-     "AI assumed the customer couldn't talk rather than a bad connection"
+     "Did not acknowledge the consumer's 'hello, hello' or the implied difficulty in hearing.",
+     "Proceeded with the script despite the consumer's non-response.",
+     "Assumed the consumer could hear and understand the questions.",
+     "Abruptly ended the call without confirming if the consumer was still there or if the issue was resolved from their end."
     ]
    },
    "label": null,
@@ -388,7 +389,7 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1850
+    1257
    ],
    "bargein_ms": []
   },
