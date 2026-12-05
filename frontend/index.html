@@ -1101,7 +1101,7 @@ function paintSys(){
 
 /* ---------- navigation */
 const VIEWS = {
-  dashboard:{title:"Overview", get sub(){ return (HEALTH.discom?.sections || []).join(", "); }, load:()=>loadDashboard()},
+  dashboard:{title:"Overview", sub:"", load:()=>loadDashboard()},
   queue:{title:"Approvals", sub:"Supervisor: SAAKSHI has called. Listen, then approve or reject each close or reopen.", load:()=>loadQueue()},
   tickets:{title:"Complaints", get sub(){ return can("l1") ? `Complaints from ${CSYS()}. When the lineman marks one done, call the consumer.`
     : `Complaints from ${CSYS()}. Those waiting for your decision are on top.`; }, load:()=>loadTickets()},
