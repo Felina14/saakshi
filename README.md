@@ -12,8 +12,9 @@ section supervisor for approval. Built for Build with Gemini: Shape What's Next 
   Overview and Ask SAAKSHI are open to try.
 - **Demo video (2 min):** [PLACEHOLDER: video link]
 - **Results:** 36 simulated calls in five languages, 21 of them held out: every proposed action correct, zero false
-  confirmations (see *Results* below). On real Exotel phone calls, SAAKSHI stopped talking 138 to 273 ms after the
-  consumer cut in.
+  confirmations (see *Results* below). On real Exotel phone calls on 5 Dec 2026, SAAKSHI stopped talking within 450 ms
+  in 6 of 7 interruptions (8, 138, 151, 212, 273 and 450 ms); the seventh, 1,991 ms, came during the greeting, which
+  now plays to the end by design so the AI and recording notice is always heard.
 
 ## Run locally (no Google Cloud needed for the UI and tests)
 
