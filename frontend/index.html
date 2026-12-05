@@ -1479,6 +1479,8 @@ function callSummaryHTML(list, k, t){
     secs != null ? mmss(secs) : ""].filter(Boolean).map(esc).join(" · ");
   const decision = !r ? "" : r.status === "PENDING"
     ? `<div class="cs-dec">${I("clock")}<span><b>Waiting for the supervisor.</b> Nothing changes until they decide.</span></div>`
+    : r.status === "SUPERSEDED"
+    ? `<div class="cs-dec">${I("clock")}<span><b>Not decided.</b> The complaint was set up for a new call before a supervisor decided, so this proposal was withdrawn.</span></div>`
     : `<div class="cs-dec ${r.status === "APPROVED" ? "ok" : "no"}">${I(r.status === "APPROVED" ? "check" : "alert")}<span><b>${r.status === "APPROVED" ? "Approved" : "Rejected"} by ${esc(r.decided_by)}</b>, ${esc(when(r.decided_at))}${r.status === "REJECTED" ? ". The ticket stayed open." : ""}${r.note ? ` Note: "${esc(r.note)}"` : ""}</span></div>`;
   const m = r?.message;
   const sms = !m ? "" : `<div class="cs-sms"><div class="k">${I("msg")}${m.status === "SENT" ? `SMS sent by ${esc(m.sent_by)}, ${esc(when(m.sent_at))}` : m.status === "FAILED" ? "SMS failed, not sent" : "SMS drafted, not sent yet"}</div>
