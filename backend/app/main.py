@@ -412,7 +412,9 @@ def crew_scorecard(store, call_ids: set) -> list[dict]:
         t = store.get_ticket(r["ticket_id"]) or {}
         key = (t.get("section") or "-", t.get("lineman") or "Unassigned")
         row = rows.setdefault(key, {"section": key[0], "lineman": key[1], "checked": 0, "fixed": 0, "not_fixed": 0,
-                                     "unclear": 0, "tickets_not_fixed": []})
+                                     "unclear": 0, "not_attended": 0, "tickets_not_fixed": []})
+        if (r["proposal"].get("call_label") or {}).get("label") == "not_attended":
+            row["not_attended"] += 1
         row["checked"] += 1
         p = r["proposal"]
         if p["action"] == "CLOSE":
@@ -422,7 +424,7 @@ def crew_scorecard(store, call_ids: set) -> list[dict]:
             row["tickets_not_fixed"].append(r["ticket_id"])
         else:
             row["unclear"] += 1
-    return sorted(rows.values(), key=lambda x: (-x["not_fixed"], x["section"], x["lineman"]))
+    return sorted(rows.values(), key=lambda x: (-x["not_attended"], -x["not_fixed"], x["section"], x["lineman"]))
 
 
 # ---- browser test calls: mic audio as 16 kHz PCM16 binary frames, agent audio back as 24 kHz PCM16

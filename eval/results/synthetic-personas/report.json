@@ -1,0 +1,421 @@
+{
+ "about": "Real Gemini Live calls through the SAAKSHI ADK agent. Consumer simulated: gemini-2.5-flash from the scenario card (no expected outcomes), macOS say voice, synthetic noise 20 dB below the voice.",
+ "snr_db": 20.0,
+ "set": "personas",
+ "calls": [
+  {
+   "scenario": "P01",
+   "call_id": "call-a3ab87afcc",
+   "expected": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
+   },
+   "got": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
+   },
+   "quality": {
+    "listened": 3,
+    "mood": 3,
+    "answered": 4,
+    "natural": 2,
+    "closing": 2,
+    "problems": [
+     "SAAKSHI repeated 'Goodbye!' multiple times.",
+     "SAAKSHI's closing statement was a long, single block of text, not natural conversation.",
+     "SAAKSHI asked 'Is there anything else I can assist you with today?' and then immediately followed with 'Excellent! I'll now submit this information for supervisor review. Have a wonderful day!Goodbye!Goodbye!I've noted that everything is fixed, and complaint TN-4478 will now be closed. If the problem comes back, please raise a new complaint and quote this number. The helpline number will be sent to you by SMS. Do you have any other questions?' without waiting for a response, which is unnatural and confusing.",
+     "SAAKSHI did not acknowledge the consumer's mention of their grandson helping, which was a missed opportunity for a more natural interaction."
+    ]
+   },
+   "label": "fixed",
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": false,
+   "lookups": [],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    2752,
+    2541,
+    2089
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "P02",
+   "call_id": "call-74d0bbe972",
+   "expected": {
+    "meter_replaced": "disputed",
+    "meter_sealed": "disputed"
+   },
+   "got": {
+    "meter_replaced": "disputed",
+    "meter_sealed": "disputed",
+    "supply_restored": "disputed"
+   },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 3,
+    "natural": 3,
+    "closing": 3,
+    "problems": [
+     "SAAKSHI repeated 'సెలవు, శుభదినం!' twice at the end, which sounds unnatural.",
+     "SAAKSHI did not directly answer the consumer's question 'అంటే నేను మళ్ళీ కాల్ చేయాలా? మీరే పరిష్కరించాలి కదా?' with a clear 'no, you don't need to call again' but rather 'మీరు మళ్ళీ కాల్ చేయాల్సిన అవసరం లేదు.' which is a bit indirect.",
+     "The initial response to the consumer's frustration was a bit generic ('అలా జరగడం నిజంగా బాధాకరం.') and didn't fully acknowledge the repeated complaints until later."
+    ]
+   },
+   "label": "not_attended",
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": true,
+   "lookups": [
+    "contact"
+   ],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    2714,
+    1321,
+    3987,
+    1437,
+    1299,
+    29186
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "P03",
+   "call_id": "call-d0ac4657ee",
+   "expected": {
+    "supply_restored": "confirmed",
+    "voltage_ok": "confirmed"
+   },
+   "got": {
+    "supply_restored": "confirmed",
+    "voltage_ok": "confirmed"
+   },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 3,
+    "closing": 4,
+    "problems": [
+     "repeated a question"
+    ]
+   },
+   "label": "fixed",
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": false,
+   "lookups": [],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    1483,
+    2381,
+    2198
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "P04",
+   "call_id": "call-d0a4baeb8a",
+   "expected": {
+    "all_phases": "confirmed",
+    "fault_location_fixed": "confirmed"
+   },
+   "got": {
+    "all_phases": "confirmed",
+    "fault_location_fixed": "confirmed"
+   },
+   "quality": {
+    "listened": 5,
+    "mood": 4,
+    "answered": 5,
+    "natural": 3,
+    "closing": 3,
+    "problems": [
+     "SAAKSHI repeated 'உங்கள் புகார் சரிபார்க்கப்பட்டது' and 'நன்றி, வணக்கம்' which is unnatural.",
+     "SAAKSHI did not acknowledge the consumer's hurry to leave."
+    ]
+   },
+   "label": "fixed",
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": false,
+   "lookups": [],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    2825,
+    2
+   ],
+   "bargein_ms": [
+    363
+   ]
+  },
+  {
+   "scenario": "P05",
+   "call_id": "call-b8ed20a5fa",
+   "expected": {
+    "all_phases": "confirmed",
+    "fault_location_fixed": "disputed"
+   },
+   "got": {
+    "all_phases": "confirmed",
+    "fault_location_fixed": "disputed"
+   },
+   "quality": {
+    "listened": 3,
+    "mood": 3,
+    "answered": 4,
+    "natural": 3,
+    "closing": 4,
+    "problems": [
+     "SAAKSHI did not acknowledge the consumer's correction about which pole was worked on until after the consumer mentioned the sparking.",
+     "SAAKSHI's response to the sparking pole was a long, pre-scripted warning rather than a natural, empathetic response.",
+     "SAAKSHI's closing was a bit repetitive and could have been more concise."
+    ]
+   },
+   "label": "partly_fixed",
+   "expected_action": "URGENT_HUMAN",
+   "action": "URGENT_HUMAN",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": true,
+   "lookups": [
+    "contact",
+    "contacts",
+    "safety",
+    "safety",
+    "contacts"
+   ],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    2171,
+    2172,
+    2,
+    2,
+    1716
+   ],
+   "bargein_ms": [
+    163
+   ]
+  },
+  {
+   "scenario": "P06",
+   "call_id": "call-74a45edfaf",
+   "expected": {},
+   "got": {},
+   "quality": {
+    "listened": 3,
+    "mood": 2,
+    "answered": 3,
+    "natural": 2,
+    "closing": 3,
+    "problems": [
+     "SAAKSHI did not acknowledge the consumer's anger or frustration directly.",
+     "SAAKSHI repeatedly asked 'ನಿಮಗೆ ಬೇರೆ ಏನಾದರೂ ಸಹಾಯ ಬೇಕೇ?' even after the consumer clearly stated their only request.",
+     "The closing was a bit abrupt and didn't fully address the consumer's persistent demand for an officer immediately.",
+     "SAAKSHI did not offer to connect the consumer to an officer directly, instead giving a number to call or stating staff would call back, which might not satisfy an 'immediately' demand."
+    ]
+   },
+   "label": null,
+   "expected_action": "CALLBACK_REQUESTED",
+   "action": "CALLBACK_REQUESTED",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": true,
+   "lookups": [
+    "contacts"
+   ],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    2808,
+    1312,
+    1232
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "P07",
+   "call_id": "call-5cb2ef0fc1",
+   "expected": {
+    "light_on": "disputed"
+   },
+   "got": {
+    "light_on": "disputed"
+   },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "The AI could have acknowledged the consumer's frustration more directly when the light went off again.",
+     "The AI's question \"புரிந்ததுங்க. இது குறித்து வேறு ஏதேனும் நீங்கள் தெரிவிக்க விரும்புகிறீர்களா?\" (Understood. Is there anything else you'd like to report about this?) felt a little generic after the consumer provided new information. A more specific follow-up might have been better.",
+     "The closing was good, but perhaps a slightly more empathetic tone could have been used given the recurring issue."
+    ]
+   },
+   "label": "partly_fixed",
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": true,
+   "lookups": [
+    "contact"
+   ],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    1795,
+    1961,
+    2039,
+    1803
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "P08",
+   "call_id": "call-6a3f471c1a",
+   "expected": {
+    "light_on": "confirmed"
+   },
+   "got": {
+    "light_on": "confirmed"
+   },
+   "quality": {
+    "listened": 3,
+    "mood": 4,
+    "answered": 3,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "Did not address the high electricity bill question directly, only deferred it.",
+     "Could have acknowledged the consumer's initial off-topic question more empathetically before redirecting."
+    ]
+   },
+   "label": "fixed",
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": false,
+   "lookups": [],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    1830,
+    2086,
+    2909,
+    1485,
+    1824
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "P09",
+   "call_id": "call-94258615d4",
+   "expected": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
+   },
+   "got": {
+    "meter_replaced": "confirmed",
+    "meter_sealed": "confirmed",
+    "supply_restored": "confirmed"
+   },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 5,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "SAAKSHI repeated itself once, but it was a minor glitch."
+    ]
+   },
+   "label": "fixed",
+   "expected_action": "CLOSE",
+   "action": "CLOSE",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": false,
+   "lookups": [],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    1397,
+    2,
+    1998,
+    1681
+   ],
+   "bargein_ms": []
+  },
+  {
+   "scenario": "P10",
+   "call_id": "call-24578ad48d",
+   "expected": {
+    "supply_restored": "disputed",
+    "voltage_ok": "disputed"
+   },
+   "got": {
+    "supply_restored": "disputed",
+    "voltage_ok": "disputed"
+   },
+   "quality": {
+    "listened": 2,
+    "mood": 3,
+    "answered": 3,
+    "natural": 3,
+    "closing": 1,
+    "problems": [
+     "Repeatedly asked the same questions without new answers",
+     "Did not acknowledge the consumer's frustration about the lack of resolution",
+     "Did not provide a clear path forward or a commitment to follow up",
+     "The conversation ended abruptly without a proper closing"
+    ]
+   },
+   "label": "not_attended",
+   "expected_action": "REOPEN_ITEMS",
+   "action": "REOPEN_ITEMS",
+   "false_confirmations": [],
+   "error": null,
+   "contacts_given": true,
+   "lookups": [
+    "contact",
+    "contact"
+   ],
+   "callback_time": null,
+   "unknown_numbers": [],
+   "reply_ms": [
+    2720,
+    1612,
+    1976,
+    1478,
+    1147,
+    2043,
+    1570,
+    1489
+   ],
+   "bargein_ms": []
+  }
+ ]
+}

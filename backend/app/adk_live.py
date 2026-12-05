@@ -133,6 +133,7 @@ class _Connect:
             output_audio_transcription=types.AudioTranscriptionConfig(),
             realtime_input_config=live_config.realtime_input(),
             proactivity=live_config.proactivity(),
+            speech_config=live_config.speech(),
             # Gemini's own resumption: after a drop the session carries on with its context (ADK reconnects)
             session_resumption=types.SessionResumptionConfig() if config.LIVE_RESUMPTION else None)
         self.session = AdkSession(runner, session, run_config)

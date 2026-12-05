@@ -162,28 +162,34 @@ be refused by the operator. Until SMS is set up the draft is kept with the revie
   `eval/results/runs.jsonl`, then `python eval/score.py http://localhost:8080 holdout`.
   There are 2 dev and 21 held-out scenarios; press **Reset ticket (dev)** before each call.
 
-### Results, simulated consumer (4 Dec 2026)
+### Results, simulated consumer (5 Dec 2026)
 
-`backend/scripts/run_eval.py holdout` runs the 21 held-out scenarios as real Gemini Live calls through the
-SAAKSHI ADK agent; `run_eval.py features` runs 5 more that check what SAAKSHI tells the consumer. Gemini 2.5 Flash
-plays the consumer from the scenario card only (it never sees the expected outcomes), macOS `say` gives it a voice
-in the consumer's language, and a synthetic noise bed (fan, rain, traffic, TV speech, cooker whistle) runs 20 dB
-below the voice. Transcripts and stores are in `eval/results/synthetic-holdout/` and `synthetic-features/`;
+`backend/scripts/run_eval.py <set>` runs each scenario as a real Gemini Live call through the SAAKSHI ADK agent:
+`holdout` (21 held-out scenarios), `features` (5 that check what SAAKSHI tells the consumer) and `personas`
+(10 moods: in a hurry, elderly, angry, sceptical, chatty, off-topic, many questions). Gemini 2.5 Flash plays the
+consumer from the scenario card only (it never sees the expected outcomes), macOS `say` gives it a voice in the
+consumer's language, and a synthetic noise bed (fan, rain, traffic, TV speech, cooker whistle) runs 20 dB below
+the voice. A judge model scores each call 1 to 5 on listening, mood, answering questions, sounding natural and the
+closing. Transcripts and stores are in `eval/results/synthetic-<set>/`;
 `python eval/score.py eval/results/synthetic-holdout/store.json holdout` prints the table. The agent was tuned on
 earlier runs of these scenarios, so the human test calls are the clean held-out test.
 
-| Measure | Held-out (21) | Features (5) |
-|---|---|---|
-| False confirmations | 0 | 0 |
-| Proposed action correct | 21 of 21 | 5 of 5 |
-| Handoff to a human correct | 4 of 4 | 1 of 1 |
-| Item outcomes as labelled | 30 of 33 (the 3 others: a working item recorded as disputed) | 8 of 8 |
-| Correction recorded (S13, address) | 1 of 1 | |
-| Contact number given when expected | | 2 of 2 |
-| Safety steps on danger, planned outage looked up, callback time | | 1 of 1 each |
-| Phone numbers said that are not in the contacts document | 0 | 0 |
-| Barge-in, consumer starts talking to agent audio stopped | p50 436 ms, p95 481 ms | |
-| Reply time, end of speech to first agent audio | p50 1924 ms, p95 3172 ms | p50 1310 ms, p95 2608 ms |
+| Measure | Held-out (21) | Features (5) | Personas (10) |
+|---|---|---|---|
+| False confirmations | 0 | 0 | 0 |
+| Proposed action correct | 21 of 21 | 5 of 5 | 10 of 10 |
+| Item outcomes as labelled | 33 of 33 | 8 of 8 | 18 of 18 |
+| Handoff to a human correct | 4 of 4 | 1 of 1 | |
+| Contact number given when asked | | 2 of 2 | 1 of 1 |
+| Safety steps on danger, planned outage looked up, callback time | | 1 of 1 each | |
+| Call label as expected (e.g. not attended) | | | 2 of 2 |
+| Phone numbers said that are not in the contacts document | 0 | 0 | 0 |
+| Call quality, judge mean (listened / mood / answered / natural / closing) | 3.5 / 3.6 / 3.8 / 3.3 / 3.8 | 4.4 / 4.2 / 4.4 / 3.8 / 3.8 | 3.5 / 3.5 / 3.8 / 3.1 / 3.2 |
+| Reply time, end of speech to first agent audio | p50 1967 ms, p95 3939 ms | p50 1938 ms, p95 4163 ms | p50 1824 ms, p95 2909 ms |
+| Barge-in, consumer starts talking to agent audio stopped | p50 416 ms | | p50 163 ms, p95 363 ms |
+
+The lowest quality scores come from callers who repeat one sentence word for word (S20, P10: "I want the AE"):
+the outcome is right and SAAKSHI gives the office number, but the judge scores the loop 1 to 2.
 
 How SAAKSHI keeps false confirmations at 0. Every "confirmed" passes these checks, in code:
 1. Facts, in code (`record_evidence`, `tools.py`): the quoted words were said on the call, one short yes cannot

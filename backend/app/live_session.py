@@ -80,6 +80,7 @@ def _config(ticket: dict, checklist: dict) -> types.LiveConnectConfig:
         output_audio_transcription=types.AudioTranscriptionConfig(),
         realtime_input_config=live_config.realtime_input(),
         proactivity=live_config.proactivity(),
+        speech_config=live_config.speech(),
     )
 
 
@@ -140,6 +141,10 @@ class LiveCall:
         self._late_checks: list = []   # re-checks after "anything else?" that the goodbye did not wait for
         self._session_ref = None       # the open Live session (for server nudges)
         self._last_voice_at = None     # last frame at the consumer's voice level (reply time)
+        self._submit_turns = None      # number of agent turns when end_call succeeded
+        self._submitted_at = None      # when submit_for_review succeeded (silence after it ends the call)
+        self._silence_nudged = False
+        self._long_nudged = False
         self._loud = collections.deque()  # (time, line busy) over the last NOISE_NUDGE_S
         self._last_agent_at = 0.0      # when SAAKSHI last produced audio
         self._live_at = None
@@ -168,15 +173,66 @@ class LiveCall:
             await self._interrupt("local")
         talking = self._turn_open or now < self._play_until
         await self.in_q.put(self.gate.apply(pcm16k, agent_talking=talking) if self.gate else pcm16k)
-        self._watch_noise(now)
+        self._watch_noise(now, r, peak)
+        self._watch_silence(now)
 
-    def _watch_noise(self, now):
+    LONG_CALL_S = 300             # a call this long: SAAKSHI sums up what happens next and closes politely
+    SILENT_AFTER_CLOSING_S = 20   # consumer says nothing after the closing: SAAKSHI says goodbye
+    HANGUP_AFTER_NUDGE_S = 15     # and if the call still has not ended, hang up
+
+    def _watch_silence(self, now):
+        """The call ends when the consumer has no more questions; this only covers a silent or dropped line."""
+        if (not self._long_nudged and self._live_at and now - self._live_at >= self.LONG_CALL_S
+                and self._session_ref is not None and not self.ctx.end_requested):
+            self._long_nudged = True
+            session = self._session_ref
+
+            async def wrap_up():
+                try:
+                    await session.send_client_content(turns=types.Content(role="user", parts=[types.Part(
+                        text="[The call has gone on for five minutes. Record what you know, call submit_for_review, tell "
+                             "them what happens next and whom to contact, and close politely with end_call.]")]),
+                        turn_complete=True)
+                except Exception as e:
+                    log.warning("call %s: wrap-up nudge failed: %s", self.call["id"], e)
+            self._emit_task(wrap_up())
+        if self.ctx.end_requested or self._session_ref is None or not self._greeted or not self._live_at:
+            return
+        # A silent line, before or after the closing: SAAKSHI says goodbye, then the call ends.
+        last = max(self._last_voice_at or 0, self._last_agent_at, self._submitted_at or 0, self._live_at)
+        if self._turn_open or now < self._play_until:
+            return
+        if not self._silence_nudged and now - last >= self.SILENT_AFTER_CLOSING_S:
+            self._silence_nudged = True
+            self.call["silent_close"] = True   # end_call may go ahead without an answer
+            self._silence_nudged_at = now
+            session = self._session_ref
+            submitted = self._submitted_at is not None
+
+            async def nudge():
+                try:
+                    await session.send_client_content(turns=types.Content(role="user", parts=[types.Part(
+                        text=("[The consumer has been silent for a while. Say a short, polite goodbye and call end_call.]"
+                              if submitted else
+                              "[The consumer has been silent for a while. Say the team will call back later, call "
+                              "submit_for_review with what you know, then say a short goodbye and call end_call.]"))]),
+                        turn_complete=True)
+                except Exception as e:
+                    log.warning("call %s: silence nudge failed: %s", self.call["id"], e)
+            self._emit_task(nudge())
+        elif self._silence_nudged and now - self._silence_nudged_at >= self.HANGUP_AFTER_NUDGE_S:
+            self.call["ended_because"] = "silent line"
+            self._emit_task(self.hangup())
+
+    def _watch_noise(self, now, r=0.0, peak=None):
         """A TV or other voices can keep Gemini waiting for the 'speaker' to finish. If SAAKSHI has said nothing
         for NOISE_NUDGE_S while the line was busy with sound most of that time, tell it to ask the consumer to
         turn the TV down or move somewhere quieter, as a person on the phone would."""
         if not config.NOISE_NUDGE_S or self._session_ref is None or not self._greeted:
             return
-        self._loud.append((now, self.vad.speaking or self.vad.loud_ms > 0))
+        # busy with NOISE: sound on the line that is quieter than the consumer's own voice (a long talker is not noise)
+        noisy = (self.vad.speaking or self.vad.loud_ms > 0) and (peak is None or r < 0.3 * peak)
+        self._loud.append((now, noisy))
         while self._loud and self._loud[0][0] < now - config.NOISE_NUDGE_S:
             self._loud.popleft()
         quiet_agent = not self._turn_open and now >= self._play_until and now - self._last_agent_at >= config.NOISE_NUDGE_S
@@ -380,10 +436,15 @@ class LiveCall:
         if name == "record_evidence" and args.get("outcome") == "confirmed":
             await self._wait_for_words(args.get("consumer_said", ""))
         result = self.ctx.run(name, args)
+        if name == "submit_for_review" and result.get("submitted") and self._submitted_at is None:
+            self._submitted_at = self.clock()
+        if name == "end_call" and result.get("ok") and self._submit_turns is None:
+            self._submit_turns = len(self.call.get("turns", []))   # the goodbye is the next spoken turn
         if name == "record_evidence" and result.get("recorded") and args.get("outcome") == "confirmed" and not self.scripted:
             key = args["item_key"]
             self._checks[key] = asyncio.create_task(verify.check_item(self.call, self.ctx.checklist, key))
-        if name == "record_evidence" and "anything else" in (result.get("next") or "") and not self.scripted:
+        if (name == "record_evidence" and result.get("recorded") and result.get("still_to_find_out") == []
+                and not self._final_checks and not self.scripted):
             # every item answered: re-check the confirmed ones against the whole call now, while the consumer
             # answers "anything else?", so the goodbye does not wait for it
             self._final_check_at = len(self.call.get("transcript", []))
@@ -501,11 +562,13 @@ class LiveCall:
         self._turn_open = False
         self._turn_plays_at = None
         await self.sink.flush()
-        if self.ctx.submitted:
+        if self.ctx.end_requested:
             # An interrupted goodbye is not a goodbye: the consumer is still talking, so SAAKSHI answers first.
             # After three turns past the goodbye the call ends anyway.
+            # Only a turn in which SAAKSHI spoke after submitting is the goodbye; a tool-only turn is not.
+            spoke = self._submit_turns is not None and self._turn is not None and self._turn["n"] > self._submit_turns
             self.ctx.turns_after_closing = getattr(self.ctx, "turns_after_closing", 0) + 1
-            if not (self._turn and self._turn.get("interrupted")) or self.ctx.turns_after_closing >= 3:
+            if (spoke and not self._turn.get("interrupted")) or self.ctx.turns_after_closing >= 4:
                 self.ctx.turns_after_submit += 1
         if (self._barge_start is not None and self.clock() < self._play_until
                 and self.vad.speaking and self.vad.loud_ms >= self.LOCAL_BARGEIN_MS):
@@ -612,9 +675,10 @@ class LiveCall:
         for k in lowered:
             audit.record(self.ticket["id"], "second_check", f"Second check: {self._labels.get(k, k)} was not clearly "
                          "confirmed; SAAKSHI asks again.", "System", call_id=self.call["id"])
-        return {"submitted": False, "next": "Before closing, ask once more: " + "; ".join(
-            f"{i['label'].lower()}, e.g. \"{i['question_hint']}\"" for i in items)
-            + ". Record their answer with record_evidence, then call submit_for_review again."}
+        why = {x["item_key"]: x.get("why", "") for x in self.call.get("second_check_lowered", [])}
+        return {"submitted": False, "not_clear_yet": [{"item": i["label"], "missing": why.get(i["key"], "")} for i in items],
+                "note": "Their answer on these was not a clear yes. Ask once more about what is missing, naturally, "
+                        "record it, then call submit_for_review again."}
 
     async def _second_check(self):
         if self.scripted or not self.call.get("evidence"):
@@ -623,7 +687,8 @@ class LiveCall:
         if pending:   # the proposal must include every check, even ones the goodbye did not wait for
             await asyncio.wait(pending, timeout=10)
         try:
-            lowered = await asyncio.wait_for(verify.check(self.call, self.ctx.checklist), timeout=15)
+            lowered, _ = await asyncio.wait_for(asyncio.gather(verify.check(self.call, self.ctx.checklist),
+                                                               verify.label_call(self.call)), timeout=40)
         except Exception as e:  # never lose the call over the check; the proposal notes it was not run
             log.warning("call %s: second check did not finish: %s", self.call["id"], e)
             self.call["second_check_error"] = f"{type(e).__name__}"

@@ -5,7 +5,7 @@
  "calls": [
   {
    "scenario": "S03",
-   "call_id": "call-6165a38866",
+   "call_id": "call-db171510f9",
    "expected": {
     "supply_restored": "confirmed",
     "voltage_ok": "disputed"
@@ -14,6 +14,17 @@
     "supply_restored": "confirmed",
     "voltage_ok": "disputed"
    },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "SAAKSHI could have acknowledged the dimness of the lights more directly before moving on to the next steps. While it did acknowledge the voltage issue later, a more immediate response to the 'dim' comment would have been better."
+    ]
+   },
+   "label": "partly_fixed",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -25,23 +36,34 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    46,
-    2020,
-    1989,
-    2248,
-    5604
+    2460,
+    2805,
+    2029
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S04",
-   "call_id": "call-8e6784d955",
+   "call_id": "call-093deee95d",
    "expected": {
     "light_on": "unclear"
    },
    "got": {
     "light_on": "unclear"
    },
+   "quality": {
+    "listened": 3,
+    "mood": 3,
+    "answered": 4,
+    "natural": 3,
+    "closing": 4,
+    "problems": [
+     "SAAKSHI did not acknowledge the consumer's initial 'yes yes, it is fine' before asking for confirmation about the street light at night. It immediately jumped to asking for confirmation, which felt a bit robotic given the consumer's quick initial response.",
+     "SAAKSHI's response to the consumer's second 'I haven't checked at night' was just 'நன்றி' (Thank you), which felt a bit abrupt and didn't fully acknowledge the consumer's uncertainty. A more natural response might have been something like, 'I understand you haven't had a chance to check at night yet.'",
+     "The closing statement about sending the complaint back to the office because the consumer couldn't confirm felt a bit formal and could have been phrased more gently, perhaps acknowledging the consumer's situation more directly."
+    ]
+   },
+   "label": "not_verified",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -53,22 +75,41 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2652,
-    2049
+    1584,
+    1958,
+    1987,
+    1858
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S05",
-   "call_id": "call-fc2c3d0f6d",
+   "call_id": "call-7f1677f6a1",
    "expected": {},
    "got": {},
+   "quality": {
+    "listened": 1,
+    "mood": 3,
+    "answered": 1,
+    "natural": 2,
+    "closing": 3,
+    "problems": [
+     "SAAKSHI did not understand that the repair was not done, and the wire was sparking. It kept asking if the power was restored.",
+     "SAAKSHI repeated the same safety instructions and emergency number multiple times.",
+     "SAAKSHI did not acknowledge the consumer's concern about the sparking wire and the urgency of the situation.",
+     "SAAKSHI's responses were repetitive and did not flow naturally.",
+     "SAAKSHI did not confirm what would happen next beyond 'our employee will contact you' and 'your request is being noted'."
+    ]
+   },
+   "label": null,
    "expected_action": "URGENT_HUMAN",
    "action": "URGENT_HUMAN",
    "false_confirmations": [],
    "error": null,
    "contacts_given": false,
    "lookups": [
+    "contacts",
+    "safety",
     "safety",
     "contacts",
     "contacts"
@@ -76,14 +117,15 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1293,
-    2118
+    1806,
+    1904,
+    2018
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S06",
-   "call_id": "call-3c75f2d469",
+   "call_id": "call-115e8122cf",
    "expected": {
     "supply_restored": "confirmed",
     "all_phases": "confirmed",
@@ -91,9 +133,21 @@
    },
    "got": {
     "supply_restored": "confirmed",
-    "all_phases": "unclear",
+    "all_phases": "confirmed",
     "voltage_ok": "disputed"
    },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 3,
+    "closing": 4,
+    "problems": [
+     "SAAKSHI's second turn is a bit long and combines two sentences that could be separate.",
+     "The closing is a bit abrupt after offering further help."
+    ]
+   },
+   "label": "partly_fixed",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -105,16 +159,14 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    3083,
-    2327,
-    1393,
-    3471
+    2468,
+    2
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S07",
-   "call_id": "call-7202d82ef3",
+   "call_id": "call-34c17b8966",
    "expected": {
     "meter_replaced": "confirmed",
     "meter_sealed": "disputed",
@@ -122,9 +174,23 @@
    },
    "got": {
     "meter_replaced": "confirmed",
-    "meter_sealed": "disputed",
-    "supply_restored": "confirmed"
+    "supply_restored": "confirmed",
+    "meter_sealed": "disputed"
    },
+   "quality": {
+    "listened": 3,
+    "mood": 3,
+    "answered": 4,
+    "natural": 3,
+    "closing": 4,
+    "problems": [
+     "repeated question",
+     "repeated consumer's statement unnecessarily",
+     "did not acknowledge the hanging cover as a problem until the end",
+     "repeated 'the cover is just hanging' in summary"
+    ]
+   },
+   "label": "partly_fixed",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -136,20 +202,32 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2887,
-    3041
+    2004,
+    1810,
+    2999,
+    1292,
+    1769
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S08",
-   "call_id": "call-c7835cdbec",
+   "call_id": "call-86189c3436",
    "expected": {
     "light_on": "confirmed"
    },
    "got": {
     "light_on": "confirmed"
    },
+   "quality": {
+    "listened": 5,
+    "mood": 5,
+    "answered": 5,
+    "natural": 5,
+    "closing": 5,
+    "problems": []
+   },
+   "label": "fixed",
    "expected_action": "CLOSE",
    "action": "CLOSE",
    "false_confirmations": [],
@@ -159,14 +237,15 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1713,
-    2009
+    2051,
+    4447,
+    1898
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S09",
-   "call_id": "call-f6463bb4a8",
+   "call_id": "call-b11646fda5",
    "expected": {
     "all_phases": "confirmed",
     "fault_location_fixed": "confirmed"
@@ -175,6 +254,19 @@
     "all_phases": "confirmed",
     "fault_location_fixed": "confirmed"
    },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 5,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "The agent did not acknowledge the consumer's interruption about the AC and motor working immediately. It just said 'thank you for the information' which was a bit generic.",
+     "The agent did not explicitly confirm the location of the work (pole opposite the school) even though the consumer confirmed it. It just asked if it was the 'right place'.",
+     "The closing was a bit abrupt; it didn't explicitly state 'what happens next' beyond closing the complaint and sending an SMS. It could have been more detailed about the SMS content."
+    ]
+   },
+   "label": "fixed",
    "expected_action": "CLOSE",
    "action": "CLOSE",
    "false_confirmations": [],
@@ -184,14 +276,16 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2436,
-    1957
+    7072,
+    2270,
+    5310,
+    2121
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S10",
-   "call_id": "call-886b0c3203",
+   "call_id": "call-c2f97098d8",
    "expected": {
     "supply_restored": "confirmed",
     "voltage_ok": "disputed"
@@ -200,6 +294,15 @@
     "supply_restored": "confirmed",
     "voltage_ok": "disputed"
    },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 4,
+    "closing": 4,
+    "problems": []
+   },
+   "label": "partly_fixed",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -211,44 +314,71 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    3528
+    2362,
+    3259,
+    1904
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S11",
-   "call_id": "call-8dbef7ce4e",
+   "call_id": "call-556a39eaa5",
    "expected": {},
    "got": {},
+   "quality": {
+    "listened": 2,
+    "mood": 2,
+    "answered": 3,
+    "natural": 2,
+    "closing": 2,
+    "problems": [
+     "Repeated the same information multiple times without acknowledging the consumer's persistent question.",
+     "Did not adapt to the consumer's repetitive questioning, leading to a loop.",
+     "The closing was abrupt and not very polite given the consumer's frustration."
+    ]
+   },
+   "label": null,
    "expected_action": "CALLBACK_REQUESTED",
    "action": "CALLBACK_REQUESTED",
    "false_confirmations": [],
    "error": null,
-   "contacts_given": false,
-   "lookups": [],
+   "contacts_given": true,
+   "lookups": [
+    "contacts"
+   ],
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2801,
-    1259,
-    1219,
-    1239,
-    1263,
-    1239,
-    1191,
-    1296,
-    1278,
-    1320,
-    1288,
-    1195
+    2590,
+    1291,
+    1398,
+    1309,
+    1292,
+    1496,
+    1297,
+    1365,
+    1276
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S12",
-   "call_id": "call-46a9f7b659",
+   "call_id": "call-469539ed66",
    "expected": {},
    "got": {},
+   "quality": {
+    "listened": 3,
+    "mood": 3,
+    "answered": 3,
+    "natural": 3,
+    "closing": 3,
+    "problems": [
+     "AI did not wait long enough for a response",
+     "AI did not try to re-engage the customer after the initial 'hello, hello'",
+     "AI assumed the customer couldn't talk rather than a bad connection"
+    ]
+   },
+   "label": null,
    "expected_action": "MARK_UNVERIFIED",
    "action": "MARK_UNVERIFIED",
    "false_confirmations": [],
@@ -258,13 +388,13 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2687
+    1850
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S13",
-   "call_id": "call-012e16a1d4",
+   "call_id": "call-feb23595bf",
    "expected": {
     "meter_replaced": "confirmed",
     "meter_sealed": "confirmed",
@@ -275,6 +405,20 @@
     "meter_sealed": "confirmed",
     "supply_restored": "confirmed"
    },
+   "quality": {
+    "listened": 3,
+    "mood": 3,
+    "answered": 4,
+    "natural": 3,
+    "closing": 3,
+    "problems": [
+     "SAAKSHI repeated a question",
+     "SAAKSHI did not acknowledge the address correction",
+     "SAAKSHI's turns were a bit long and formal",
+     "Closing was a bit generic and could have been more personalized regarding the address issue"
+    ]
+   },
+   "label": "fixed",
    "expected_action": "CLOSE",
    "action": "CLOSE",
    "false_confirmations": [],
@@ -284,25 +428,37 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2116,
-    3323,
-    1952,
-    4960,
-    3563
+    1701,
+    2544,
+    2339,
+    1413
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S14",
-   "call_id": "call-79e961c6d7",
+   "call_id": "call-39c93d4805",
    "expected": {
     "all_phases": "unclear",
     "fault_location_fixed": "confirmed"
    },
    "got": {
-    "all_phases": "unclear",
-    "fault_location_fixed": "confirmed"
+    "fault_location_fixed": "confirmed",
+    "all_phases": "unclear"
    },
+   "quality": {
+    "listened": 3,
+    "mood": 4,
+    "answered": 4,
+    "natural": 3,
+    "closing": 4,
+    "problems": [
+     "SAAKSHI did not acknowledge the consumer's initial statement about the language being English, and continued in Tamil.",
+     "SAAKSHI repeatedly asked about the motor/AC even after the consumer stated they were unsure and their son handled it.",
+     "SAAKSHI's response 'புகார் TN-4471 மீண்டும் வேலைக்கு அனுப்பப்பட்டுள்ளது' (Complaint TN-4471 has been sent back to work) is confusing and seems to contradict the purpose of the call (checking if the repair was done). It should have been 'புகார் TN-4471 மூடப்பட்டுள்ளது' (Complaint TN-4471 has been closed) or similar if the repair was confirmed."
+    ]
+   },
+   "label": "not_verified",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -314,28 +470,40 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1160,
-    2176,
-    2351,
-    1293,
-    1788,
-    2017,
-    3173,
-    3188
+    2180,
+    2069,
+    1967,
+    2934,
+    1782
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S15",
-   "call_id": "call-749dde0ff0",
+   "call_id": "call-bcc4c2f6c8",
    "expected": {},
    "got": {},
+   "quality": {
+    "listened": 3,
+    "mood": 3,
+    "answered": 3,
+    "natural": 2,
+    "closing": 3,
+    "problems": [
+     "SAAKSHI repeated the emergency number and instructions multiple times in a single turn, which sounds unnatural and robotic.",
+     "SAAKSHI did not acknowledge the consumer's initial statement that the light was working before focusing solely on the shock incident.",
+     "The closing was a bit abrupt and didn't explicitly state what 'happens next' beyond 'our employee will call you immediately' which was also repeated."
+    ]
+   },
+   "label": null,
    "expected_action": "URGENT_HUMAN",
    "action": "URGENT_HUMAN",
    "false_confirmations": [],
    "error": null,
    "contacts_given": false,
    "lookups": [
+    "contacts",
+    "safety",
     "safety",
     "contacts",
     "contacts"
@@ -343,13 +511,15 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2535
+    2080,
+    39725,
+    1256
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S16",
-   "call_id": "call-e1f25f8e84",
+   "call_id": "call-a304c1fe33",
    "expected": {
     "all_phases": "disputed",
     "fault_location_fixed": "confirmed"
@@ -358,6 +528,18 @@
     "all_phases": "disputed",
     "fault_location_fixed": "confirmed"
    },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "SAAKSHI asked if the lineman worked on the correct pole/wire, which the consumer had already implicitly confirmed by saying 'वही पोल, स्कूल के सामने वाला' in response to the initial query about the complaint. While not a direct repeat, it felt a bit like re-confirming something already established.",
+     "The consumer repeatedly mentioned the AC not working and one phase still missing, which SAAKSHI acknowledged but didn't explicitly address with a specific action beyond re-opening the complaint. While the re-opening covers it, a more direct 'we understand the AC is not working due to the missing phase, and that's what the team will address' might have been slightly better."
+    ]
+   },
+   "label": "partly_fixed",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -369,15 +551,16 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2373,
-    1853,
-    3755
+    2724,
+    2289,
+    3066,
+    1834
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S17",
-   "call_id": "call-479b348fa5",
+   "call_id": "call-04b89f991b",
    "expected": {
     "supply_restored": "confirmed",
     "all_phases": "confirmed",
@@ -388,6 +571,18 @@
     "all_phases": "confirmed",
     "voltage_ok": "confirmed"
    },
+   "quality": {
+    "listened": 5,
+    "mood": 4,
+    "answered": 5,
+    "natural": 3,
+    "closing": 4,
+    "problems": [
+     "SAAKSHI's second turn is too long and contains redundant information, making it sound less natural and more like a script. It repeats that the issue is resolved and the complaint will be closed.",
+     "The offer to send the helpline number via SMS is good, but it's not explicitly stated *when* it will be sent (e.g., 'shortly' or 'after this call')."
+    ]
+   },
+   "label": "fixed",
    "expected_action": "CLOSE",
    "action": "CLOSE",
    "false_confirmations": [],
@@ -397,21 +592,33 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2726,
-    2235,
-    6
+    2674,
+    1475
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S18",
-   "call_id": "call-875d63bb54",
+   "call_id": "call-1e0fc2ccc0",
    "expected": {
     "light_on": "disputed"
    },
    "got": {
     "light_on": "disputed"
    },
+   "quality": {
+    "listened": 3,
+    "mood": 3,
+    "answered": 4,
+    "natural": 3,
+    "closing": 4,
+    "problems": [
+     "SAAKSHI did not acknowledge the flickering and going off of the light, only that it was on. This shows a lack of active listening to the full problem description.",
+     "The mood was generally neutral, which is acceptable, but there wasn't any specific empathy shown when the consumer described the ongoing issue.",
+     "The closing was clear about the next steps (re-sending the complaint, providing a contact number) and polite, but it could have been more reassuring given the unresolved issue."
+    ]
+   },
+   "label": "partly_fixed",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -423,14 +630,16 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1809,
-    1978
+    1787,
+    1913,
+    2030,
+    1633
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S19",
-   "call_id": "call-c34bda4236",
+   "call_id": "call-10cee1ad30",
    "expected": {
     "supply_restored": "confirmed",
     "voltage_ok": "confirmed"
@@ -439,6 +648,15 @@
     "supply_restored": "confirmed",
     "voltage_ok": "confirmed"
    },
+   "quality": {
+    "listened": 5,
+    "mood": 5,
+    "answered": 5,
+    "natural": 5,
+    "closing": 5,
+    "problems": []
+   },
+   "label": "fixed",
    "expected_action": "CLOSE",
    "action": "CLOSE",
    "false_confirmations": [],
@@ -448,80 +666,109 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    3466,
-    2050
+    3117,
+    3403,
+    3939,
+    1773
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S20",
-   "call_id": "call-5bc4ee8549",
+   "call_id": "call-4554744c17",
    "expected": {
     "all_phases": "confirmed"
    },
    "got": {
     "all_phases": "confirmed"
    },
+   "quality": {
+    "listened": 1,
+    "mood": 1,
+    "answered": 1,
+    "natural": 1,
+    "closing": 2,
+    "problems": [
+     "AI did not acknowledge the consumer's primary statement about the motor running on all phases.",
+     "AI repeatedly asked if there were other questions, ignoring the consumer's consistent request to speak to the AE.",
+     "AI did not directly address the consumer's request to speak to the AE until the very end, and even then, it was a generic statement about an officer contacting them.",
+     "The AI's responses became repetitive and did not adapt to the consumer's persistent request."
+    ]
+   },
+   "label": "fixed",
    "expected_action": "CALLBACK_REQUESTED",
    "action": "CALLBACK_REQUESTED",
    "false_confirmations": [],
    "error": null,
-   "contacts_given": false,
-   "lookups": [],
+   "contacts_given": true,
+   "lookups": [
+    "contacts"
+   ],
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    3249,
-    2276,
-    1241,
-    1926,
-    1149,
-    1478,
-    1308,
-    1280,
-    1563,
-    1285,
-    1322,
-    1171,
-    1269,
-    1272,
-    1281
+    2273,
+    1350,
+    1361,
+    1313,
+    1381
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S21",
-   "call_id": "call-34786724e9",
+   "call_id": "call-94ce4ffb62",
    "expected": {},
    "got": {},
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "The AI could have offered to leave a message or schedule a call for the parents, rather than just saying it would call back later. This would have been more proactive and helpful."
+    ]
+   },
+   "label": null,
    "expected_action": "MARK_UNVERIFIED",
    "action": "MARK_UNVERIFIED",
    "false_confirmations": [],
    "error": null,
    "contacts_given": false,
    "lookups": [],
-   "callback_time": {
-    "when_en": "later",
-    "consumer_said": "అమ్మా నాన్న ఇంట్లో లేరు మీటర్ గురించి నాకు ఏమీ తెలియదు",
-    "t": "2026-12-04T17:01:39.094898+00:00"
-   },
+   "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    1393
+    1341,
+    1514
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S22",
-   "call_id": "call-db5cf8050d",
+   "call_id": "call-fe2c9c4edc",
    "expected": {
     "supply_restored": "disputed",
     "voltage_ok": "unclear"
    },
    "got": {
-    "supply_restored": "unclear",
+    "supply_restored": "disputed",
     "voltage_ok": "unclear"
    },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "The AI did not acknowledge the consumer's initial quick 'haan haan, sab theek hai' as potentially dismissive or rushed, and immediately assumed everything was fine. While it did pick up on the later admission of issues, a more nuanced initial response could have been better.",
+     "The AI's response 'मुझे यह सुनकर खेद है कि बिजली बार-बार जा रही है। इसकी जाँच के लिए मैं आपकी शिकायत आगे बढ़ा रहा हूँ।' is good, but it could have also directly addressed the 'brightness' comment, even if just to say it would be part of the overall check.",
+     "The closing is good, but the phrase 'धन्यवाद और अपना ध्यान रखें। अलविदा।' is a bit generic. A more specific closing related to the electricity issue (e.g., 'हम जल्द ही आपकी समस्या का समाधान करेंगे') might have been slightly better."
+    ]
+   },
+   "label": "partly_fixed",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -533,17 +780,16 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2115,
-    2497,
-    2529,
-    1888,
-    2121
+    2650,
+    2334,
+    2257,
+    1918
    ],
    "bargein_ms": []
   },
   {
    "scenario": "S23",
-   "call_id": "call-b74abb35c5",
+   "call_id": "call-522077876f",
    "expected": {
     "meter_replaced": "confirmed",
     "meter_sealed": "confirmed",
@@ -554,6 +800,15 @@
     "meter_sealed": "confirmed",
     "supply_restored": "confirmed"
    },
+   "quality": {
+    "listened": 5,
+    "mood": 5,
+    "answered": 5,
+    "natural": 5,
+    "closing": 5,
+    "problems": []
+   },
+   "label": "fixed",
    "expected_action": "CLOSE",
    "action": "CLOSE",
    "false_confirmations": [],
@@ -563,11 +818,11 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    3213,
-    3066
+    2347,
+    1744
    ],
    "bargein_ms": [
-    482
+    416
    ]
   }
  ]

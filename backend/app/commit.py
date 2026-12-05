@@ -52,6 +52,7 @@ def build_proposal(call: dict, checklist: dict) -> dict:
                    if call.get("ticket_id") else None,
         "unknown_numbers": unknown_numbers(call),
         "second_check_lowered": call.get("second_check_lowered") or [],
+        "call_label": call.get("call_label"),
         "call_error": call.get("error"),
         "call_error_explained": call.get("error_explained"),
         "clean": (action == "CLOSE" and not call.get("followups") and not call.get("corrections")

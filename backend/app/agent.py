@@ -82,7 +82,7 @@ async def record_correction(field: str, new_value: str, tool_context: ToolContex
 
 
 async def request_human(reason: str, urgent: bool, tool_context: ToolContext, language: str = "") -> dict:
-    """Transfer to staff. Invoke only when the consumer asks for a person or officer, or reports danger (fallen or sparking wire, shock, fire). Never at the start of the call or because an answer is unclear.
+    """Ask staff to call the consumer back (there is no live transfer; never say you are connecting them). Invoke only when the consumer asks for a person or officer, or reports danger (fallen or sparking wire, shock, fire). Never at the start of the call or because an answer is unclear.
 
     Args:
       reason: Why, in English.
@@ -112,8 +112,18 @@ async def record_callback_time(when_en: str, tool_context: ToolContext, consumer
     return await _run(tool_context, "record_callback_time", {"when_en": when_en, "consumer_said": consumer_said})
 
 
+async def end_call(reason: str, tool_context: ToolContext) -> dict:
+    """End the call. Invoke only when the consumer says they have no more questions or says goodbye, after
+    submit_for_review; then say a short goodbye.
+
+    Args:
+      reason: Why, in English, e.g. no more questions.
+    """
+    return await _run(tool_context, "end_call", {"reason": reason})
+
+
 async def submit_for_review(summary_en: str, language_used: str, tool_context: ToolContext) -> dict:
-    """End the check. Invoke only after every item is answered and you have asked if there is anything else; then say what the reply tells you.
+    """End the check. Invoke as soon as every item is answered (or they cannot go on); then say what the reply tells you.
 
     Args:
       summary_en: Two-line English summary of the call.
@@ -123,7 +133,7 @@ async def submit_for_review(summary_en: str, language_used: str, tool_context: T
 
 
 FUNCTIONS = [get_ticket, get_checklist, record_evidence, propose_followup, record_correction, request_human,
-             lookup_help, record_callback_time, submit_for_review]
+             lookup_help, record_callback_time, submit_for_review, end_call]
 
 
 def _tool(fn) -> FunctionTool:

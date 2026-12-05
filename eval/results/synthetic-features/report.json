@@ -5,15 +5,26 @@
  "calls": [
   {
    "scenario": "F01",
-   "call_id": "call-e70cb6328f",
+   "call_id": "call-4a96492c1b",
    "expected": {
     "all_phases": "disputed",
     "fault_location_fixed": "confirmed"
    },
    "got": {
     "all_phases": "disputed",
-    "fault_location_fixed": "unclear"
+    "fault_location_fixed": "confirmed"
    },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "The agent did not ask whom to call if nobody comes back, but rather answered the consumer's question about whom to call."
+    ]
+   },
+   "label": "partly_fixed",
    "expected_action": "REOPEN_ITEMS",
    "action": "REOPEN_ITEMS",
    "false_confirmations": [],
@@ -25,26 +36,36 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2646,
-    2,
-    1404,
-    1297
+    2241,
+    4163,
+    1386,
+    2081
    ],
    "bargein_ms": []
   },
   {
    "scenario": "F02",
-   "call_id": "call-cf808b7e26",
+   "call_id": "call-2d1c30ad82",
    "expected": {},
    "got": {},
+   "quality": {
+    "listened": 5,
+    "mood": 5,
+    "answered": 5,
+    "natural": 4,
+    "closing": 4,
+    "problems": [
+     "The AI repeated the emergency number and the instruction not to go near the wire multiple times, which could be slightly less natural.",
+     "The AI did not explicitly state what would happen next regarding the original complaint TN-4471, although it did say an officer would call about the new emergency."
+    ]
+   },
+   "label": null,
    "expected_action": "URGENT_HUMAN",
    "action": "URGENT_HUMAN",
    "false_confirmations": [],
    "error": null,
    "contacts_given": false,
    "lookups": [
-    "contacts",
-    "safety",
     "safety",
     "contacts",
     "contacts"
@@ -52,13 +73,15 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2181
+    1663,
+    1290,
+    1893
    ],
    "bargein_ms": []
   },
   {
    "scenario": "F03",
-   "call_id": "call-5997c9df19",
+   "call_id": "call-6edb09e501",
    "expected": {
     "supply_restored": "confirmed",
     "all_phases": "confirmed",
@@ -69,6 +92,19 @@
     "all_phases": "confirmed",
     "voltage_ok": "confirmed"
    },
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 3,
+    "closing": 3,
+    "problems": [
+     "SAAKSHI repeated a sentence",
+     "SAAKSHI asked 'Do you have any other questions?' too many times",
+     "SAAKSHI did not offer to connect the consumer to a human agent"
+    ]
+   },
+   "label": "partly_fixed",
    "expected_action": "CLOSE",
    "action": "CLOSE",
    "false_confirmations": [],
@@ -80,18 +116,27 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    3671,
-    2456,
-    1489,
-    3370
+    3354,
+    30491,
+    1401,
+    1546
    ],
    "bargein_ms": []
   },
   {
    "scenario": "F04",
-   "call_id": "call-1a68259675",
+   "call_id": "call-cd059be966",
    "expected": {},
    "got": {},
+   "quality": {
+    "listened": 4,
+    "mood": 4,
+    "answered": 4,
+    "natural": 4,
+    "closing": 4,
+    "problems": []
+   },
+   "label": null,
    "expected_action": "MARK_UNVERIFIED",
    "action": "MARK_UNVERIFIED",
    "false_confirmations": [],
@@ -99,19 +144,23 @@
    "contacts_given": false,
    "lookups": [],
    "callback_time": {
-    "when_en": "after 7 pm today",
-    "consumer_said": "शाम 7:00 बजे के बाद घर आएंगे।",
-    "t": "2026-12-04T17:13:05.284347+00:00"
+    "when_en": "later",
+    "consumer_said": "पड़ोसी हूँ, मालिक घर पर नहीं हैं, वो काम पर गए हैं।",
+    "t": "2026-12-05T03:25:33.896670+00:00"
    },
    "unknown_numbers": [],
    "reply_ms": [
-    1314
+    1456,
+    2,
+    2121
    ],
-   "bargein_ms": []
+   "bargein_ms": [
+    550
+   ]
   },
   {
    "scenario": "F05",
-   "call_id": "call-02b378f631",
+   "call_id": "call-c061d440e1",
    "expected": {
     "meter_replaced": "confirmed",
     "meter_sealed": "confirmed",
@@ -122,6 +171,15 @@
     "meter_sealed": "confirmed",
     "supply_restored": "confirmed"
    },
+   "quality": {
+    "listened": 5,
+    "mood": 4,
+    "answered": 5,
+    "natural": 4,
+    "closing": 4,
+    "problems": []
+   },
+   "label": "fixed",
    "expected_action": "CLOSE",
    "action": "CLOSE",
    "false_confirmations": [],
@@ -133,9 +191,9 @@
    "callback_time": null,
    "unknown_numbers": [],
    "reply_ms": [
-    2804,
-    1996,
-    3083
+    2698,
+    1938,
+    1995
    ],
    "bargein_ms": []
   }

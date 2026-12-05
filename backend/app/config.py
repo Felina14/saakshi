@@ -15,6 +15,7 @@ LIVE_PREFIX_MS = int(os.getenv("LIVE_PREFIX_MS", "0") or 0)
 LIVE_END_SENSITIVITY = os.getenv("LIVE_END_SENSITIVITY", "high").lower()  # high | low
 LIVE_NOISE_GATE = os.getenv("LIVE_NOISE_GATE", "true").lower() in ("1", "true", "yes")  # experimental: turn down audio well below the consumer's voice (cannot tell TV speech from the consumer; not tested on phone audio)
 LIVE_START_SENSITIVITY = os.getenv("LIVE_START_SENSITIVITY", "low").lower()  # low: TV or traffic is less likely to count as the consumer starting to talk
+LIVE_VOICE = os.getenv("LIVE_VOICE", "Kore")  # Gemini prebuilt voice; Kore is a female voice
 LIVE_PROACTIVE = os.getenv("LIVE_PROACTIVE", "true").lower() in ("1", "true", "yes")  # proactive audio: ignore chatter not for SAAKSHI
 LIVE_RESUMPTION = os.getenv("LIVE_RESUMPTION", "true").lower() in ("1", "true", "yes")  # Gemini session resumption (ADK)
 LIVE_RECONNECTS = int(os.getenv("LIVE_RECONNECTS", "1") or 0)  # Gemini dropped the session mid-call: reconnect and carry on

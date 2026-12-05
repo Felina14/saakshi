@@ -44,9 +44,16 @@ def input_transcription(ticket: dict) -> types.AudioTranscriptionConfig:
     codes = list(dict.fromkeys([BCP47.get(code, "en-IN"), "en-IN"]))
     glossary = grounding.get_glossary()
     vocab = [ticket["id"], ticket["id"].replace("-", " "), "phase", "three phase", "meter", "meter box", "seal",
-             "pole", "service wire", "lineman", "motor", "fuse", "voltage", "street light", "transformer"]
+             "pole", "service wire", "lineman", "motor", "fuse", "voltage", "street light", "transformer",
+             "AE", "Assistant Engineer", "JE", "Junior Engineer", "officer", "section office"]
     vocab += [v[code] for v in glossary.get("terms", {}).values() if code in v]
     return types.AudioTranscriptionConfig(language_codes=codes, custom_vocabulary=list(dict.fromkeys(vocab))[:200])
+
+
+def speech() -> types.SpeechConfig:
+    """SAAKSHI's voice: a female prebuilt Gemini voice (LIVE_VOICE)."""
+    return types.SpeechConfig(voice_config=types.VoiceConfig(
+        prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=config.LIVE_VOICE)))
 
 
 def proactivity() -> types.ProactivityConfig | None:

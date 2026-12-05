@@ -246,6 +246,33 @@ async def run_call(s, ticket):
     return live.call
 
 
+JUDGE = """You grade a phone call made by SAAKSHI, an AI agent from the electricity board, checking whether a repair
+was really done. The consumer was played by a person with this card: {card}
+Score each from 1 (bad) to 5 (excellent), as a demanding customer-service lead would:
+- listened: did it take in what the consumer said and never ask what they had already answered?
+- mood: did it match the consumer (sorry when upset, thanks when pleased, patient when confused)?
+- answered: did it answer the consumer's own questions honestly?
+- natural: short, natural turns, like a helpful person, not a form?
+- closing: did it clearly say what happens next and whom to contact (when relevant), then end politely?
+Reply as JSON: {{"listened": n, "mood": n, "answered": n, "natural": n, "closing": n, "problems": ["short English notes"]}}"""
+
+
+def judge(s, call):
+    convo = "\n".join(f"{'SAAKSHI' if t['role'] == 'agent' else 'Consumer'}: {t['text']}" for t in call.get("transcript", []))
+    for attempt in range(3):
+        try:
+            r = llm.models.generate_content(
+                model="gemini-2.5-flash", contents=convo or "(empty call)",
+                config=types.GenerateContentConfig(system_instruction=JUDGE.format(card=s["consumer_script"]), temperature=0,
+                                                   max_output_tokens=400, response_mime_type="application/json",
+                                                   thinking_config=types.ThinkingConfig(thinking_budget=0)))
+            return json.loads(r.text)
+        except Exception as e:
+            print("  judge retry:", type(e).__name__, flush=True)
+            time.sleep(2)
+    return None
+
+
 def main():
     global VOICE_RMS
     probe = np.concatenate([tts(l, t) for l, t in (("en", "Yes, the power is back and the fan is fine."),
@@ -278,7 +305,11 @@ def main():
         rv = store.get_store().get_review(call["review_id"]) if call.get("review_id") else None
         action = rv["proposal"]["action"] if rv else None
         false_conf = [k for k, w in s["expected"].items() if got.get(k) == "confirmed" and w != "confirmed"]
-        row = {"scenario": s["id"], "call_id": call["id"], "expected": s["expected"], "got": got,
+        q = judge(s, call)
+        call["eval_quality"] = q
+        store.get_store().put_call(call)
+        row = {"scenario": s["id"], "call_id": call["id"], "expected": s["expected"], "got": got, "quality": q,
+               "label": (call.get("call_label") or {}).get("label"),
                "expected_action": s["expected_action"], "action": action, "false_confirmations": false_conf,
                "error": call.get("error"), "contacts_given": bool(call.get("contacts_given")),
                "lookups": [l["need"] for l in call.get("lookups", [])], "callback_time": call.get("callback_time"),

@@ -70,6 +70,8 @@ def _script(ticket: dict, checklist: dict) -> list:
             ("tools", [("submit_for_review", {"summary_en": "Phase still missing; the fault is at the temple pole, "
                                                             "not the gate pole where the crew worked.",
                                               "language_used": "ta"})]),
+            ("say", "வேறு ஏதாவது கேட்க வேண்டுமா?", True), ("hear", "இல்ல, நன்றி."),
+            ("tools", [("end_call", {"reason": "no more questions"})]),
             ("say", "நன்றி, வணக்கம்.", False),
         ]
     steps = [("say", f"Hello, this is SAAKSHI, an AI call from the electricity board. This call is recorded. "
@@ -82,6 +84,8 @@ def _script(ticket: dict, checklist: dict) -> list:
                                                   "summary_en": f"Consumer confirms: {item['label']}"})])]
     steps += [("say", f"Thank you. A supervisor will review your answers. Your complaint number is {tid}.", False),
               ("tools", [("submit_for_review", {"summary_en": "Consumer confirmed every item.", "language_used": "en"})]),
+              ("say", "Do you have any other questions?", True), ("hear", "No, thank you."),
+              ("tools", [("end_call", {"reason": "no more questions"})]),
               ("say", "Goodbye.", False)]
     return steps
 

@@ -103,19 +103,22 @@ STEPS = [
     tool_call("record_evidence", {"item_key": "fault_location_fixed", "outcome": "unclear",
                                   "consumer_said": "தெரியல", "summary_en": "Does not know"}, 3),
     tool_call("submit_for_review", {"summary_en": "Phase still missing.", "language_used": "ta"}, 2),
+    [LlmResponse(input_transcription=types.Transcription(text="இல்ல, வேற எதுவும் இல்ல.", finished=True))]
+    + tool_call("end_call", {"reason": "no more questions"}, 4),
     audio_turn("நன்றி. "),
 ]
 
 
 def test_adk_agent_runs_a_live_call_and_its_tools_record_evidence():
-    live, sink = run([STEPS[0] + STEPS[1] + STEPS[2], STEPS[3], STEPS[4]])
+    live, sink = run([STEPS[0] + STEPS[1] + STEPS[2], STEPS[3], STEPS[4], STEPS[5]])
     c = store.get_store().get_call(live.call["id"])
     assert c["engine"] == "adk" and "error" not in c, c.get("error")
     assert c["evidence"]["all_phases"]["outcome"] == "disputed"   # ADK ran our tool
     assert c["submitted"] and c["review_id"]
     assert sink.played >= 2
     # ADK repeats each line as one "finished" transcript; the call keeps each line once
-    assert [(t["role"], t["text"]) for t in c["transcript"]] == [("agent", "வணக்கம், இது SAAKSHI. நன்றி.")]
+    assert [(t["role"], t["text"]) for t in c["transcript"]] == [
+        ("agent", "வணக்கம், இது SAAKSHI."), ("consumer", "இல்ல, வேற எதுவும் இல்ல."), ("agent", "நன்றி.")]
     kinds = [e["kind"] for e in store.get_store().list_audit("TN-4471")]
     assert "answer" in kinds and "proposed" in kinds
     assert any(e["type"] == "evidence" for e in sink.events)
@@ -123,12 +126,12 @@ def test_adk_agent_runs_a_live_call_and_its_tools_record_evidence():
     assert store.get_store().get_ticket("TN-4471")["status"] == "AWAITING_REVIEW"
     # tool results went back to the model as function responses
     resp = [p.function_response for ct in SCRIPT["conn"].sent for p in (ct.parts or []) if p.function_response]
-    assert [r.name for r in resp] == ["record_evidence", "record_evidence", "submit_for_review"]
+    assert [r.name for r in resp] == ["record_evidence", "record_evidence", "submit_for_review", "end_call"]
     assert live.call["id"] not in saakshi_agent.CALLS  # unregistered after the call
 
 
 def test_adk_agent_gets_the_ticket_prompt_and_only_the_safe_tools():
-    run([STEPS[0] + STEPS[3], STEPS[4]])
+    run([STEPS[0] + STEPS[3], STEPS[4], STEPS[5]])
     req = SCRIPT["request"]
     text = str(req.config.system_instruction)
     assert "TN-4471" in text and "all_phases" in text and "never closes or reopens" in text and "a supervisor" in text

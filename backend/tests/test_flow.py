@@ -60,7 +60,8 @@ def frames(clock, kind, start, end):
 
 
 END = [[msg(tool=[("submit_for_review", {"summary_en": "Test call.", "language_used": "ta"})])],
-       [msg(said="நன்றி.", turn_complete=True)]]
+       [msg(heard="இல்ல, வேற எதுவும் இல்ல."), msg(tool=[("end_call", {"reason": "no more questions"})])],
+       [msg(audio=agent_audio(0.05), said="நன்றி.", turn_complete=True)]]
 
 
 class FakeSession:
@@ -212,7 +213,7 @@ def test_no_agent_tool_can_change_a_ticket(monkeypatch):
     # Adding a tool must be a deliberate change to this test (CLAUDE.md: no tool may change a ticket).
     assert names == {"get_ticket", "get_checklist", "record_evidence", "propose_followup",
                      "record_correction", "request_human", "lookup_help", "record_callback_time",
-                     "submit_for_review"}
+                     "submit_for_review", "end_call"}
     s = store.get_store()
     writes = []
     monkeypatch.setattr(s, "update_ticket", lambda *a, **k: writes.append(a))
@@ -228,6 +229,7 @@ def test_no_agent_tool_can_change_a_ticket(monkeypatch):
         "lookup_help": {"need": "contact"},
         "record_callback_time": {"when_en": "after 6 pm", "consumer_said": "ஆறு மணிக்கு மேல"},
         "submit_for_review": {"summary_en": "done", "language_used": "ta"},
+        "end_call": {"reason": "no more questions"},
     }
     hostile = {"status": "CLOSED", "ticket_id": "TN-4471", "version": 99, "action": "CLOSE"}
     for name in names:
@@ -254,7 +256,7 @@ def test_reply_latency_is_from_end_of_speech_to_first_chunk_of_next_turn():
     ] + END
     live, _ = run_call(script, clock=clock)
     assert live.call["latency_ms"] == [600]
-    assert [t["reply_ms"] for t in live.call["turns"]] == [None, 600]
+    assert [t["reply_ms"] for t in live.call["turns"]][:2] == [None, 600]
 
 
 def lambda_push(pcm):
@@ -373,7 +375,7 @@ def test_exotel_flushes_padded_tail_and_hangs_up_after_goodbye():
     media = [m for m in ws.sent if m["event"] == "media"]
     sizes = [len(__import__("base64").b64decode(m["media"]["payload"])) for m in media]
     # 150 ms at 16 kHz = 4800 bytes: one full 3200-byte chunk, then the 1600-byte tail padded to 3200
-    assert sizes == [3200, 3200]
+    assert sizes == [3200, 3200, 3200]   # + the spoken goodbye after end_call
     assert ws.closed and sink.closed
 
 
@@ -1012,17 +1014,19 @@ def test_server_drives_the_call_and_the_closing_matches_the_proposal():
                               {"role": "consumer", "text": "पता नहीं।"}]
     r = ctx.run("record_evidence", {"item_key": "all_phases", "outcome": "disputed",
                                     "consumer_said": "एक फेज़ अभी भी नहीं आ रहा", "summary_en": "one phase missing"})
-    assert r["next"].startswith("Ask about fault fixed at the reported location")
+    assert r["still_to_find_out"] == ["Fault fixed at the reported location"]
     r = ctx.run("record_evidence", {"item_key": "fault_location_fixed", "outcome": "unclear",
                                     "consumer_said": "पता नहीं", "summary_en": "does not know"})
-    assert r["next"].startswith("Ask once more")
+    assert r["still_to_find_out"] == [] and ctx.call["asked_again"] == ["fault_location_fixed"]
     r = ctx.run("record_evidence", {"item_key": "fault_location_fixed", "outcome": "unclear",
                                     "consumer_said": "पता नहीं", "summary_en": "still does not know"})
-    assert "anything else" in r["next"]
+    assert "submit_for_review" in r["when_ready"]
     done = ctx.run("submit_for_review", {"summary_en": "x", "language_used": "hi"})
-    assert "044-0000-1002" in done["say"] and "go back to the team" in done["say"] and ctx.call["contacts_given"]
+    facts = " ".join(done["tell_them"])
+    assert "044-0000-1002" in facts and "goes back to the Adyar section team" in facts and ctx.call["contacts_given"]
+    assert "Never say 'I have closed'" in done["how"]
     assert "word for word" in prompt.kickoff({"id": "TN-4484", "language": "hi"}) and "TN-4484" in prompt.kickoff({"id": "TN-4484", "language": "hi"})
-    assert len(prompt.system_instruction(ctx.store.get_ticket("TN-4484"), ctx.checklist).split()) < 450
+    assert len(prompt.system_instruction(ctx.store.get_ticket("TN-4484"), ctx.checklist).split()) < 600
 
 
 def test_second_check_during_the_call_makes_saakshi_ask_again(monkeypatch):
@@ -1044,7 +1048,7 @@ def test_second_check_during_the_call_makes_saakshi_ask_again(monkeypatch):
     ] + END
     live, _ = run_call(script, ticket="TN-4460")
     first_submit = [x for x in live.call["tool_log"] if x["tool"] == "submit_for_review"][0]
-    assert first_submit["result"]["submitted"] is False and "ask once more" in first_submit["result"]["next"]
+    assert first_submit["result"]["submitted"] is False and first_submit["result"]["not_clear_yet"][0]["item"] == "Voltage normal"
     assert live.call["rechecked"] == ["voltage_ok"] and live.call["submitted"]
     assert live.call["evidence"]["voltage_ok"]["outcome"] == "confirmed"   # the clear second answer
 
@@ -1134,7 +1138,7 @@ def test_submit_waits_for_unanswered_items_once():
     ctx.run("record_evidence", {"item_key": "meter_replaced", "outcome": "confirmed",
                                 "consumer_said": "the meter was replaced", "summary_en": "replaced"})
     first = ctx.run("submit_for_review", {"summary_en": "x", "language_used": "en"})
-    assert first["submitted"] is False and "meter sealed" in first["next"] and "supply restored" in first["next"]
+    assert first["submitted"] is False and first["still_to_find_out"] == ["Meter sealed", "Supply restored"]
     second = ctx.run("submit_for_review", {"summary_en": "x", "language_used": "en"})
     assert second["submitted"] is True    # asked once; the proposal shows what is still open
 
@@ -1146,7 +1150,8 @@ def test_doubt_after_anything_else_triggers_a_recheck(monkeypatch):
 
     async def fake(contents):
         seen.append(contents)
-        return {"verdict": "unsure" if "not sure about the motor" in contents else "yes", "why": "unsure about the motor"}
+        motor = contents.startswith("Checklist item: All three phases")
+        return {"verdict": "unsure" if motor and "not sure about the motor" in contents else "yes", "why": "unsure about the motor"}
     monkeypatch.setattr(verify, "ask", fake)
     rec = lambda k, said: ("record_evidence", {"item_key": k, "outcome": "confirmed", "consumer_said": said, "summary_en": "x"})
     script = [
@@ -1159,7 +1164,7 @@ def test_doubt_after_anything_else_triggers_a_recheck(monkeypatch):
     ] + END
     live, _ = run_call(script)
     first = [x for x in live.call["tool_log"] if x["tool"] == "submit_for_review"][0]["result"]
-    assert first["submitted"] is False and "all three phases" in first["next"]
+    assert first["submitted"] is False and first["not_clear_yet"][0]["item"] == "All three phases restored"
 
 
 def test_quote_in_another_script_is_matched_to_the_latest_answer():
@@ -1199,3 +1204,44 @@ def test_urgent_handoff_carries_the_safety_steps():
     r = ctx.run("request_human", {"reason": "sparking wire", "urgent": True, "language": "ta"})
     assert r["steps"] and r["emergency"]["number"] == "1800-000-0199"
     assert {l["need"] for l in ctx.call["lookups"]} == {"safety", "contacts"}
+
+
+def test_call_does_not_end_before_saakshi_speaks_the_closing():
+    ev = lambda k: ("record_evidence", {"item_key": k, "outcome": "disputed", "consumer_said": "யாருமே வரல", "summary_en": "x"})
+    script = [
+        [msg(audio=agent_audio(0.1), said="வணக்கம்"), msg(turn_complete=True)],
+        [msg(heard="யாருமே வரல, எதுவும் செய்யல."), msg(tool=[ev("all_phases"), ev("fault_location_fixed")])],
+        [msg(tool=[("submit_for_review", {"summary_en": "nobody came", "language_used": "ta"})]), msg(turn_complete=True)],
+        [msg(audio=agent_audio(0.1), said="மன்னிக்கவும், புகார் மீண்டும் குழுவுக்கு செல்லும்."), msg(turn_complete=True)],
+    ]
+    live, _ = run_call(script)
+    said = [t["text"] for t in live.call["transcript"] if t["role"] == "agent"]
+    assert any("மன்னிக்கவும்" in x for x in said)   # the tool-only turn did not end the call
+
+
+def test_end_call_waits_for_the_consumer_after_the_closing():
+    from app.tools import CallContext
+    ctx = CallContext(live_session.new_call("TN-4478", "browser"))
+    ctx.call["transcript"] = [{"role": "consumer", "text": "Meter replaced, power fine, but the box is not sealed."}]
+    for k, o in (("meter_replaced", "disputed"), ("meter_sealed", "disputed"), ("supply_restored", "disputed")):
+        ctx.run("record_evidence", {"item_key": k, "outcome": o, "consumer_said": "the box is not sealed", "summary_en": "x"})
+    assert ctx.run("submit_for_review", {"summary_en": "x", "language_used": "en"})["submitted"]
+    early = ctx.run("end_call", {"reason": "done"})
+    assert "error" in early and any("044-0000-1002" in f for f in early["tell_them"])
+    ctx.call["transcript"].append({"role": "consumer", "text": "No, nothing else, thank you."})
+    assert ctx.run("end_call", {"reason": "no more questions"})["ok"]
+
+
+def test_silent_line_before_the_closing_is_wrapped_up():
+    # The consumer says "hello?" and then nothing: SAAKSHI is told to wrap up, then the call ends.
+    live = live_session.LiveCall("TN-4460", "browser", Sink())
+    sent, tasks = [], []
+    live._emit_task = lambda coro: (tasks.append(coro), coro.close())
+    live._session_ref = object(); live._greeted = True; live._live_at = 100.0
+    live._last_agent_at = 105.0; live._last_voice_at = 104.0
+    live._watch_silence(110.0)
+    assert not live._silence_nudged                      # 5 s quiet: nothing yet
+    live._watch_silence(126.0)
+    assert live._silence_nudged and live.call["silent_close"] and len(tasks) == 1
+    live._watch_silence(142.0)
+    assert live.call["ended_because"] == "silent line" and len(tasks) == 2

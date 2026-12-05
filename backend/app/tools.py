@@ -66,7 +66,7 @@ DECLARATIONS = [
          "field": {"type": "STRING"}, "old_value": {"type": "STRING"}, "new_value": {"type": "STRING"}},
          "required": ["field", "new_value"]}},
     {"name": "request_human",
-     "description": "Transfer to staff. Invoke only when the consumer asks for a person or officer, or reports danger (fallen or sparking wire, shock, fire). Never at the start of the call or because an answer is unclear.",
+     "description": "Ask staff to call the consumer back (there is no live transfer; never say you are connecting them). Invoke only when the consumer asks for a person or officer, or reports danger (fallen or sparking wire, shock, fire). Never at the start of the call or because an answer is unclear.",
      "parameters": {"type": "OBJECT", "properties": {
          "reason": {"type": "STRING"}, "urgent": {"type": "BOOLEAN"}, "language": {"type": "STRING"}},
          "required": ["reason", "urgent"]}},
@@ -79,8 +79,13 @@ DECLARATIONS = [
      "parameters": {"type": "OBJECT", "properties": {
          "when_en": {"type": "STRING", "description": "When, in English, e.g. after 6 pm today"},
          "consumer_said": {"type": "STRING", "description": "Their own words"}}, "required": ["when_en"]}},
+    {"name": "end_call",
+     "description": "End the call. Invoke only when the consumer says they have no more questions or says goodbye, "
+                    "after submit_for_review; then say a short goodbye.",
+     "parameters": {"type": "OBJECT", "properties": {
+         "reason": {"type": "STRING", "description": "Why, in English, e.g. no more questions"}}, "required": ["reason"]}},
     {"name": "submit_for_review",
-     "description": "End the check. Invoke only after every item is answered and you have asked if there is anything else; then say what the reply tells you.",
+     "description": "End the check. Invoke as soon as every item is answered (or they cannot go on); then say what the reply tells you.",
      "parameters": {"type": "OBJECT", "properties": {
          "summary_en": {"type": "STRING", "description": "Two-line English summary of the call"},
          "language_used": {"type": "STRING", "description": "Main language of the conversation, e.g. ta, te, hi, en"}},
@@ -111,11 +116,12 @@ class CallContext:
         t = self.store.get_ticket(call["ticket_id"])
         self.checklist = grounding.get_checklist(t["type"], t["connection"])
         self.submitted = False
-        self.turns_after_submit = 0
+        self.turns_after_submit = 0   # spoken turns after end_call
+        self.end_requested = False
 
     def submitted_and_said_bye(self):
-        # end the session after the agent finishes the goodbye turn that follows submit_for_review
-        return self.submitted and self.turns_after_submit >= 1
+        # The call ends only after end_call (the consumer has no more questions) and the spoken goodbye after it.
+        return self.end_requested and self.turns_after_submit >= 1
 
     def save(self):
         self.store.put_call(self.call)
@@ -194,12 +200,11 @@ class CallContext:
             i = quote_line(consumer_said, lines)
         self.call.setdefault("evidence", {})[item_key] = {
             "outcome": outcome, "consumer_said": consumer_said, "summary_en": summary_en, "t": now_iso(), "line": i}
-        if outcome == "unclear" and item_key not in self.call.setdefault("asked_again", []):
-            self.call["asked_again"].append(item_key)
-            item = self._item(item_key)
-            return {"recorded": item_key, "next": f"Ask once more about {item['label'].lower()}, in simpler words, "
-                                                  f"e.g. \"{item['question_hint']}\". Then record their answer."}
-        return {"recorded": item_key, "next": self.next_step()}
+        if outcome == "unclear":
+            self.call.setdefault("asked_again", [])
+            if item_key not in self.call["asked_again"]:
+                self.call["asked_again"].append(item_key)   # SAAKSHI may ask once more; never a third time
+        return {"recorded": item_key, **self.progress()}
 
     def t_propose_followup(self, item_key, description, location_hint=""):
         self.call.setdefault("followups", []).append(
@@ -218,11 +223,19 @@ class CallContext:
             contacts, csrc = grounding.get_contacts_with_source()
             self._note_lookup("safety", psrc)
             self._note_lookup("contacts", csrc)
-            return {"transfer": "queued, urgent", "steps": policy.get("safety", {}).get("steps", []),
+            return {"staff_alerted": "urgent call back", "steps": policy.get("safety", {}).get("steps", []),
                     "emergency": contacts["emergency"],
                     "say": "Read the safety steps in short sentences, give the emergency number slowly, and say a staff "
                            "member has been alerted and will call them now. Then call submit_for_review."}
-        return {"transfer": "queued", "say": "Tell the consumer a staff member will call them back now in their language."}
+        t = self.store.get_ticket(self.call["ticket_id"])
+        contacts, csrc = grounding.get_contacts_with_source()
+        sec = contacts["sections"].get(t.get("section", "")) or contacts["helpline"]
+        self._note_lookup("contacts", csrc)
+        self.call["contacts_given"] = True
+        return {"staff_alerted": "call back",
+                "tell_them": ["A staff member will call them back.",
+                              f"If they want to speak to someone right now: {sec['office']}, {sec['number']} ({sec['hours']})."],
+                "then": "Call submit_for_review."}
 
     def t_lookup_help(self, need):
         t = self.store.get_ticket(self.call["ticket_id"])
@@ -257,6 +270,19 @@ class CallContext:
         self.call["callback_time"] = {"when_en": when_en, "consumer_said": consumer_said, "t": now_iso()}
         return {"recorded": True, "next": "Do not ask the checklist. Call submit_for_review now."}
 
+    def t_end_call(self, reason=""):
+        if not self.submitted:
+            return {"error": "Call submit_for_review first with what you know, then end_call."}
+        tr = self.call.get("transcript", [])
+        heard_after = [t for t in tr[self.call.get("closing_at_line", 0):] if t["role"] == "consumer"]
+        if not heard_after and not self.call.get("silent_close"):
+            # They have not answered since the closing facts: tell them, ask, and wait for their answer.
+            return {"error": "Not yet. Tell them these facts in your own words, ask if they have any other questions, "
+                             "and wait for their answer.", "tell_them": self.call.get("closing_facts", [])}
+        self.end_requested = True
+        self.call["ended_because"] = reason or "no more questions"
+        return {"ok": True, "next": "If you have not said goodbye yet, say a short goodbye; otherwise say nothing more."}
+
     def t_submit_for_review(self, summary_en, language_used):
         ev = self.call.get("evidence", {})
         todo = [i for i in self.checklist["items"] if i["key"] not in ev]
@@ -264,66 +290,72 @@ class CallContext:
         ask = [i for i in todo if i["key"] not in blocked]
         if ask and not self.call.get("handoff") and not self.call.get("callback_time") and ev:
             blocked.extend(i["key"] for i in ask)   # once per item: never a loop
-            return {"submitted": False, "next": "Not yet: " + "; ".join(
-                f"ask about {i['label'].lower()}, e.g. \"{i['question_hint']}\"" for i in ask)
-                + ". Record the answer, then call submit_for_review again."}
+            return {"submitted": False, "still_to_find_out": [i["label"] for i in ask],
+                    "note": "Find these out (unless an earlier answer already settles them), record them, "
+                            "then call submit_for_review again."}
         self.call["summary_en"] = summary_en
         self.call["language_used"] = language_used
         self.call["submitted"] = True
         self.submitted = True
-        return {"submitted": True, "ticket": self.call["ticket_id"], "say": self.closing(), "next": "Say that, then goodbye."}
+        facts = self.closing()
+        self.call["closing_facts"] = facts
+        self.call["closing_at_line"] = len(self.call.get("transcript", []))
+        return {"submitted": True, "ticket": self.call["ticket_id"], "tell_them": facts,
+                "how": "Say these facts in your own words, warmly, in their language, and answer anything they asked. "
+                       "Then ask if they have any other questions. Keep helping until they say they have none or say "
+                       "goodbye; only then call end_call. Never say 'I have closed'; never promise a time or a fix."}
 
     # ---------- the call's order, decided here so the prompt can stay short
     def _item(self, key):
         return next(i for i in self.checklist["items"] if i["key"] == key)
 
-    def next_step(self) -> str:
+    def progress(self) -> dict:
+        """What is still unknown. Information for SAAKSHI, not orders: it decides how to find out."""
         ev = self.call.get("evidence", {})
-        todo = [i for i in self.checklist["items"] if i["key"] not in ev]
+        todo = [i["label"] for i in self.checklist["items"] if i["key"] not in ev]
         if todo:
-            i = todo[0]
-            return (f"Ask about {i['label'].lower()}, e.g. \"{i['question_hint']}\". If their last answer already "
-                    "covered it, record it from that answer instead of asking again.")
-        if not self.call.get("asked_anything_else"):
-            self.call["asked_anything_else"] = True
-            return ("Every item is answered. Ask if there is anything else about this complaint and deal with it "
-                    "(lookup_help for numbers, danger or power cuts). If they ask when it will be fixed: you cannot "
-                    "give a time; the team will update them by SMS. Then call submit_for_review.")
-        return "Call submit_for_review."
+            return {"still_to_find_out": todo}
+        return {"still_to_find_out": [], "when_ready": "You know enough: call submit_for_review now."}
 
-    def closing(self) -> str:
-        """What SAAKSHI tells the consumer at the end, from the same rules the supervisor's proposal uses."""
+    def next_step(self) -> str:   # kept for the guard replies
+        todo = self.progress()["still_to_find_out"]
+        return ("Still to find out: " + ", ".join(todo)) if todo else "You know enough: call submit_for_review now."
+
+    def closing(self) -> list[str]:
+        """The facts SAAKSHI tells the consumer at the end, from the same rules as the supervisor's proposal.
+        Facts only: SAAKSHI says them in its own words and answers what the consumer asked."""
         from . import commit
         tid = self.call["ticket_id"]
         p = commit.build_proposal(self.call, self.checklist)
         a = p["action"]
-        never = (" Say 'will be', never 'I have closed'. Do not promise a time; if they ask when, say the team will "
-                 "update them by SMS. If they speak while you close, answer them, then say goodbye.")
-        if a == "CLOSE":
-            return (f"Thank them. You have noted that it is fixed, and complaint {tid} will now be closed. If the problem "
-                    f"comes back they can raise a new complaint and quote {tid}. The helpline number will come by SMS." + never)
-        if a == "URGENT_HUMAN":
-            contacts, src = grounding.get_contacts_with_source()
-            self._note_lookup("contacts", src)
-            return (f"Tell them staff have been alerted now. Repeat: stay away from the wire or pole. Emergency line: "
-                    f"{contacts['emergency']['number']}. Complaint {tid}.")
-        if a == "CALLBACK_REQUESTED":
-            return f"A staff member will call them back about complaint {tid}." + never
-        if a == "MARK_UNVERIFIED":
-            when = (self.call.get("callback_time") or {}).get("when_en")
-            return (f"Thank them. The team will call back {when}. Complaint {tid}." if when else
-                    f"Thank them. A staff member will follow up about complaint {tid}.") + never
-        # REOPEN_ITEMS: what is not fixed, and whom to contact
         t = self.store.get_ticket(tid)
         contacts, src = grounding.get_contacts_with_source()
+        sec = contacts["sections"].get(t.get("section", "")) or contacts["helpline"]
+        if a == "CLOSE":
+            return [f"It is noted as fixed; complaint {tid} will now be closed.",
+                    f"If the problem comes back, they can raise a new complaint and quote {tid}.",
+                    "The helpline number will come by SMS."]
+        if a == "URGENT_HUMAN":
+            self._note_lookup("contacts", src)
+            return ["Staff have been alerted and will call them now.", "Stay away from the wire or pole.",
+                    f"Emergency line: {contacts['emergency']['number']}.", f"Complaint {tid}."]
+        if a == "CALLBACK_REQUESTED":
+            return [f"A staff member will call them back about complaint {tid}."]
+        if a == "MARK_UNVERIFIED":
+            when = (self.call.get("callback_time") or {}).get("when_en")
+            return [f"The team will call back {when}." if when else "A staff member will follow up.", f"Complaint {tid}."]
+        # REOPEN_ITEMS
         self._note_lookup("contact", src)
         self.call["contacts_given"] = True
-        sec = contacts["sections"].get(t.get("section", "")) or contacts["helpline"]
         ev = self.call.get("evidence", {})
         bad = [self._item(k)["label"].lower() for k in p["open_items"] if ev.get(k, {}).get("outcome") == "disputed"]
         unsure = [self._item(k)["label"].lower() for k in p["open_items"] if ev.get(k, {}).get("outcome") != "disputed"]
-        what = "; ".join(x for x in (f"they are telling you {', '.join(bad)} is not right" if bad else "",
-                                     f"{', '.join(unsure)} could not be confirmed on this call" if unsure else "") if x)
-        return (f"Say sorry. The lineman marked it done, but {what}; you have recorded that, and complaint {tid} will "
-                f"go back to the team to check. Their contact: {sec['office']}, "
-                f"{sec['number']}; say the number slowly, once, and that it will also come by SMS." + never)
+        facts = ["Sorry: the lineman marked it done, but it is not fixed."]
+        if bad:
+            facts.append(f"Not fixed, as they told you: {', '.join(bad)}.")
+        if unsure:
+            facts.append(f"Could not be confirmed on this call: {', '.join(unsure)}.")
+        facts += [f"Complaint {tid} goes back to the {t.get('section', '')} section team now.",
+                  f"Their contact: {sec['office']}, {sec['number']} (say it slowly, once); it will also come by SMS.",
+                  "No time can be promised; they will get an SMS update."]
+        return facts

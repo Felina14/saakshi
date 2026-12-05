@@ -39,6 +39,8 @@ If earlier in the call the consumer said they had not noticed, had not checked o
 later short yes without new detail ("yes, running") is unsure.
 The consumer's lines can include words from a TV or radio in the background (news, sports, ads), often in another
 language. Ignore those words and judge what the consumer said.
+Judge the item, not only the quote: if the agent's quote does not show it but elsewhere in the call the consumer
+clearly said this item works, answer yes.
 Judge only this item: a problem with a different item (for example low voltage, when this item is "power is back")
 does not make this item no or unsure.
 Reply as JSON: {"verdict": "yes|no|unsure", "why": "<one short English sentence>"}."""
@@ -88,11 +90,13 @@ async def warm():
 
 
 async def _ask_twice(contents: str) -> dict:
-    try:
-        return await ask(contents)
-    except Exception:
-        await asyncio.sleep(0.5)
-        return await ask(contents)
+    for attempt in range(3):   # includes 429 (quota) under load
+        try:
+            return await ask(contents)
+        except Exception:
+            if attempt == 2:
+                raise
+            await asyncio.sleep(1.0 * (attempt + 1))
 
 
 async def check_item(call: dict, checklist: dict, key: str) -> dict | None:
@@ -148,3 +152,44 @@ async def check(call: dict, checklist: dict) -> list[dict]:
             if low:
                 changed.append(low)
     return changed
+
+
+LABELS = ("fixed", "partly_fixed", "not_attended", "not_verified", "danger", "wants_person")
+LABEL_INSTRUCTION = """You read a phone call where an electricity board agent checked with a consumer whether a repair
+that the lineman marked done was really done. Choose one label for the call:
+- fixed: the consumer says everything is working.
+- partly_fixed: some work was done but something is still wrong.
+- not_attended: the consumer says nobody came or no work was done at all.
+- not_verified: the consumer could not or would not say (someone else answered, no answer, unsure).
+- danger: the consumer reported danger (fallen or sparking wire, shock, fire).
+- wants_person: the consumer asked to speak to a person or officer.
+Reply as JSON: {"label": "<one label>", "why": "<one short English sentence, with the consumer's key words>"}."""
+
+
+async def label_call(call: dict) -> dict | None:
+    """One label for the whole call, for the supervisor and the crew scorecard (not_attended = marked done, no visit)."""
+    if not config.VERIFY_CONFIRMATIONS or not call.get("transcript"):
+        return None
+    convo = "\n".join(f"{'Agent' if t['role'] == 'agent' else 'Consumer'}: {t['text']}" for t in call["transcript"])[-4000:]
+    global _client
+    loop = asyncio.get_running_loop()
+    if _client is None or _client[1] is not loop:
+        _client = (genai.Client(vertexai=True, project=config.PROJECT, location=config.LOCATION), loop)
+    v = None
+    for attempt in range(3):   # 429 (quota) happens under load: back off and try again
+        try:
+            r = await _client[0].aio.models.generate_content(
+                model=config.VERIFY_MODEL, contents=convo,
+                config=types.GenerateContentConfig(system_instruction=LABEL_INSTRUCTION, temperature=0, max_output_tokens=120,
+                                                   response_mime_type="application/json",
+                                                   thinking_config=types.ThinkingConfig(thinking_budget=0)))
+            v = json.loads(r.text)
+            break
+        except Exception as e:
+            log.warning("call %s: call label attempt %d failed: %s", call.get("id"), attempt + 1, str(e)[:120])
+            await asyncio.sleep(1.5 * (attempt + 1))
+    if v is None:
+        return None
+    label = v.get("label") if v.get("label") in LABELS else "not_verified"
+    call["call_label"] = {"label": label, "why": str(v.get("why", ""))[:300], "model": config.VERIFY_MODEL}
+    return call["call_label"]

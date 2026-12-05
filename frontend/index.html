@@ -775,6 +775,36 @@ body{background:var(--bg)}
 .stage-end.done{background:var(--brand-soft)}
 .btn.primary{background:var(--btn);border-color:var(--btn);box-shadow:none}
 .btn.primary:hover{background:#1D2939;opacity:1}
+
+/* ---------- glass: frosted surfaces over a soft blue-grey wash (greys + one blue; red only for problems) */
+:root{--glass:rgba(255,255,255,.64);--glass-2:rgba(255,255,255,.8);--edge:rgba(255,255,255,.92);--hair:rgba(16,24,40,.08);
+  --gshadow:0 1px 1px rgba(16,24,40,.03),0 8px 24px -10px rgba(29,78,216,.16);--blur:blur(18px) saturate(1.5)}
+body,body.signed-out .login,.stage{background:
+  radial-gradient(900px 600px at 8% -10%,rgba(37,99,235,.14),transparent 60%),
+  radial-gradient(800px 600px at 100% 8%,rgba(56,189,248,.10),transparent 60%),
+  radial-gradient(900px 700px at 60% 120%,rgba(37,99,235,.10),transparent 60%),
+  #F3F5F9;background-attachment:fixed}
+.card,.pane,.kpi,.lg-card,.stage-end,dialog{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border:1px solid var(--edge);box-shadow:var(--gshadow),inset 0 1px 0 rgba(255,255,255,.85)}
+.card,.pane{border-radius:18px}
+.kpi{border-radius:14px}
+.kpi[role=button]:hover,.kpi[data-go]:hover{background:var(--glass-2);border-color:var(--edge)}
+.side{background:rgba(255,255,255,.55);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-right:1px solid var(--hair)}
+.top,.stage-top{background:rgba(255,255,255,.55);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid var(--hair)}
+.stage-end{margin:0 28px 20px;border-radius:16px}
+.stage-end.done{background:rgba(239,244,255,.78)}
+.ci,.fact,.qi.todo,.act-card,.phone .bub,.ln.consumer .b,.ph-tr .ln.consumer .b{background:var(--glass-2);border-color:var(--hair)}
+.ci{border-radius:14px}
+.ln .b{border-radius:16px}
+.ln.agent .b,.ph-tr .ln.agent .b{background:rgba(239,244,255,.78);border-color:rgba(37,99,235,.14)}
+.av.a,.mark{background:linear-gradient(140deg,#3B82F6,#1D4ED8);box-shadow:0 6px 16px -6px rgba(29,78,216,.55)}
+.chip.disputed{background:rgba(254,243,242,.9);border-color:rgba(180,35,24,.2);color:var(--disputed);border-radius:999px}
+.nav button[aria-current=page]{background:rgba(239,244,255,.85)}
+.qi:hover,.nav button:hover,.who:hover{background:rgba(255,255,255,.7)}
+.atable th,.decisions div,.nt,.wave{background:rgba(249,250,251,.7)}
+@media (max-width:760px){.side,.nav{background:rgba(255,255,255,.82);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+  .stage-end{margin:0;border-radius:0}}
+@media (forced-colors:active){.card,.pane,.kpi{backdrop-filter:none}}
 </style>
 </head>
 <body class="signed-out">
@@ -1185,8 +1215,8 @@ async function loadDashboard(){
     <div class="card" style="margin-top:20px"><div class="hd"><h3>Complaints by stage</h3><div class="right"><button class="btn sm ghost" data-go="tickets">Open complaints</button></div></div>
       <div class="bd"><ol class="pipe">${stages.map(([l, n]) => `<li class="${n ? "" : "zero"}"><span class="pn num">${n}</span><span class="pl">${l}</span></li>`).join("")}</ol></div></div>
     <div class="card" style="margin-top:20px"><div class="hd"><h3>Crew scorecard</h3><span class="muted small">jobs marked done that SAAKSHI checked with the consumer</span></div>
-      <div class="bd">${(m.crews || []).length ? `<div style="overflow-x:auto"><table class="sc"><thead><tr><th>Section</th><th>Lineman</th><th class="num">Checked</th><th class="num">Fixed</th><th class="num">Not fixed</th><th class="num">Unclear</th><th>Complaints</th></tr></thead><tbody>
-        ${m.crews.map(r => `<tr><td>${esc(r.section)}</td><td>${esc(r.lineman)}</td><td class="num">${r.checked}</td><td class="num">${r.fixed}</td><td class="num ${r.not_fixed ? "nf" : ""}">${r.not_fixed}${r.checked ? ` <span class="muted small">(${Math.round(r.not_fixed / r.checked * 100)}%)</span>` : ""}</td><td class="num">${r.unclear}</td><td>${r.tickets_not_fixed.map(esc).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted small">No checked jobs yet.</p>'}</div></div>
+      <div class="bd">${(m.crews || []).length ? `<div style="overflow-x:auto"><table class="sc"><thead><tr><th>Section</th><th>Lineman</th><th class="num">Checked</th><th class="num">Fixed</th><th class="num">Not fixed</th><th class="num">Unclear</th><th class="num">Not attended</th><th>Complaints</th></tr></thead><tbody>
+        ${m.crews.map(r => `<tr><td>${esc(r.section)}</td><td>${esc(r.lineman)}</td><td class="num">${r.checked}</td><td class="num">${r.fixed}</td><td class="num ${r.not_fixed ? "nf" : ""}">${r.not_fixed}${r.checked ? ` <span class="muted small">(${Math.round(r.not_fixed / r.checked * 100)}%)</span>` : ""}</td><td class="num">${r.unclear}</td><td class="num ${r.not_attended ? "nf" : ""}">${r.not_attended || 0}</td><td>${r.tickets_not_fixed.map(esc).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted small">No checked jobs yet.</p>'}</div></div>
     <div class="grid2" style="margin-top:20px">
       <div class="card"><div class="hd"><h3>Needs a decision</h3><div class="right"><button class="btn sm ghost" data-go="queue">Open approvals</button></div></div>
         <div class="bd"><div class="attn">${attn.length ? attn.map(r => { const a = ACTION[r.proposal.action], f = r.proposal.call_error;
@@ -1262,6 +1292,10 @@ function factsHTML(p){
   if (p.unknown_numbers?.length) out.push(`<div class="fact bad">${I("alert")}<span><b>SAAKSHI said a number that is not in the contacts list:</b> ${esc(p.unknown_numbers.join(", "))}. Check the recording before the consumer relies on it.</span></div>`);
   const h = p.history;
   if (h) out.push(`<div class="fact">${I("clock")}<span><b>${h.same_type_30d >= 2 ? `Repeat fault: ${ordinal(h.same_type_30d + 1)} complaint of this kind in 30 days` : `${plural(h.count_90d, "earlier complaint", "earlier complaints")} at this connection in 90 days`}</b> (service no. ${esc(h.service_no)}): ${h.earlier.map(e => `${esc(e.id)}, ${esc(new Date(e.opened_at).toLocaleDateString("en-IN", {day: "numeric", month: "short"}))}, "${esc(e.officer_note)}"`).join("; ")}.${h.same_type_30d >= 2 ? " The same fix keeps failing: worth a root-cause check." : ""}</span></div>`);
+  const LBL = {not_attended: ["Not attended", true], partly_fixed: ["Partly fixed", false], fixed: ["Fixed", false],
+               not_verified: ["Could not verify", false], danger: ["Danger reported", true], wants_person: ["Wants a person", false]};
+  if (p.call_label && LBL[p.call_label.label]) { const [t, bad] = LBL[p.call_label.label];
+    out.unshift(`<div class="fact ${bad ? "bad" : ""}">${I(bad ? "alert" : "check")}<span><b>${esc(t)}${p.call_label.label === "not_attended" ? ": marked done, but the consumer says nobody came" : ""}.</b> ${esc(p.call_label.why)}</span></div>`); }
   (p.second_check_lowered || []).forEach(x => out.push(`<div class="fact">${I("alert")}<span><b>Second check: ${esc(x.item_key.replace(/_/g, " "))} is unclear, not confirmed.</b> ${esc(x.why)}</span></div>`));
   if (p.callback_time) out.push(`<div class="fact">${I("phone")}<span><b>Call back ${esc(p.callback_time.when_en)}</b>${p.callback_time.consumer_said ? `, as they said: <q>${esc(p.callback_time.consumer_said)}</q>` : ""}</span></div>`);
   if (p.contacts_given) out.push(`<div class="fact">${I("msg")}<span>SAAKSHI gave the consumer their section office number (from the contacts document); the SMS repeats it.</span></div>`);
@@ -1631,7 +1665,7 @@ function openStage(t, watching){
         <div class="ph-tr" id="liveTr"><div class="empty">SAAKSHI speaks first. The conversation appears here, with an English line under each one.</div></div>
       </div>
       <div class="pane ckp">
-        <div class="hd"><h3>What SAAKSHI must check</h3><span id="ckCount">0 of ${items.length}</span></div>
+        <div class="hd"><h3 id="ckTitle">What SAAKSHI must check</h3><span id="ckCount">0 of ${items.length}</span></div>
         <div class="bd"><div class="cl" id="check">${items.map(i => `
           <div class="ci" id="ci-${esc(i.key)}" data-o=""><div class="r1"><b>${esc(i.label)}</b><span class="chip">Waiting</span></div>
           <span class="en">${esc(i.question_hint)}</span></div>`).join("")}</div>
@@ -1653,7 +1687,7 @@ function closeStage(reopen){
 function speaking(role){
   const st = $("#stage"); if (!st || st.hidden) return;
   st.dataset.speaking = role; $("#speaking").textContent = role === "agent" ? "SAAKSHI speaking" : "Consumer speaking";
-  clearTimeout(speakTimer); speakTimer = setTimeout(() => { st.dataset.speaking = ""; if ($("#speaking")) $("#speaking").textContent = "listening"; }, 1800);
+  clearTimeout(speakTimer); speakTimer = setTimeout(() => { st.dataset.speaking = ""; if ($("#speaking")) $("#speaking").textContent = ended ? "call ended" : "listening"; }, 1800);
 }
 function inCallUi(watching){
   openStage(current, watching);
@@ -1739,6 +1773,8 @@ function onEvent(m){
   if (m.type === "submitted") setState("live", "Wrapping up");
   if (m.type === "ended") {
     ended = true; endCall();
+    if ($("#speaking")) $("#speaking").textContent = "call ended";
+    if ($("#ckTitle") && !m.error) $("#ckTitle").textContent = "What SAAKSHI found";
     setState("", m.error ? "Call failed" : "Call ended");
     const st = $("#tStatus"); if (st) { st.textContent = STATUS.AWAITING_REVIEW[0]; st.className = "chip brand"; }
     setTimeout(async () => { await loadTickets(); const t = TICKETS.find(x => x.id === current?.id);
