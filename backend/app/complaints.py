@@ -114,3 +114,20 @@ def ready_to_call(tid: str) -> dict:
         audit.record(tid, "call_again", "Calling the consumer again after an unverified call.", "Field officer",
                      version=t["version"])
     return t
+
+
+def renew_demo_live(tid: str) -> dict | None:
+    """Demo only (DEMO_MODE): one complaint is always ready for visitors to call. After a call on it, a fresh copy
+    of the same complaint goes under To call; the called one stays with the supervisor, so visitors see their call."""
+    store = get_store()
+    t = store.get_ticket(tid)
+    if not t or not t.get("demo_live"):
+        return None
+    store.update_ticket(tid, t["version"], {"demo_live": False})
+    n = register(t["consumer_name"], t.get("phone", ""), t["language"], t["type"], t.get("connection", "single_phase"),
+                 t["address_hint"], t.get("description", ""))
+    n = assign(n["id"])
+    n = work_done(n["id"], t.get("officer_note", ""))
+    n = store.update_ticket(n["id"], n["version"], {"demo_live": True, "service_no": t.get("service_no", "")})
+    return n
+

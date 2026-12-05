@@ -737,6 +737,12 @@ class LiveCall:
         review = commit.create_review(self.call, self.ctx.checklist)
         self.call["review_id"] = review["id"]
         self.ctx.save()
+        if config.DEMO_MODE:
+            try:   # demo: the live complaint is ready again for the next visitor
+                from . import complaints
+                complaints.renew_demo_live(self.ticket["id"])
+            except Exception:
+                log.exception("call %s: could not renew the demo complaint", self.call["id"])
         persist = getattr(self.store, "persist", None)
         if persist:
             persist()

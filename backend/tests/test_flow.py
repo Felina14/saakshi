@@ -1258,3 +1258,19 @@ def test_silent_line_before_the_closing_is_wrapped_up():
     assert live._silence_nudged and live.call["silent_close"] and len(tasks) == 1
     live._watch_silence(142.0)
     assert live.call["ended_because"] == "silent line" and len(tasks) == 2
+
+
+def test_demo_live_complaint_is_ready_again_after_a_call(monkeypatch):
+    # Demo: after a call on the live complaint, a fresh copy goes under To call; the called one stays for review.
+    from app import config
+    monkeypatch.setattr(config, "DEMO_MODE", True)
+    s = store.get_store()
+    t = s.get_ticket("TN-4471")
+    s.update_ticket("TN-4471", t["version"], {"demo_live": True})
+    s.update_ticket("TN-4471", s.get_ticket("TN-4471")["version"], {"status": "AWAITING_VERIFICATION"})
+    live, _ = run_call([[msg(audio=agent_audio(0.1), said="வணக்கம்"), msg(turn_complete=True)]] + END, ticket="TN-4471")
+    assert live.call.get("review_id")     # the call ended and went to the supervisor
+    ready = [x for x in s.list_tickets() if x.get("demo_live")]
+    assert len(ready) == 1 and ready[0]["id"] != "TN-4471" and ready[0]["status"] == "AWAITING_VERIFICATION"
+    assert ready[0]["language"] == "ta" and ready[0]["officer_note"] == "Phase restored at gate pole"
+    assert not s.get_ticket("TN-4471").get("demo_live")
