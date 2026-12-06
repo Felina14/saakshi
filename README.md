@@ -17,6 +17,46 @@ section supervisor for approval. Built for Build with Gemini: Shape What's Next 
   plays to the end so the consumer hears the AI and recording notice in full. Median reply time on real phone
   calls: 1.29 s over 10 turns.
 
+## The problem
+
+When a lineman marks a power complaint done, the ticket closes on that note alone. The consumer is the one person
+who knows whether the power is back, and today nobody asks them. If the fix did not hold:
+
+- **The consumer** is still without power while the ticket says fixed, and has to complain again.
+- **The crew** makes a second trip for the same fault, with no link to the first visit.
+- **L1 support** has no time to phone each consumer, in several languages, after each job.
+- **The supervisor** sees good closure counts while repeat faults at one connection stay hidden.
+
+## The solution
+
+SAAKSHI (சாட்சி, "witness") phones the consumer before the ticket closes, checks each repair item with them in
+their own language, keeps their exact words as evidence, and hands the decision to a supervisor.
+
+1. **Lineman** marks the job done, with a note such as "Phase restored at gate pole".
+2. **L1 support** clicks **Call consumer**. A person starts each call.
+3. **SAAKSHI** calls on a real phone line, checks each checklist item, records each answer as confirmed, disputed
+   or unclear with the consumer's words, and proposes close or reopen.
+4. **The supervisor** hears the recording, reads the quotes and approves. Only this step changes a ticket.
+
+On the same call, SAAKSHI also gives the consumer what they need: the section office number when a fix failed,
+safety steps and an alert to staff on a sparking wire, the reason for a planned power cut, and a callback time when
+they are busy.
+
+**What it brings**
+
+- **Consumers** are heard in their own language before their ticket closes, and a failed repair goes back to the
+  crew without a second complaint.
+- **Crews** get jobs back with the consumer's words attached, so the second visit starts from what is still wrong.
+- **The section office** sees a crew scorecard with jobs marked done that nobody attended, and can ask SAAKSHI plain
+  questions about crews and complaints.
+- **The board** can switch it on for any state distributor through one config file.
+
+**Built with Google Cloud:** Gemini Live API (gemini-3.8-live, native audio) through the Agent Development Kit,
+Gemini Enterprise (Vertex AI Search data store for checklists, policy, glossary, contacts and outages), Gemini 2.5
+Flash (second check on each "yes", call labels, English lines, Ask SAAKSHI), Cloud Run, Firestore, Cloud Storage,
+Identity Platform and Secret Manager, with Exotel for the phone line. Built for 13 Indian languages and English;
+tested in Tamil, Hindi, Telugu, Kannada, Bengali and English, including calls that mix them with English.
+
 ## Architecture
 
 ![SAAKSHI architecture on Google Cloud](docs/architecture/SAAKSHI_architecture.png)
