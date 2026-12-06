@@ -1,7 +1,7 @@
 # SAAKSHI
 
 A Gemini Live voice agent that calls the consumer before an electricity complaint ticket closes,
-checks each item the crew marked as fixed, in the consumer's language, and sends every outcome to a
+checks each item the crew marked as fixed, in the consumer's language, and sends each outcome to a
 section supervisor for approval. Built for Build with Gemini: Shape What's Next (Track 3).
 
 ## Try it
@@ -11,10 +11,11 @@ section supervisor for approval. Built for Build with Gemini: Shape What's Next 
   Phone calls ring a single tester's phone in this prototype; the console, call records, recordings, Approvals,
   Overview and Ask SAAKSHI are open to try.
 - **Demo video (2 min):** https://youtu.be/PDZ9eItPjEQ
-- **Results:** 36 simulated calls in five languages, 21 of them held out: every proposed action correct, zero false
+- **Results:** 36 simulated calls in five languages, 21 of them held out: 36 of 36 proposed actions correct, 0 false
   confirmations (see *Results* below). On real Exotel phone calls on 5 Dec 2026, SAAKSHI stopped talking within 450 ms
   in 6 of 7 interruptions (8, 138, 151, 212, 273 and 450 ms); the seventh, 1,991 ms, came during the greeting, which
-  now plays to the end by design so the AI and recording notice is always heard.
+  plays to the end so the consumer hears the AI and recording notice in full. Median reply time on real phone
+  calls: 1.29 s over 10 turns.
 
 ## Architecture
 
@@ -44,7 +45,7 @@ uvicorn app.main:app --port 8080 --reload
 ```
 The console opens on a sign-in page (Google Cloud Identity Platform, email and password, self sign-up
 off). Two accounts, listed with their roles in `backend/data/users.json`: **L1 support** starts calls,
-**Supervisor** approves or rejects. The server checks the ID token and the role on every request; decisions
+**Supervisor** approves or rejects. The server checks the ID token and the role on each request; decisions
 and the audit trail carry the signed-in account. Put `IDP_API_KEY`, `L1_PASSWORD` and `SUPERVISOR_PASSWORD`
 in `.env`; `SHOW_LOGINS=true` prints both logins on the sign-in page (prototype access). Local scripts
 (seed builder, evals) use `SUPERVISOR_PASSCODE` instead, and only while `DEV_TOOLS=true`. `DEV_TOOLS=true` shows **Reset ticket (dev)**, which puts a ticket back to Open
@@ -52,15 +53,14 @@ so you can test it again. Keep `DEV_TOOLS` off on Cloud Run.
 
 To click through the console before Google Cloud is set up, set `DEV_TOOLS=true` and `LIVE_SCRIPTED=true`.
 A scripted Tamil call stands in for Gemini: it listens to your mic, waits for you to finish, and stops when
-you talk over it. Every screen shows a "Scripted test mode" banner, and these calls are left out of Results.
-Never record the demo video with it.
+you talk over it. Each screen shows a "Scripted test mode" banner, and Results leaves these calls out.
 
 Each call is saved as a 16 kHz stereo WAV in `eval/results/audio/` (consumer left, agent right) and plays on
 the review card. On Cloud Run that disk is temporary. The agent says the call is recorded.
 Open http://localhost:8080 and sign in as L1 support. Open **Complaints**, pick a complaint under **To call**,
 click **Call consumer** and answer as the consumer. When the call ends, the supervisor finds it in **Approvals**.
 
-Check the Live model name on day one (`LIVE_MODEL` in .env) against the current Vertex AI Live API model list.
+Set `LIVE_MODEL` in `.env` to a model from the current Vertex AI Live API model list.
 
 ## Deploy to Cloud Run
 
@@ -70,7 +70,7 @@ cd backend && python ../scripts/seed_firestore.py && cd ..
 printf '%s' 'KEY'   | gcloud secrets create exotel-api-key --data-file=-
 printf '%s' 'TOKEN' | gcloud secrets create exotel-api-token --data-file=-
 printf '%s' 'PASSCODE' | gcloud secrets create supervisor-passcode --data-file=-
-./scripts/deploy.sh            # MIN=1 ./scripts/deploy.sh keeps one instance warm for the demo day
+./scripts/deploy.sh            # MIN=1 ./scripts/deploy.sh keeps one instance warm
 ```
 
 The service runs as one instance and scales to zero when idle. Exotel secrets are optional; the deploy
@@ -80,7 +80,7 @@ sign-in APIs and our sites) is read from `backend/.env`.
 
 ### Demo seed
 
-`DEMO_SEED=true` (on in `deploy.sh`) starts the console with complaints at every stage: registered, with a crew,
+`DEMO_SEED=true` (on in `deploy.sh`) starts the console with complaints at each stage: registered, with a crew,
 ready to call, waiting for the supervisor, closed, reopened, rejected, escalated and unverified. The calls are real
 Gemini Live calls through the SAAKSHI agent, made by `backend/scripts/make_showcase.py` with a simulated consumer
 (Gemini 2.5 Flash from a scenario card, a macOS voice in Tamil, Telugu, Kannada, Hindi, Bengali or English, and
@@ -90,8 +90,8 @@ written once, into an empty database. `DEMO_MODE=true` hides the "Not set up" no
 
 ## Another distributor
 
-SAAKSHI is piloted for TNPDCL, but nothing in the agent is specific to it. The distributor's name, complaint
-system, default and main languages and sections live in `backend/data/discoms/<id>.json`. Add a file and set
+The prototype is set up for TNPDCL. The distributor's name, complaint system, default and main languages and
+sections live in `backend/data/discoms/<id>.json`. Add a file and set
 `DISCOM=<id>`; the agent's prompt, the SMS sender and the console follow it.
 
 ## Gemini Enterprise grounding
@@ -103,8 +103,8 @@ scripts/setup_grounding.py PROJECT_ID` creates the data store `saakshi-grounding
 `deploy.sh` sets it on Cloud Run. Run the script again after you edit those files.
 
 The server loads the documents when it starts and refreshes them in the background every 5 minutes, so a
-call never waits on a lookup. Each proposal lists the documents it used, with id, version and source, and
-Approvals shows them under the proposal ("Checked against checklist v1, policy v1, glossary v1 · Gemini
+call does not wait on a lookup. Each proposal lists the documents it used, with id, version and source, and
+Approvals shows them under the proposal ("Checked against checklist v2, policy v3, glossary v1 · Gemini
 Enterprise data store"). If the data store is down, the server uses the local copy and the proposal says
 "local copy".
 
@@ -114,7 +114,7 @@ During the call SAAKSHI calls `lookup_help`, which searches the data store, when
 
 - **Contact**: the consumer's section office (Assistant Engineer, by the complaint's section) and the helpline.
   SAAKSHI gives the section office number when a fix is disputed or when the consumer asks whom to call, and
-  the SMS repeats it. Every number in `backend/data/contacts.json` is fake (prototype).
+  the SMS repeats it. The numbers in `backend/data/contacts.json` are fake (prototype).
 - **Safety**: on a fallen or sparking wire or a shock, SAAKSHI reads the safety steps from the policy, gives the
   emergency number and marks the call urgent.
 - **Planned outage**: if power goes off at fixed times, SAAKSHI checks `outages.json`. A planned shutdown in the
@@ -122,7 +122,7 @@ During the call SAAKSHI calls `lookup_help`, which searches the data store, when
 - **Callback time**: if someone else answers or the consumer cannot talk, SAAKSHI records when to call back
   (`record_callback_time`). The proposal is "call again", and L1's list shows the time.
 
-SAAKSHI may only say a phone number from the contacts document. After the call the server checks every
+SAAKSHI may only say a phone number from the contacts document. After the call the server checks each
 number SAAKSHI said; any other number is flagged in red on the proposal and the call is not "clean".
 
 The supervisor also sees earlier complaints at the same service connection (`data/complaint_history.json`,
@@ -130,7 +130,7 @@ standing in for Minnagam's history): "Repeat fault: 3rd complaint of this kind i
 
 ## Exotel (phone calls)
 
-Trial: 7 days, about ₹500 credit, outbound only to whitelisted numbers. Start it on the day you test phone calls.
+Trial: 7 days, about ₹500 credit, outbound only to whitelisted numbers.
 1. Whitelist your number and your testers' numbers.
 2. Create a call flow with the Voicebot applet pointing to `wss://<cloud-run-url>/ws/exotel`.
 3. Set `EXOTEL_*` env vars, including `EXOTEL_SAMPLE_RATE` from your AgentStream settings.
@@ -143,8 +143,8 @@ Message field names and chunk sizes live in `backend/app/exotel.py`; check them 
 ### SMS to the consumer (optional)
 
 After a supervisor approves or rejects, the review card drafts an SMS in the consumer's language (Tamil,
-Hindi and English templates in `backend/app/messages.py`; other languages get English with a note). It is
-sent only when a supervisor clicks **Send SMS**, at most once, never by the agent. Set `EXOTEL_SMS_SENDER`
+Hindi and English templates in `backend/app/messages.py`; other languages get English with a note). A supervisor sends it
+with **Send SMS**, at most once; the agent cannot send it. Set `EXOTEL_SMS_SENDER`
 and, for India, `EXOTEL_DLT_ENTITY_ID`; DLT also needs each template registered, so edits to the text can
 be refused by the operator. Until SMS is set up the draft is kept with the review and in the audit trail.
 
@@ -165,14 +165,14 @@ be refused by the operator. Until SMS is set up the draft is kept with the revie
   words, the recording, the transcript, and the decision and SMS once the supervisor decides. Each
   complaint shows its stages: Registered, With crew, SAAKSHI call, Supervisor, Done. A reopened complaint goes
   back to its crew; an unverified one can be called again. None of these steps can close or reopen a ticket.
-- **Audit trail**: every step for every ticket (officer's report, call, each answer, proposal, decision,
+- **Audit trail**: each step for each ticket (officer's report, call, each answer, proposal, decision,
   message), append-only, with CSV export.
 
-## Measure what the judges asked for
+## How we measure
 
 - **Run evals without `--reload`.** A reload kills any call in progress. With `STORE_BACKEND=memory` the store
-  is saved to `eval/results/store.json` after every call and decision and on shutdown, and reloaded on
-  start, so a restart no longer loses calls. Delete that file to start clean.
+  is saved to `eval/results/store.json` after each call and decision and on shutdown, and reloaded on
+  start, so a restart keeps the calls. Delete that file to start clean.
 - Reply latency per turn: end of the consumer's speech → first audio of the agent's next turn.
 - Barge-in per interruption: consumer starts talking over agent audio → server tells the caller to stop
   playback (Gemini's `interrupted`, or our own clear if Gemini had already finished the turn).
@@ -190,7 +190,7 @@ be refused by the operator. Until SMS is set up the draft is kept with the revie
 `backend/scripts/run_eval.py <set>` runs each scenario as a real Gemini Live call through the SAAKSHI ADK agent:
 `holdout` (21 held-out scenarios), `features` (5 that check what SAAKSHI tells the consumer) and `personas`
 (10 moods: in a hurry, elderly, angry, sceptical, chatty, off-topic, many questions). Gemini 2.5 Flash plays the
-consumer from the scenario card only (it never sees the expected outcomes), macOS `say` gives it a voice in the
+consumer from the scenario card only (it does not see the expected outcomes), macOS `say` gives it a voice in the
 consumer's language, and a synthetic noise bed (fan, rain, traffic, TV speech, cooker whistle) runs 20 dB below
 the voice. A judge model scores each call 1 to 5 on listening, mood, answering questions, sounding natural and the
 closing. Transcripts and stores are in `eval/results/synthetic-<set>/`;
@@ -214,17 +214,17 @@ earlier runs of these scenarios, so the human test calls are the clean held-out 
 The lowest quality scores come from callers who repeat one sentence word for word (S20, P10: "I want the AE"):
 the outcome is right and SAAKSHI gives the office number, but the judge scores the loop 1 to 2.
 
-How SAAKSHI keeps false confirmations at 0. Every "confirmed" passes these checks, in code:
+How SAAKSHI keeps false confirmations at 0. Each "confirmed" passes these checks:
 1. Facts, in code (`record_evidence`, `tools.py`): the quoted words were said on the call, one short yes cannot
-   confirm two items, every item is asked before the call closes, and after three refusals an item is recorded
-   "unclear" so the call never loops.
+   confirm two items, SAAKSHI asks each item before the call closes, and after three refusals it records the item
+   "unclear" so the call cannot loop.
 2. Meaning, by a second model (`verify.py`, Gemini 2.5 Flash): during the call it reads each confirmed item
    against the checklist (with its "not confirmed if" line from the data store) and the whole call. A hedge
    ("I think so"), a "go ahead" or the reply to "do you have a minute?" is not a yes. If it is not a clear yes,
-   SAAKSHI asks once more before closing; an item gets one re-ask, never a third.
+   SAAKSHI asks once more before closing; an item gets one re-ask at most.
 3. The goodbye comes from the server (`closing()`), built from the same rules as the supervisor's proposal, so
-   SAAKSHI never says "will be closed" when the proposal is a reopen.
-4. The supervisor approves every close or reopen.
+   SAAKSHI cannot say "will be closed" when the proposal is a reopen.
+4. The supervisor approves each close or reopen.
 
 The prompt follows Google's Live API guidance (persona, conversation rules, steps, guardrails; tool conditions in
 the tool descriptions). Live settings from the same guidance: proactive audio, transcription with the consumer's
