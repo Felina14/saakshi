@@ -54,8 +54,8 @@ they are busy.
 **Built with Google Cloud:** Gemini Live API (gemini-3.8-live, native audio) through the Agent Development Kit,
 Gemini Enterprise (Vertex AI Search data store for checklists, policy, glossary, contacts and outages), Gemini 2.5
 Flash (second check on each "yes", call labels, English lines, Ask SAAKSHI), Cloud Run, Firestore, Cloud Storage,
-Identity Platform and Secret Manager, with Exotel for the phone line. Built for 13 Indian languages and English;
-tested in Tamil, Hindi, Telugu, Kannada, Bengali and English, including calls that mix them with English.
+Identity Platform and Secret Manager, with Exotel for the phone line. Built for 13 Indian languages and English,
+including calls that mix a language with English.
 
 ## Architecture
 
